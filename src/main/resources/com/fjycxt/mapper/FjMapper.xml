@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.mapper.FjMapper">
+
+
+    <select id="getFjPageList" resultType="com.fjycxt.pojo.Do.FjDo">
+        SELECT * FROM fj
+        WHERE 1=1
+        <!-- 地区筛选条件 -->
+        <if test="dto.province != null and dto.province != ''">
+            AND province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND town = #{dto.town}
+        </if>
+        <!-- 时间范围筛选 -->
+        <if test="dto.startTime != null and dto.startTime != ''">
+            AND (
+            year * 100 + month >=
+            CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <if test="dto.endTime != null and dto.endTime != ''">
+            AND (
+            year * 100 + month &lt;=
+            CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <!-- 排序 -->
+        ORDER BY year DESC, month DESC, province, city, county, town
+    </select>
+
+    <!-- 查询省份 -->
+    <select id="getProvinces" resultType="java.lang.String">
+        SELECT DISTINCT province FROM fj ORDER BY province
+    </select>
+
+    <!-- 查询城市 -->
+    <select id="getCities" resultType="java.lang.String">
+        SELECT DISTINCT city FROM fj
+        WHERE province = #{province}
+        ORDER BY city
+    </select>
+
+    <!-- 查询区县 -->
+    <select id="getCounties" resultType="java.lang.String">
+        SELECT DISTINCT county FROM fj
+        WHERE province = #{province} AND city = #{city}
+        ORDER BY
+            CASE
+                WHEN county = '全部' THEN 0
+                ELSE 1
+                END,
+            county
+    </select>
+
+    <!-- 查询乡镇 -->
+    <select id="getTowns" resultType="java.lang.String">
+        SELECT DISTINCT town FROM fj
+        WHERE province = #{province}
+          AND city = #{city}
+          AND county = #{county}
+        ORDER BY
+            CASE
+                WHEN town = '全部' THEN 0
+                ELSE 1
+                END,
+            town
+    </select>
+</mapper>

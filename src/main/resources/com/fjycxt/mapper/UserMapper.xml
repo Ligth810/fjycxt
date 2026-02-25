@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.mapper.UserMapper">
+
+    <select id="getUserList" resultType="com.fjycxt.pojo.Vo.user.GetUserListVo">
+        SELECT
+        username,
+        name,
+        sex,
+        phone,
+        address,
+        email,
+        presentation,
+        birthday,
+        CASE
+        WHEN disable = 0 THEN '未禁用'
+        WHEN disable = 1 THEN '已禁用'
+        ELSE '未知'
+        END as status
+        FROM user
+        where 1=1
+        <if test="dto.sex != null">
+            and sex = #{dto.sex}
+        </if>
+        <if test="dto.keyword != null and dto.keyword != ''">
+            and (
+            username like concat('%', #{dto.keyword}, '%')
+            or name like concat('%', #{dto.keyword}, '%')
+            or presentation like concat('%', #{dto.keyword}, '%')
+            )
+        </if>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,546 @@
+package com.fjycxt.service.impl;
+
+import cn.hutool.captcha.CaptchaUtil;
+import cn.hutool.captcha.LineCaptcha;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.mapper.UserMapper;
+import com.fjycxt.mapper.UserTypeMapper;
+import com.fjycxt.pojo.Do.UserDo;
+import com.fjycxt.pojo.Do.UserTypeDo;
+import com.fjycxt.pojo.Dto.user.*;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoVo;
+import com.fjycxt.service.UserService;
+import com.fjycxt.common.utils.*;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+
+@Service
+@Transactional
+public class UserServiceImpl implements UserService {
+
+    @Resource
+    private LoginUtil loginUtil;
+
+    @Resource
+    private LogUtils logUtils;
+
+    @Resource
+    private UserMapper userMapper;
+
+    @Resource
+    private UserTypeMapper userTypeMapper;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
+    @Override
+    public IPage<GetUserListVo> getUserList(GetUserListDto dto) {
+        // 创建分页对象
+        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        // 获取分页数据
+        IPage<GetUserListVo> resultPage = userMapper.getUserList(page, dto);
+        // 对列表中的每个用户解密邮箱
+        if (resultPage != null && resultPage.getRecords() != null) {
+            for (GetUserListVo user : resultPage.getRecords()) {
+                try {
+                    // 解密邮箱
+                    if (user.getEmail() != null && !user.getEmail().isEmpty()) {
+                        user.setEmail(AESUtil.decrypt(user.getEmail()));
+                    }
+                } catch (Exception e) {
+                    // 解密失败，可以记录日志或设置为默认值
+                    e.printStackTrace();
+                }
+            }
+        }
+        return resultPage;
+    }
+
+    @Override
+    public Result<String> passwordLogin(PasswordLoginDto dto) {
+        // 1. 先检查是否被锁定
+        String lockKey = "login:lock:" + dto.getUsername();
+        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
+
+        // 检查用户是否被锁定
+        String lockValue = valueOperations.get(lockKey);
+        if (lockValue != null) {
+            Long expireTime = stringRedisTemplate.getExpire(lockKey, TimeUnit.SECONDS);
+            return Result.error("账号已被锁定，请在" + expireTime + "秒后重试");
+        }
+
+        // 2. 验证码验证
+        if (!StringUtils.hasText(dto.getCaptcha()) || !StringUtils.hasText(dto.getCaptchaKey())) {
+            return Result.error("请输入验证码");
+        }
+
+        String storedCaptcha = valueOperations.get("captcha:" + dto.getCaptchaKey());
+        if (storedCaptcha == null) {
+            return Result.error("验证码已过期");
+        }
+        if (!dto.getCaptcha().equalsIgnoreCase(storedCaptcha)) {
+            return Result.error("验证码错误");
+        }
+        stringRedisTemplate.delete("captcha:" + dto.getCaptchaKey());
+
+        // 3. 查询用户
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", dto.getUsername());
+        UserDo user = userMapper.selectOne(queryWrapper);
+        if(user == null){
+            return Result.error("用户不存在");
+        }
+        Long disable = user.getDisable();
+        if (disable != 0) {
+            return Result.error("您的账号存在异常，请联系管理员!");
+        }
+        // 4. 验证密码
+        if (!BCrypt.checkpw(dto.getPassword(), user.getPassword())) {
+            return loginUtil.handleFailedLogin(dto.getUsername(), user);
+        }
+
+        // 5. 密码正确，清除错误计数
+        loginUtil.clearLoginFailureCount(dto.getUsername());
+
+        // 6. 原有的登录成功逻辑
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", user.getId());
+        claims.put("userTypeDm", user.getUserTypeDm());
+        claims.put("username", user.getUsername());
+        String jwtToken = JwtUtil.genToken(claims);
+        UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
+
+        // 将token存入Redis，设置过期时间12小时
+        valueOperations.set(jwtToken, jwtToken, 12, TimeUnit.HOURS);
+
+        // 更新最后登录时间
+        Date now = new Date();
+        user.setLastLoginTime(now);
+        userMapper.updateById(user);
+
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + dto.getUsername() + "登录系统";
+
+        // 插入登录日志
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login");
+        return Result.success(jwtToken);
+    }
+
+    @Override
+    public void getLineCaptchaStream(HttpServletResponse response) {
+        try {
+            // 生成验证码
+            LineCaptcha lineCaptcha = CaptchaUtil.createLineCaptcha(200, 100);
+            String code = lineCaptcha.getCode();
+            String captchaKey = "captcha_" + UUID.randomUUID();
+
+            // 存储到Redis
+            ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
+            valueOperations.set("captcha:" + captchaKey, code, 5, TimeUnit.MINUTES);
+
+            // 设置响应头
+            response.setContentType("image/png");
+            response.setHeader("Captcha-Key", captchaKey); // 在header中返回key
+            response.setHeader("Access-Control-Expose-Headers", "Captcha-Key"); // 允许前端读取自定义header
+
+            // 直接写入图片流
+            lineCaptcha.write(response.getOutputStream());
+        } catch (Exception e) {
+            e.printStackTrace();
+            try {
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "生成验证码失败");
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public Result register(UserRegisterDto dto) {
+        // 验证密码是否一致
+        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+            return Result.error("两次输入的密码不一致");
+        }
+        // 检查用户名是否已存在
+        UserDo user = userMapper.selectOne(new QueryWrapper<UserDo>().eq("username",dto.getUsername()));
+        if (user != null) {
+            return Result.error("用户名已存在");
+        }
+        Long userTypeDm = 1L;
+        UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
+        user = new UserDo();
+        Date now = new Date();
+        BeanUtils.copyProperties(dto, user);
+        String uuid = UUID.randomUUID().toString();
+        user.setId(uuid);
+        user.setUserTypeName(userType.getTypeName());
+        user.setUsername(dto.getUsername());
+        user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt())); // 密码加密
+        user.setCreateTime(now);
+        user.setUpdateTime(now);
+        user.setUserTypeDm(userTypeDm);
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + dto.getUsername() + "完成用户注册";
+        // 插入日志记录
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
+        userMapper.insert(user);
+        return Result.success("注册成功");
+    }
+
+    @Override
+    public Result<String> logout(String token) {
+        // 从Redis中删除token
+        if (StringUtils.hasText(token)) {
+            stringRedisTemplate.delete(token);
+        }
+        return Result.success("退出登录成功");
+    }
+
+    @Override
+    public UserInfoVo getUserInfo() {
+        // 从ThreadLocal中获取用户信息
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String userId = (String) claims.get("id");
+        UserDo user = userMapper.selectById(userId);
+        UserInfoVo vo = new UserInfoVo();
+        BeanUtils.copyProperties(user, vo);
+        if (user != null) {
+            vo.setEmail(AESUtil.decrypt(user.getEmail()));
+        }
+        if (user.getSex() != null) {
+            switch (user.getSex().intValue()) {
+                case 0:
+                    vo.setSex("女");
+                    break;
+                case 1:
+                    vo.setSex("男");
+                    break;
+                case 2:
+                    vo.setSex("保密");
+                    break;
+                default:
+                    vo.setSex("未知");
+                    break;
+            }
+        } else {
+            vo.setSex("未设置");
+        }
+        return vo;
+    }
+
+    @Override
+    public Result<String> updateUserInfo(UpdateInfoDto dto) {
+        // 从ThreadLocal中获取用户信息
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String userId = (String) claims.get("id");
+        UserDo user = userMapper.selectById(userId);
+        BeanUtils.copyProperties(dto, user);
+        user.setUpdateTime(new Date());
+        userMapper.updateById(user);
+        return Result.success("用户信息更新成功");
+    }
+
+    @Override
+    public Result<String> deleteUser(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserDo user = userMapper.selectById(id);
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        Integer userTypeDm = Math.toIntExact(user.getUserTypeDm());
+        if (typeDm <= userTypeDm) {
+            return Result.error("您没有权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
+        userMapper.deleteById(id);
+        return Result.success("删除用户成功");
+    }
+
+    @Override
+    public Result<String> updatePassword(UpdatePasswordDto dto, String token) {
+        // 验证新密码是否一致
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            return Result.error("两次输入的新密码不一致");
+        }
+        // 从token中解析用户名
+        String cleanToken = token.replace("Bearer ", "").trim();
+        Map<String, Object> claims;
+        claims = JwtUtil.parseToken(cleanToken);
+        String username = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        // 查询用户
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", username);
+        UserDo user = userMapper.selectOne(queryWrapper);
+
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        // 验证旧密码
+        if (!BCrypt.checkpw(dto.getOldPassword(), user.getPassword())) {
+            return Result.error("原密码错误");
+        }
+        // 更新密码
+        Date now = new Date();
+        user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
+        user.setUpdateTime(now);
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" +"用户"+claims.get("username") + "修改密码";
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
+        userMapper.updateById(user);
+        // 密码修改成功后，使当前token失效
+        stringRedisTemplate.delete(cleanToken);
+        return Result.success("密码修改成功，请重新登录");
+    }
+
+    @Override
+    public void updateAvatar(String avatarUrl) {
+        Map<String,Object> map = ThreadLocalUtil.get();
+        String id = (String) map.get("id");
+        userMapper.updateAvatar(avatarUrl,id);
+    }
+
+    @Override
+    public Result<String> addSystemAdmin(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId = (String) claims.get("id");
+        String adminUserName = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        if (typeDm < 3) {
+            return Result.error("您没有权限");
+        }
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        UserDo user = userMapper.selectById(id);
+        Long userTypeDm = 2L;
+        UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
+        user.setUserTypeDm(userTypeDm);
+        user.setUserTypeName(userType.getTypeName());
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
+        logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
+        userMapper.updateById(user);
+        return Result.success("设置成功");
+    }
+
+    @Override
+    public Result<String> removeSystemAdmin(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId = (String) claims.get("id");
+        String adminUserName = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        if (typeDm != 3) {
+            return Result.error("您没有权限");
+        }
+        UserDo user = userMapper.selectById(id);
+        Long userTypeDm = 1L;
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
+        user.setUserTypeDm(userTypeDm);
+        user.setUserTypeName(userType.getTypeName());
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
+        logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
+        userMapper.updateById(user);
+        return Result.success("撤销成功");
+    }
+
+    @Override
+    public Result<String> resetLoginFailure(String username) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String id = (String) claims.get("id");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        String adminUsername = (String) claims.get("username");
+
+        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 2) {
+            return Result.error("您没有权限");
+        }
+
+        // 检查用户是否存在
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", username);
+        UserDo user = userMapper.selectOne(queryWrapper);
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+
+        try {
+            // 1. 重置用户名的锁定
+            String usernameFailKey = "login:fail:" + username;
+            String usernameLockKey = "login:lock:" + username;
+            stringRedisTemplate.delete(usernameFailKey);
+            stringRedisTemplate.delete(usernameLockKey);
+
+            // 2. 如果用户有手机号，也重置手机号的锁定
+            if (StringUtils.hasText(user.getPhone())) {
+                String phoneFailKey = "login:fail:phone:" + user.getPhone();
+                String phoneLockKey = "login:lock:" + user.getPhone();
+                stringRedisTemplate.delete(phoneFailKey);
+                stringRedisTemplate.delete(phoneLockKey);
+            }
+
+            // 记录操作日志
+            Date now = new Date();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+            String formattedTime = sdf.format(now);
+            String logStr = String.format("[%s]管理员 %s 重置了用户 %s 的登录失败次数（用户名和手机号）",
+                    formattedTime, adminUsername, username);
+
+            logUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(),
+                    userType.getTypeName(), "system");
+
+            return Result.success("已成功重置用户 " + username + " 的登录失败次数");
+        } catch (Exception e) {
+            return Result.error("重置用户登录失败次数失败");
+        }
+    }
+
+    @Override
+    public Result<String> addUser(AddUserDto dto) {
+        try {
+            Map<String, Object> claims = ThreadLocalUtil.get();
+            String id= (String) claims.get("id");
+            Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
+            String adminUsername = (String) claims.get("username");
+            UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDmAdmin));
+            UserTypeDo userTypeUser= userTypeMapper.selectById(dto.getUserTypeDm());
+            if (typeDmAdmin < 2) {
+                return Result.error("您没有权限");
+            }
+            if (typeDmAdmin <= dto.getUserTypeDm().intValue()) {
+                return Result.error("您没有权限");
+            }
+            QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("username", dto.getUsername());
+            UserDo user = userMapper.selectOne(queryWrapper);
+            if (user != null) {
+                return Result.error("用户已存在");
+            }
+            user = new UserDo();
+            Date now = new Date();
+            BeanUtils.copyProperties(dto, user);
+            user.setId(UUID.randomUUID().toString());
+            user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
+            if (dto.getEmail() != null) {
+                user.setEmail(AESUtil.encrypt(dto.getEmail()));
+            }
+            if (dto.getPhone() != null) {
+                user.setPhone(Sm4Util.encrypt(dto.getPhone()));
+            }
+            user.setCreateTime(now);
+            user.setUpdateTime(now);
+            user.setUserTypeName(userTypeUser.getTypeName());
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+            String formattedTime = sdf.format(now);
+            String logStr = "[" + formattedTime + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
+            logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
+            userMapper.insert(user);
+            return Result.success("添加用户成功");
+        }
+        catch (Exception e) {
+            return Result.error("添加用户失败");
+        }
+    }
+
+    @Override
+    public Result<String> resetUserPassword(String username) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String id= (String) claims.get("id");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
+        String adminUsername = (String) claims.get("username");
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDmAdmin));
+        if (typeDmAdmin<2){
+            return Result.error("您没有权限");
+        }
+        String password = "##password2026";
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("username", username);
+        UserDo user = userMapper.selectOne(queryWrapper);
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        Date now = new Date();
+        user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
+        user.setUpdateTime(now);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
+        logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
+        userMapper.updateById(user);
+        return Result.success("重置用户密码成功");
+    }
+
+    @Override
+    public Result<String> disableUser(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        UserDo user = userMapper.selectById(id);
+        if(user==null){
+            return Result.error("用户不存在");
+        }
+        if(admin.getUserTypeDm()<=user.getUserTypeDm()){
+            return Result.error("您没有权限");
+        }
+        user.setDisable(1L);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(new Date());
+        String logStr = "[" + formattedTime + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
+        userMapper.updateById(user);
+        return Result.success("禁用用户成功");
+    }
+
+    @Override
+    public Result<String> cancelDisableUser(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        UserDo user = userMapper.selectById(id);
+        if(user==null){
+            return Result.error("用户不存在");
+        }
+        if(admin.getUserTypeDm()<=user.getUserTypeDm()){
+            return Result.error("您没有权限");
+        }
+        user.setDisable(0L);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(new Date());
+        String logStr = "[" + formattedTime + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
+        userMapper.updateById(user);
+        return Result.success("取消禁用用户成功");
+    }
+}

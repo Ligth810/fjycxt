@@ -1,0 +1,35 @@
+package com.fjycxt.controller.auth;
+
+import com.fjycxt.pojo.Dto.user.PasswordLoginDto;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Validated
+@RestController
+@RequestMapping("/passwordLogin")
+@Tag(name = "密码登录", description = "密码登录")
+public class PasswordLoginController {
+
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("/stream")
+    @Operation(summary = "获取验证码")
+    public void getLineCaptchaStream(HttpServletResponse response) {
+        userService.getLineCaptchaStream(response);
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "用户登录")
+    public Result<String> login(PasswordLoginDto dto) {
+        return userService.passwordLogin(dto);
+    }
+}

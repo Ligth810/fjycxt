@@ -1,0 +1,22 @@
+package com.fjycxt.pojo.Vo.article;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Data
+@Schema(description = "获取文章列表Vo")
+public class GetArticleTotalPageListVO implements Serializable {
+
+    private static final long serialVersionUID = -1L;
+
+    @Schema(description = "id")
+    private String id;
+
+    @Schema(description = "标题")
+    private String title;
+
+    @Schema(description = "发布时间")
+    private LocalDateTime uploadTime;
+}

@@ -1,0 +1,180 @@
+package com.fjycxt.service.impl;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.mapper.ArticleMapper;
+import com.fjycxt.mapper.UserTypeMapper;
+import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Do.UserTypeDo;
+import com.fjycxt.pojo.Dto.article.AddArticleDto;
+import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleVo;
+import com.fjycxt.service.ArticleService;
+import com.fjycxt.common.utils.LogUtils;
+import com.fjycxt.common.utils.ThreadLocalUtil;
+import jakarta.annotation.Resource;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Map;
+import java.util.UUID;
+
+@Service
+@Transactional
+public class ArticleServiceImpl implements ArticleService {
+
+    @Resource
+    private LogUtils logUtils;
+
+    @Resource
+    private ArticleMapper articleMapper;
+
+    @Resource
+    private UserTypeMapper userTypeMapper;
+
+    @Override
+    public Result<String> addArticle(AddArticleDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String id= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        String title=dto.getTitle();
+        Integer count=articleMapper.selectArticleIsExist(title,username);
+        if (count>0) {
+            return Result.error("文章已存在");
+        }
+        ArticleDo article = new ArticleDo();
+        BeanUtils.copyProperties(dto, article);
+        article.setUserId(id);
+        article.setState("草稿");
+        article.setUsername(username);
+        article.setCreateTime(LocalDateTime.now());
+        article.setUpdateTime(LocalDateTime.now());
+        article.setId(UUID.randomUUID().toString());
+
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        articleMapper.insert(article);
+        return Result.successMsg("添加成功");
+    }
+
+    @Override
+    public Result<String> deleteArticle(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(id);
+        String userId = article.getUserId();
+        if (!userId.equals(nowId)) {
+            return Result.error("您没有删除权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        articleMapper.deleteById(id);
+        return Result.successMsg("删除成功");
+    }
+
+    @Override
+    public Result<String> updateArticle(UpdateArticleDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(dto.getId());
+        String userId = article.getUserId();
+        if (!userId.equals(nowId)) {
+            return Result.error("您没有修改权限");
+        }
+        BeanUtils.copyProperties(dto, article);
+        article.setUpdateTime(LocalDateTime.now());
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        articleMapper.updateById(article);
+        return Result.successMsg("修改成功");
+    }
+
+    @Override
+    public IPage<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto) {
+        IPage<GetArticleTotalPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        return articleMapper.getArticleTotalPageList(page,dto);
+    }
+
+    @Override
+    public IPage<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String username= (String) claims.get("username");
+        IPage<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        return articleMapper.getArticleUserPageList(page,dto,username);
+    }
+
+    @Override
+    public GetArticleVo getArticleById(String id) {
+        ArticleDo article= articleMapper.selectById(id);
+        GetArticleVo vo = new GetArticleVo();
+        BeanUtils.copyProperties(article,vo);
+        return vo;
+    }
+
+    @Override
+    public Result<String> uploadArticle(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(id);
+        article.setState("已发布");
+        article.setUploadTime(LocalDateTime.now());
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        articleMapper.updateById(article);
+        return Result.successMsg("发布成功");
+    }
+
+    @Override
+    public Result<String> cancelUploadArticle(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(id);
+        article.setState("草稿");
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        articleMapper.updateById(article);
+        return Result.successMsg("取消发布成功");
+    }
+}

@@ -1,0 +1,76 @@
+package com.fjycxt.controller.user;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.pojo.Dto.user.*;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoVo;
+import com.fjycxt.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.hibernate.validator.constraints.URL;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@Validated
+@RestController
+@RequestMapping("/user")
+@Tag(name = "用户管理", description = "用户管理")
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("/getUserList")
+    @Operation(summary = "获取用户列表")
+    public Result getUserList(@Valid @RequestBody GetUserListDto dto) {
+        IPage<GetUserListVo> page = userService.getUserList(dto);
+        return Result.success(page);
+    }
+
+    @PostMapping("/register")
+    @Operation(summary = "用户注册")
+    public Result<String> register(@Valid @RequestBody UserRegisterDto dto) {
+        return userService.register(dto);
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "用户退出登录")
+    public Result<String> logout(@RequestHeader("Authorization") String token) {
+        return userService.logout(token);
+    }
+
+    @PostMapping("/getUserInfo")
+    @Operation(summary = "获取用户信息")
+    public UserInfoVo getUserInfo() {
+        UserInfoVo userInfo = userService.getUserInfo();
+        return userInfo;
+    }
+
+    @PostMapping("/updateInfo")
+    @Operation(summary = "更新用户信息")
+    public Result<String> updateInfo(@Valid @RequestBody UpdateInfoDto dto) {
+        userService.updateUserInfo(dto);
+        return Result.success("更新用户信息成功");
+    }
+
+    @PostMapping("/updatePassword")
+    @Operation(summary = "更新用户密码")
+    public Result<String> updatePassword(@Valid @RequestBody UpdatePasswordDto dto, @RequestHeader("Authorization") String token) {
+        return userService.updatePassword(dto, token);
+    }
+
+    @PatchMapping("/updateAvatar")
+    @Operation(summary = "更新用户头像")
+    @Parameters({
+            @Parameter(name = "avatarUrl", description = "头像url")
+    })
+    public Result updateAvatar(@RequestParam @URL String avatarUrl){
+        userService.updateAvatar(avatarUrl);
+        return Result.success("更新用户头像成功");
+    }
+}

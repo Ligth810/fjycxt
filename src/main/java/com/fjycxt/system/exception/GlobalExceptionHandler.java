@@ -1,0 +1,70 @@
+package com.fjycxt.system.exception;
+
+import com.fjycxt.pojo.Result;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.util.StringUtils;
+import org.springframework.validation.BindException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import java.util.stream.Collectors;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /**
+     * 处理 @Valid @RequestBody 参数校验失败抛出的异常
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public <T> Result<T> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
+        // 获取第一个错误信息
+        String errorMessage = e.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(FieldError::getDefaultMessage)
+                .findFirst()
+                .orElse("参数校验失败");
+        return Result.error(errorMessage);
+    }
+
+    /**
+     * 处理 @Validated 在Controller方法参数上校验失败抛出的异常
+     * 通常是 @RequestParam、@PathVariable 等参数校验
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public <T> Result<T> handleConstraintViolationException(ConstraintViolationException e) {
+        String msg = e.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining(","));
+        return Result.error(msg);
+    }
+
+    /**
+     * 处理 @Valid 在非 @RequestBody 参数上校验失败抛出的异常
+     */
+    @ExceptionHandler(BindException.class)
+    public <T> Result<T> handleBindException(BindException e) {
+        String errorMessage = e.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(FieldError::getDefaultMessage)
+                .findFirst()
+                .orElse("参数绑定失败");
+        return Result.error(errorMessage);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public <T> Result<T> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e) {
+        return Result.error("文件大小不能超过3MB");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public <T> Result<T> handleException(Exception e) {
+        e.printStackTrace();
+        String msg = StringUtils.hasLength(e.getMessage()) ? e.getMessage() : "操作失败";
+        return Result.error(msg);
+    }
+}

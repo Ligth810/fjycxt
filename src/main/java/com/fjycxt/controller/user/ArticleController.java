@@ -1,0 +1,97 @@
+package com.fjycxt.controller.user;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.pojo.Dto.article.AddArticleDto;
+import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleVo;
+import com.fjycxt.service.ArticleService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Validated
+@RestController
+@RequestMapping("/article")
+@Tag(name = "文章管理")
+public class ArticleController {
+
+    @Autowired
+    private ArticleService articleService;
+
+    @PostMapping("/addArticle")
+    @Operation(summary = "添加文章")
+    public Result<String> addArticle(@Valid @RequestBody AddArticleDto dto) {
+        return articleService.addArticle(dto);
+    }
+
+    @PostMapping("/deleteArticle")
+    @Operation(summary = "删除文章")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id")
+    })
+    public Result<String> deleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        return articleService.deleteArticle(id);
+    }
+
+    @PostMapping("/updateArticle")
+    @Operation(summary = "修改文章")
+    public Result<String> updateArticle(@Valid @RequestBody UpdateArticleDto dto) {
+        return articleService.updateArticle(dto);
+    }
+
+    @PostMapping("/getArticleTotalPageList")
+    @Operation(summary = "获取文章列表")
+    public IPage<GetArticleTotalPageListVO> getArticleTotalPageList(@Valid @RequestBody GetArticleTotalPageListDto dto) {
+        IPage<GetArticleTotalPageListVO> page = articleService.getArticleTotalPageList(dto);
+        return page;
+    }
+
+    @PostMapping("/getArticleUserPageList")
+    @Operation(summary = "获取个人文章列表")
+    public IPage<GetArticleUserPageListVO> getArticleUserPageList(@Valid @RequestBody GetArticleUserPageListDto dto) {
+        IPage<GetArticleUserPageListVO> page = articleService.getArticleUserPageList(dto);
+        return page;
+    }
+
+    @PostMapping("/getArticleById")
+    @Operation(summary = "获取文章详情")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id")
+    })
+    public GetArticleVo getArticleById(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        GetArticleVo article = articleService.getArticleById(id);
+        return article;
+    }
+
+    @PostMapping("/uploadArticle")
+    @Operation(summary = "发布文章")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id")
+    })
+    public Result<String> uploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        return articleService.uploadArticle(id);
+    }
+
+    @PostMapping("/cancelUploadArticle")
+    @Operation(summary = "取消发布文章")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id")
+    })
+    public Result<String> cancelUploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        return articleService.cancelUploadArticle(id);
+    }
+}

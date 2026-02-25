@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.mapper.ArticleMapper">
+
+
+    <select id="getArticleTotalPageList" resultType="com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO">
+        select * from article where 1=1
+        <if test="dto.keyword != null and dto.keyword != ''">
+            and (title like concat('%', #{dto.keyword}, '%')
+            or username like concat('%', #{dto.keyword}, '%'))
+        </if>
+    </select>
+
+    <select id="getArticleUserPageList" resultType="com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO">
+        select * from article where 1=1
+        and username=#{username}
+        <if test="dto.title != null and dto.title != ''">
+            and title like concat('%', #{dto.title}, '%')
+        </if>
+        <if test="dto.state != null and dto.state != ''">
+            and state like concat('%', #{dto.state}, '%')
+        </if>
+    </select>
+</mapper>

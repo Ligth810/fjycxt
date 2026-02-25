@@ -1,0 +1,86 @@
+package com.fjycxt.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.pojo.Dto.article.AddArticleDto;
+import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleVo;
+
+public interface ArticleService {
+
+    /**
+     * @description 添加文章
+     * @author 黄家力
+     * @date 2026/1/3 下午1:29
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> addArticle(AddArticleDto dto);
+
+    /**
+     * @description 删除文章
+     * @author 黄家力
+     * @date 2026/1/3 下午1:29
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> deleteArticle(String id);
+
+    /**
+     * @description 修改文章
+     * @author 黄家力
+     * @date 2026/1/3 下午1:29
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> updateArticle(UpdateArticleDto dto);
+
+    /**
+     * @description 获取文章列表
+     * @author 黄家力
+     * @date 2026/1/3 下午1:29
+     * @param dto
+     * @return Result<IPage<GetArticleListVo>>
+     */
+    IPage<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto);
+
+    /**
+     * @description 获取个人文章列表
+     * @author 黄家力
+     * @date 2026/1/3 下午2:54
+     * @param dto
+     * @return vo
+     */
+    IPage<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto);
+
+    /**
+     * @description 获取文章详情
+     * @author 黄家力
+     * @date 2026/1/3 下午3:08
+     * @param id
+     * @return  vo
+     */
+    GetArticleVo getArticleById(String id);
+
+    /**
+     * @description 发布文章
+     * @author 黄家力
+     * @date 2026/1/3 下午3:30
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> uploadArticle(String id);
+
+    /**
+     * @description 取消发布文章
+     * @author 黄家力
+     * @date 2026/1/3 下午3:35
+     * @param  id
+     * @return  Result<String>
+     */
+    Result<String> cancelUploadArticle(String id);
+}

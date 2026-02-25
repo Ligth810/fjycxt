@@ -1,0 +1,162 @@
+package com.fjycxt.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.pojo.Dto.user.*;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoVo;
+import jakarta.servlet.http.HttpServletResponse;
+
+public interface UserService {
+
+
+    /**
+     * @description 获取用户列表
+     * @author 黄家力
+     * @date 2026/1/1 上午1:03
+     * @param dto
+     * @return vo
+     */
+    IPage<GetUserListVo> getUserList(GetUserListDto dto);
+
+    /**
+     * @description 登录
+     * @author 黄家力
+     * @date 2025/12/28 下午8:55
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> passwordLogin(PasswordLoginDto dto);
+
+    /**
+     *@Description 获取线段干扰的验证码（图片流方式）
+     *@param response HttpServletResponse，用于输出图片流
+     *@author 黄家力
+     *@date 2025/12/30 11:11
+     */
+    void getLineCaptchaStream(HttpServletResponse response);
+
+    /**
+     * @description 注册
+     * @author 黄家力
+     * @date 2025/12/28 下午8:56
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> register(UserRegisterDto dto);
+
+    /**
+     * @description 登出
+     * @author 黄家力
+     * @date 2025/12/28 下午8:57
+     * @param token
+     * @return Result<String>
+     */
+    Result<String> logout(String token);
+
+    /**
+     * @description 获取用户信息
+     * @author 黄家力
+     * @date 2025/12/28 下午8:57
+     * @return Result<User>
+     */
+    UserInfoVo getUserInfo();
+
+    /**
+     * @description 更新用户信息
+     * @author 黄家力
+     * @date 2025/12/28 下午8:57
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> updateUserInfo(UpdateInfoDto dto);
+
+    /**
+     * @description 管理员删除用户
+     * @author 黄家力
+     * @date 2025/12/28 下午10:22
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> deleteUser(String id);
+
+    /**
+     * @description 修改密码
+     * @author 黄家力
+     * @date 2025/12/28 下午10:43
+     * @param dto, token
+     * @return Result<String>
+     */
+    Result<String> updatePassword(UpdatePasswordDto dto, String token);
+
+    /**
+     * @description 修改头像
+     * @author 黄家力
+     * @date 2025/12/28 下午11:38
+     * @param avatarUrl
+     * @return void
+     */
+    void updateAvatar(String avatarUrl);
+
+    /**
+     * @description 超级管理员设置系统管理员
+     * @author 黄家力
+     * @date 2026/1/1 上午2:31
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> addSystemAdmin(String id);
+
+    /**
+     * @description 超级管理员撤销系统管理员
+     * @author 黄家力
+     * @date 2026/1/1 上午2:31
+     * @return List<User>
+     */
+    Result<String> removeSystemAdmin(String id);
+
+    /**
+     * @description 重置用户登录失败次数
+     * @author 黄家力
+     * @date 2026/1/8 下午7:00
+     * @param username 用户名
+     * @return 操作结果
+     */
+    Result<String> resetLoginFailure(String username);
+
+    /**
+     * @description 管理员添加用户
+     * @author 黄家力
+     * @date 2026/1/8 下午8:30
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> addUser(AddUserDto dto);
+
+    /**
+     * @description 管理员重置用户密码
+     * @author 黄家力
+     * @date 2026/1/10 下午3:10
+     * @param  username
+     * @return  Result<String>
+     */
+    Result<String> resetUserPassword(String username);
+
+    /**
+     * @description 禁用用户
+     * @author 黄家力
+     * @date 2026/1/16 上午12:09
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> disableUser(String id);
+
+    /**
+     * @description 取消禁用用户
+     * @author 黄家力
+     * @date 2026/1/16 上午12:09
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> cancelDisableUser(String id);
+}

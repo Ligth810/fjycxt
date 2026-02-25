@@ -1,0 +1,42 @@
+package com.fjycxt.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+@Mapper
+public interface ArticleMapper extends BaseMapper<ArticleDo> {
+
+    /**
+     * @description 获取文章列表
+     * @author 黄家力
+     * @date 2026/1/3 下午2:46
+     * @param dto
+     * @return IPage<GetArticleTotalPageListVO>
+     */
+    IPage<GetArticleTotalPageListVO> getArticleTotalPageList(IPage<GetArticleTotalPageListVO> page,GetArticleTotalPageListDto dto);
+
+    /**
+     * @description 获取个人文章列表
+     * @author 黄家力
+     * @date 2026/1/3 下午2:54
+     * @param dto
+     * @return vo
+     */
+    IPage<GetArticleUserPageListVO> getArticleUserPageList(IPage<GetArticleUserPageListVO> page,GetArticleUserPageListDto dto,String username);
+
+    /**
+     * @description 查询文章是否存在
+     * @author 黄家力
+     * @date 2026/1/3 下午3:01
+     * @param title
+     */
+    @Select("select count(*) from article where title=#{title} and username=#{username}")
+    Integer selectArticleIsExist(String title, String username);
+}

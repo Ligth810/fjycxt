@@ -1,0 +1,33 @@
+package com.fjycxt.controller.model;
+
+import com.fjycxt.pojo.Dto.model.PredictDto;
+import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.model.PredictVo;
+import com.fjycxt.service.ModelFastApiService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+
+@Validated
+@RestController
+@RequestMapping("/predictFastApi")
+@Tag(name = "房价预测FastApi", description = "房价预测接口FastApi")
+public class ModelFastApiController {
+
+    @Autowired
+    private ModelFastApiService modelFastApiService;
+
+    @PostMapping("/predictFastApi")
+    @Operation(summary = "房价预测FastApi", description = "根据地区信息预测未来房价")
+    public Result<List<PredictVo>> predict(@Valid @RequestBody PredictDto predictDto) {
+        List<PredictVo> result = modelFastApiService.predict(predictDto);
+        return Result.success(result);
+    }
+}
