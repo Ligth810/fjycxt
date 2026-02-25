@@ -32,7 +32,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi userApi() {
         return GroupedOpenApi.builder()
-                .group("Model-Prediction")
+                .group("model-Prediction")
                 .packagesToScan("com.fjycxt.controller.model")
                 .build();
     }
@@ -40,7 +40,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi articleApi() {
         return GroupedOpenApi.builder()
-                .group("User")
+                .group("user")
                 .packagesToScan("com.fjycxt.controller.user")
                 .build();
     }
@@ -48,7 +48,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi adminApi() {
         return GroupedOpenApi.builder()
-                .group("Admin")
+                .group("admin")
                 .packagesToScan("com.fjycxt.controller.admin")
                 .build();
     }
