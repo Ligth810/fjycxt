@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
@@ -112,6 +113,13 @@ public class EmailServiceImpl implements EmailService {
         Integer typeDm = (Integer) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
+        }
+        // 查询用户
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("email", email);
+        UserDo user1 = userMapper.selectOne(queryWrapper);
+        if (user1 != null) {
+            return Result.error("邮箱已与其他账号绑定");
         }
         String redisKey = buildKey(email);
         String storedCode = redisTemplate.opsForValue().get(redisKey);
