@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
 import com.fjycxt.service.EmailService;
@@ -126,7 +127,7 @@ public class EmailServiceImpl implements EmailService {
         String formattedTime = sdf.format(now);
         UserDo user = userMapper.selectById(id);
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
-        user.setEmail(AESUtil.encrypt(email));
+        user.setEmail(email);
         user.setUpdateTime(now);
         userMapper.updateById(user);
         // 验证成功后删除验证码（防止重复使用）
@@ -140,11 +141,13 @@ public class EmailServiceImpl implements EmailService {
     public Result<String> deleteEmail(String email, String code) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
-        String username= (String) claims.get("username");
+        String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
+
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }
+
         String redisKey = buildKey(email);
         String storedCode = redisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
@@ -153,19 +156,21 @@ public class EmailServiceImpl implements EmailService {
         if (!code.equals(storedCode)) {
             return Result.error("验证码不正确");
         }
+
         Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
         String formattedTime = sdf.format(now);
-        UserDo user = userMapper.selectById(id);
-        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
-        user.setEmail(null);
-        user.setUpdateTime(now);
-        userMapper.updateById(user);
-        // 验证成功后删除验证码（防止重复使用）
+
+        // 使用 UpdateWrapper
+        LambdaUpdateWrapper<UserDo> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(UserDo::getId, id).set(UserDo::getEmail, null).set(UserDo::getUpdateTime, now);
+        userMapper.update(null, updateWrapper);
+        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+
+        // 验证成功后删除验证码
         redisTemplate.delete(redisKey);
-        String logStr = "[" + formattedTime + "]" + userType.getTypeName()+username  + "解绑了邮箱信息";
-        logUtils.insertLog(id,username,logStr, userType.getTypeDm(), userType.getTypeName(), "system");
+        String logStr = "[" + formattedTime + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
+        logUtils.insertLog(id, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("解绑邮箱成功");
     }
 

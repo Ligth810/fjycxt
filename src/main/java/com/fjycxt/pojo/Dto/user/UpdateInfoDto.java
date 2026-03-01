@@ -21,9 +21,6 @@ public class UpdateInfoDto implements Serializable {
     @Schema(description = "地址")
     private String address;
 
-    @Schema(description = "用户头像")
-    private String userPic;
-
     @Schema(description = "用户生日")
     private String birthday;
 

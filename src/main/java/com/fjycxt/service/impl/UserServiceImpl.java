@@ -54,20 +54,6 @@ public class UserServiceImpl implements UserService {
         IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         // 获取分页数据
         IPage<GetUserListVo> resultPage = userMapper.getUserList(page, dto);
-        // 对列表中的每个用户解密邮箱
-        if (resultPage != null && resultPage.getRecords() != null) {
-            for (GetUserListVo user : resultPage.getRecords()) {
-                try {
-                    // 解密邮箱
-                    if (user.getEmail() != null && !user.getEmail().isEmpty()) {
-                        user.setEmail(AESUtil.decrypt(user.getEmail()));
-                    }
-                } catch (Exception e) {
-                    // 解密失败，可以记录日志或设置为默认值
-                    e.printStackTrace();
-                }
-            }
-        }
         return resultPage;
     }
 
@@ -223,9 +209,6 @@ public class UserServiceImpl implements UserService {
         UserDo user = userMapper.selectById(userId);
         UserInfoVo vo = new UserInfoVo();
         BeanUtils.copyProperties(user, vo);
-        if (user != null) {
-            vo.setEmail(AESUtil.decrypt(user.getEmail()));
-        }
         if (user.getSex() != null) {
             switch (user.getSex().intValue()) {
                 case 0:
