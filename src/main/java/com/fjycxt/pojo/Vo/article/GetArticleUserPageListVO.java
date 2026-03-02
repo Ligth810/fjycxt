@@ -20,6 +20,9 @@ public class GetArticleUserPageListVO implements Serializable {
     @Schema(description = "文章状态")
     private String state;
 
+    @Schema(description = "更新时间")
+    private LocalDateTime updateTime;
+
     @Schema(description = "发布时间")
     private LocalDateTime uploadTime;
 }
