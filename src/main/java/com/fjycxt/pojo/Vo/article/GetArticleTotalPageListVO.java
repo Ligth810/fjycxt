@@ -20,8 +20,11 @@ public class GetArticleTotalPageListVO implements Serializable {
     @Schema(description = "内容")
     private String content;
 
-    @Schema(description = "作者")
+    @Schema(description = "用户名")
     private String username;
+
+    @Schema(description = "作者")
+    private String name;
 
     @Schema(description = "发布时间")
     private LocalDateTime uploadTime;

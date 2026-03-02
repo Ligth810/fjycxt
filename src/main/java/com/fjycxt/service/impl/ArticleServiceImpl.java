@@ -1,10 +1,13 @@
 package com.fjycxt.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.mapper.ArticleMapper;
+import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
 import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
@@ -33,6 +36,9 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Resource
     private LogUtils logUtils;
+
+    @Resource
+    private UserMapper userMapper;
 
     @Resource
     private ArticleMapper articleMapper;
@@ -136,6 +142,13 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDo article= articleMapper.selectById(id);
         GetArticleVo vo = new GetArticleVo();
         BeanUtils.copyProperties(article,vo);
+        // 查询用户
+        UserDo user = userMapper.selectById(article.getUserId());
+        if (user.getName()!=null) {
+            vo.setName(user.getName());
+        }else {
+            vo.setName("未知");
+        }
         return vo;
     }
 

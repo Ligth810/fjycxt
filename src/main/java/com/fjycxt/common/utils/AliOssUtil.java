@@ -17,7 +17,7 @@ public class AliOssUtil {
     private static final String ACCESS_KEY_ID = "REMOVED_ACCESS_KEY_ID";
     private static final String ACCESS_KEY_SECRET = "REMOVED_ACCESS_KEY_SECRET";
     // 填写Bucket名称，例如examplebucket。
-    private static final String BUCKET_NAME = "hhhh4106";
+    private static final String BUCKET_NAME = "fjycxt";
 
 
     public static String uploadFile(String objectName, InputStream in) throws Exception {

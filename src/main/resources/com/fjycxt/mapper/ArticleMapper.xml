@@ -4,12 +4,16 @@
 
 
     <select id="getArticleTotalPageList" resultType="com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO">
-        select * from article where 1=1 and state="已发布"
+        select a.*, u.name
+        from article a
+        inner join user u on a.user_id = u.id
+        where a.state = "已发布"
         <if test="dto.keyword != null and dto.keyword != ''">
-            and (title like concat('%', #{dto.keyword}, '%')
-            or username like concat('%', #{dto.keyword}, '%'))
+            and (a.title like concat('%', #{dto.keyword}, '%')
+            or a.username like concat('%', #{dto.keyword}, '%')
+            or u.name like concat('%', #{dto.keyword}, '%'))  <!-- 如果需要搜索用户名 -->
         </if>
-        order by update_time desc
+        order by a.upload_time desc
     </select>
 
     <select id="getArticleUserPageList" resultType="com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO">

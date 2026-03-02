@@ -17,14 +17,11 @@ public class GetArticleVo implements Serializable {
     @Schema(description = "文章内容")
     private String content;
 
-    @Schema(description = "文章状态")
-    private String state;
-
     @Schema(description = "封面")
     private String coverImg;
 
     @Schema(description = "作者")
-    private String username;
+    private String name;
 
     @Schema(description = "发布时间")
     private LocalDateTime uploadTime;

@@ -80,7 +80,7 @@ public class ArticleController {
     @PostMapping("/uploadArticle")
     @Operation(summary = "发布文章")
     @Parameters({
-            @Parameter(name = "id", description = "文章id")
+            @Parameter(name = "id", description = "文章id", required = true)
     })
     public Result<String> uploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
         return articleService.uploadArticle(id);
