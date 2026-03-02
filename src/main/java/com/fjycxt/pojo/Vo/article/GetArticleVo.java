@@ -3,7 +3,6 @@ package com.fjycxt.pojo.Vo.article;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.io.Serializable;
-import java.util.Date;
 
 @Data
 @Schema(description = "获取文章详情vo")

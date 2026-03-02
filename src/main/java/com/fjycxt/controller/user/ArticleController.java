@@ -41,7 +41,7 @@ public class ArticleController {
     @PostMapping("/deleteArticle")
     @Operation(summary = "删除文章")
     @Parameters({
-            @Parameter(name = "id", description = "文章id")
+            @Parameter(name = "id", description = "文章id", required = true)
     })
     public Result<String> deleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
         return articleService.deleteArticle(id);
@@ -70,7 +70,7 @@ public class ArticleController {
     @PostMapping("/getArticleById")
     @Operation(summary = "获取文章详情")
     @Parameters({
-            @Parameter(name = "id", description = "文章id")
+            @Parameter(name = "id", description = "文章id", required = true)
     })
     public GetArticleVo getArticleById(@Valid @NotBlank(message = "文章id不能为空") String id) {
         GetArticleVo article = articleService.getArticleById(id);
@@ -89,7 +89,7 @@ public class ArticleController {
     @PostMapping("/cancelUploadArticle")
     @Operation(summary = "取消发布文章")
     @Parameters({
-            @Parameter(name = "id", description = "文章id")
+            @Parameter(name = "id", description = "文章id", required = true)
     })
     public Result<String> cancelUploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
         return articleService.cancelUploadArticle(id);
