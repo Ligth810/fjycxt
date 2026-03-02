@@ -55,4 +55,13 @@ public interface FjService {
      * @return List<String>
      */
     List<String> getDropdownData(String province, String city, String county);
+
+    /**
+     * @description 获取数据详情
+     * @author 黄家力
+     * @date 2026/3/2 上午9:54
+     * @param  id
+     * @return FjDo
+     */
+    FjDo getFjDetail(String id);
 }

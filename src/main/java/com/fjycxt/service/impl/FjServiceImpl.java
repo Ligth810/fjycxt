@@ -128,4 +128,10 @@ public class FjServiceImpl implements FjService{
             throw new IllegalArgumentException("请按照省、市、县的顺序选择");
         }
     }
+
+    @Override
+    public FjDo getFjDetail(String id) {
+        FjDo fj = fjMapper.selectById(id);
+        return fj;
+    }
 }

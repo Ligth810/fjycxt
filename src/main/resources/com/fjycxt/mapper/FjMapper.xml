@@ -35,7 +35,7 @@
             )
         </if>
         <!-- 排序 -->
-        ORDER BY year DESC, month DESC, province, city, county, town
+        ORDER BY province, city, county, town, year DESC, month DESC
     </select>
 
     <!-- 查询省份 -->

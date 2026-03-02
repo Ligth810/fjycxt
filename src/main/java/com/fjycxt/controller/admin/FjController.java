@@ -67,4 +67,13 @@ public class FjController {
                                         @RequestParam(required = false) String county) {
         return fjService.getDropdownData(province, city, county);
     }
+
+    @GetMapping("/getFj")
+    @Operation(summary = "获取房价数据详情")
+    @Parameters({
+            @Parameter(name = "id", description = "房价数据id"),
+    })
+    public FjDo getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
+        return fjService.getFjDetail(id);
+    }
 }
