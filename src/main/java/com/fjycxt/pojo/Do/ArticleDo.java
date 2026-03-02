@@ -3,7 +3,7 @@ package com.fjycxt.pojo.Do;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.time.LocalDateTime;
+import java.util.Date;
 
 @Data
 @TableName("article")
@@ -32,11 +32,11 @@ public class ArticleDo {
     private String username;
 
     @Schema(description = "创建时间")
-    private LocalDateTime createTime;
+    private Date createTime;
 
     @Schema(description = "修改时间")
-    private LocalDateTime updateTime;
+    private Date updateTime;
 
     @Schema(description = "发布时间")
-    private LocalDateTime uploadTime;
+    private Date uploadTime;
 }

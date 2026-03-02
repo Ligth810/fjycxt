@@ -1,6 +1,5 @@
 package com.fjycxt.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.mapper.ArticleMapper;
@@ -25,7 +24,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
@@ -63,8 +61,8 @@ public class ArticleServiceImpl implements ArticleService {
         article.setUserId(id);
         article.setState("草稿");
         article.setUsername(username);
-        article.setCreateTime(LocalDateTime.now());
-        article.setUpdateTime(LocalDateTime.now());
+        article.setCreateTime(new Date());
+        article.setUpdateTime(new Date());
         article.setId(UUID.randomUUID().toString());
 
         Date now = new Date();
@@ -112,7 +110,7 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("您没有修改权限");
         }
         BeanUtils.copyProperties(dto, article);
-        article.setUpdateTime(LocalDateTime.now());
+        article.setUpdateTime(new Date());
         Date now = new Date();
         // 创建日期格式化器，精确到毫秒
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -161,7 +159,7 @@ public class ArticleServiceImpl implements ArticleService {
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         ArticleDo article = articleMapper.selectById(id);
         article.setState("已发布");
-        article.setUploadTime(LocalDateTime.now());
+        article.setUploadTime(new Date());
         Date now = new Date();
         // 创建日期格式化器，精确到毫秒
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");

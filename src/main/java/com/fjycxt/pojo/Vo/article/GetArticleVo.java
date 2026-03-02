@@ -3,7 +3,7 @@ package com.fjycxt.pojo.Vo.article;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.util.Date;
 
 @Data
 @Schema(description = "获取文章详情vo")
@@ -24,5 +24,5 @@ public class GetArticleVo implements Serializable {
     private String name;
 
     @Schema(description = "发布时间")
-    private LocalDateTime uploadTime;
+    private String uploadTime;
 }
