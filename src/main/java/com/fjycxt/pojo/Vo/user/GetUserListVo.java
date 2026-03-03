@@ -20,7 +20,7 @@ public class GetUserListVo implements Serializable {
     private String name;
 
     @Schema(description = "性别")
-    private Long sex;
+    private String sexStr;
 
     @Schema(description = "手机号")
     private String phone;
