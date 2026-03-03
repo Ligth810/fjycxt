@@ -20,7 +20,7 @@ public class PredictVo implements Serializable {
     private Double price;
 
     @Schema(description = "环比变化")
-    private Double change;
+    private Double changeRate;
 
     @Schema(description = "累计变化")
     private Double totalChange;

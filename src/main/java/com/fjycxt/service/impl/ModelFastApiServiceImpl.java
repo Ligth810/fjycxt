@@ -3,6 +3,7 @@ package com.fjycxt.service.impl;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.model.PredictDto;
+import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;
 import com.fjycxt.common.utils.LogUtils;
@@ -13,10 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class ModelFastApiServiceImpl implements ModelFastApiService {
@@ -65,6 +63,20 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         } catch (RestClientException e) {
             throw new RuntimeException("预测服务调用失败: " + e.getMessage());
         }
+    }
+
+    @Override
+    public List<GetMonthsXlVo> getMonthsXl() {
+        List<GetMonthsXlVo> list = new ArrayList<>();
+        // 可以随时增删改
+        List<Integer> monthList = Arrays.asList(1, 3, 6, 9, 12,18,24);
+        for (Integer month : monthList) {
+            GetMonthsXlVo vo = new GetMonthsXlVo();
+            vo.setName("未来" + month + "个月");
+            vo.setMonths(month);
+            list.add(vo);
+        }
+        return list;
     }
 
     private void logInsert(PredictDto dto){

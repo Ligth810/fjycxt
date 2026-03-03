@@ -131,7 +131,7 @@ public class ModelServiceImpl implements ModelService {
                 vo.setYear((Integer) item.get("year"));
                 vo.setMonth((Integer) item.get("month"));
                 vo.setPrice(getDouble(item.get("price")));
-                vo.setChange(getDouble(item.get("change")));
+                vo.setChangeRate(getDouble(item.get("change")));
                 vo.setTotalChange(getDouble(item.get("totalChange")));
                 vo.setType((String) item.get("type"));
                 result.add(vo);

@@ -2,6 +2,7 @@ package com.fjycxt.controller.model;
 
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,6 +29,13 @@ public class ModelFastApiController {
     @Operation(summary = "房价预测FastApi", description = "根据地区信息预测未来房价")
     public Result<List<PredictVo>> predict(@Valid @RequestBody PredictDto predictDto) {
         List<PredictVo> result = modelFastApiService.predict(predictDto);
+        return Result.success(result);
+    }
+
+    @PostMapping("/getMonthsXl")
+    @Operation(summary = "获取预测期限下拉框", description = "获取预测期限下拉框")
+    public Result<List<GetMonthsXlVo>> getMonthsXl() {
+        List<GetMonthsXlVo> result = modelFastApiService.getMonthsXl();
         return Result.success(result);
     }
 }
