@@ -34,7 +34,6 @@ public class AddUserDto implements Serializable {
     private Long sex;
 
     @Schema(description = "手机号")
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
     private String phone;
 
     @Schema(description = "地址")

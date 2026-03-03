@@ -4,18 +4,7 @@
 
     <select id="getUserList" resultType="com.fjycxt.pojo.Vo.user.GetUserListVo">
         SELECT
-        user.*,
-        CASE
-        WHEN disable = 0 THEN '未禁用'
-        WHEN disable = 1 THEN '已禁用'
-        ELSE '未知'
-        END as status,
-        CASE
-        WHEN sex=0 THEN '女'
-        WHEN sex=1 THEN '男'
-        WHEN sex=2 THEN '保密'
-        ELSE '未知'
-        END as sexStr
+        user.*
         FROM user
         where 1=1
         <if test="dto.sex != null">

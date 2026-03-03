@@ -13,14 +13,17 @@ public class GetUserListVo implements Serializable {
     @Schema(description = "用户名")
     private String username;
 
-    @Schema(description = "状态")
-    private String status;
-
     @Schema(description = "昵称")
     private String name;
 
+    @Schema(description = "用户类型名称")
+    private String userTypeName;
+
     @Schema(description = "性别")
-    private String sexStr;
+    private Long sex;
+
+    @Schema(description = "生日")
+    private String birthday;
 
     @Schema(description = "手机号")
     private String phone;
@@ -31,9 +34,12 @@ public class GetUserListVo implements Serializable {
     @Schema(description = "邮箱")
     private String email;
 
+    @Schema(description = "最后登录时间")
+    private String lastLoginTime;
+
     @Schema(description = "个人介绍")
     private String presentation;
 
-    @Schema(description = "生日")
-    private String birthday;
+    @Schema(description = "状态")
+    private Long disable;
 }

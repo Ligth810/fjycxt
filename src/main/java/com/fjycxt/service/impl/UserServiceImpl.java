@@ -178,7 +178,8 @@ public class UserServiceImpl implements UserService {
         user.setId(uuid);
         user.setUserTypeName(userType.getTypeName());
         user.setUsername(dto.getUsername());
-        user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt())); // 密码加密
+        user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
+        user.setSex(2L);
         user.setCreateTime(now);
         user.setUpdateTime(now);
         user.setUserTypeDm(userTypeDm);
@@ -434,14 +435,11 @@ public class UserServiceImpl implements UserService {
             user = new UserDo();
             Date now = new Date();
             BeanUtils.copyProperties(dto, user);
+            if(dto.getSex()==null){
+                user.setSex(2L);
+            }
             user.setId(UUID.randomUUID().toString());
             user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
-            if (dto.getEmail() != null) {
-                user.setEmail(AESUtil.encrypt(dto.getEmail()));
-            }
-            if (dto.getPhone() != null) {
-                user.setPhone(Sm4Util.encrypt(dto.getPhone()));
-            }
             user.setCreateTime(now);
             user.setUpdateTime(now);
             user.setUserTypeName(userTypeUser.getTypeName());
@@ -453,6 +451,7 @@ public class UserServiceImpl implements UserService {
             return Result.success("添加用户成功");
         }
         catch (Exception e) {
+            e.printStackTrace();
             return Result.error("添加用户失败");
         }
     }
