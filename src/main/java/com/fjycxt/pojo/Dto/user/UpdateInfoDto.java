@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import java.io.Serializable;
+import java.util.Date;
 
 @Data
 @Schema(description = "更新用户信息Dto")
@@ -22,7 +23,7 @@ public class UpdateInfoDto implements Serializable {
     private String address;
 
     @Schema(description = "用户生日")
-    private String birthday;
+    private Date birthday;
 
     @Schema(description = "个人介绍")
     private String presentation;

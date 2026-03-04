@@ -19,6 +19,9 @@ public class GetUserListVo implements Serializable {
     @Schema(description = "昵称")
     private String name;
 
+    @Schema(description = "用户类型代码")
+    private Long userTypeDm;
+
     @Schema(description = "用户类型名称")
     private String userTypeName;
 

@@ -210,24 +210,6 @@ public class UserServiceImpl implements UserService {
         UserDo user = userMapper.selectById(userId);
         UserInfoVo vo = new UserInfoVo();
         BeanUtils.copyProperties(user, vo);
-        if (user.getSex() != null) {
-            switch (user.getSex().intValue()) {
-                case 0:
-                    vo.setSex("女");
-                    break;
-                case 1:
-                    vo.setSex("男");
-                    break;
-                case 2:
-                    vo.setSex("保密");
-                    break;
-                default:
-                    vo.setSex("未知");
-                    break;
-            }
-        } else {
-            vo.setSex("未设置");
-        }
         return vo;
     }
 
@@ -238,6 +220,11 @@ public class UserServiceImpl implements UserService {
         String userId = (String) claims.get("id");
         UserDo user = userMapper.selectById(userId);
         BeanUtils.copyProperties(dto, user);
+        if (dto.getBirthday() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String birthdayStr = sdf.format(dto.getBirthday());
+            user.setBirthday(birthdayStr);
+        }
         user.setUpdateTime(new Date());
         userMapper.updateById(user);
         return Result.success("用户信息更新成功");

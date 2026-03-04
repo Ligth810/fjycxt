@@ -50,7 +50,7 @@ public class AdminController {
     }
 
     @PostMapping("/reset-login-failure")
-    @Operation(summary ="重置用户登录失败次数")
+    @Operation(summary ="清除登录时间限制")
     @Parameters({
             @Parameter(name = "username", description = "用户名")
     })

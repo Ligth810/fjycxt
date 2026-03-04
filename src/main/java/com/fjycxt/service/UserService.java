@@ -116,7 +116,7 @@ public interface UserService {
     Result<String> removeSystemAdmin(String id);
 
     /**
-     * @description 重置用户登录失败次数
+     * @description 清除登录时间限制
      * @author 黄家力
      * @date 2026/1/8 下午7:00
      * @param username 用户名
