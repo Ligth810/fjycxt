@@ -1,10 +1,7 @@
 package com.fjycxt.pojo.Dto.user;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.io.Serializable;
 import java.util.Date;
@@ -34,18 +31,8 @@ public class AddUserDto implements Serializable {
     @Schema(description = "性别")
     private Long sex;
 
-    @Schema(description = "手机号")
-    private String phone;
-
     @Schema(description = "地址")
     private String address;
-
-    @Schema(description = "邮箱")
-    @Email(message = "邮箱格式不正确")
-    private String email;
-
-    @Schema(description = "用户类型")
-    private Long userTypeDm;
 
     @Schema(description = "用户头像")
     private String userPic;

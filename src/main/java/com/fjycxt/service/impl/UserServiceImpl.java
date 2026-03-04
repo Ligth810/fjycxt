@@ -405,11 +405,9 @@ public class UserServiceImpl implements UserService {
             Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
             String adminUsername = (String) claims.get("username");
             UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDmAdmin));
-            UserTypeDo userTypeUser= userTypeMapper.selectById(dto.getUserTypeDm());
+            Long userTypeDm = 1L;
+            UserTypeDo userTypeUser= userTypeMapper.selectById(userTypeDm);
             if (typeDmAdmin < 2) {
-                return Result.error("您没有权限");
-            }
-            if (typeDmAdmin <= dto.getUserTypeDm().intValue()) {
                 return Result.error("您没有权限");
             }
             QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
@@ -433,6 +431,7 @@ public class UserServiceImpl implements UserService {
             user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
             user.setCreateTime(now);
             user.setUpdateTime(now);
+            user.setUserTypeDm(userTypeDm);
             user.setUserTypeName(userTypeUser.getTypeName());
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
             String formattedTime = sdf.format(now);
