@@ -249,8 +249,7 @@ public class UserServiceImpl implements UserService {
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
-        Integer userTypeDm = Math.toIntExact(user.getUserTypeDm());
-        if (typeDm <= userTypeDm) {
+        if (typeDm != 3) {
             return Result.error("您没有权限");
         }
         Date now = new Date();
@@ -490,10 +489,7 @@ public class UserServiceImpl implements UserService {
         String AdminId= (String) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
-        if(user==null){
-            return Result.error("用户不存在");
-        }
-        if(admin.getUserTypeDm()<=user.getUserTypeDm()){
+        if(admin.getUserTypeDm()!=3){
             return Result.error("您没有权限");
         }
         user.setDisable(1L);
@@ -511,10 +507,7 @@ public class UserServiceImpl implements UserService {
         String AdminId= (String) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
-        if(user==null){
-            return Result.error("用户不存在");
-        }
-        if(admin.getUserTypeDm()<=user.getUserTypeDm()){
+        if(admin.getUserTypeDm()!=3){
             return Result.error("您没有权限");
         }
         user.setDisable(0L);

@@ -10,6 +10,9 @@ public class GetUserListVo implements Serializable {
 
     private static final long serialVersionUID = -1L;
 
+    @Schema(description = "用户ID")
+    private String id;
+
     @Schema(description = "用户名")
     private String username;
 
