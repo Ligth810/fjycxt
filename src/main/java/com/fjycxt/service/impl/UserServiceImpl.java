@@ -424,6 +424,11 @@ public class UserServiceImpl implements UserService {
             if(dto.getSex()==null){
                 user.setSex(2L);
             }
+            if (dto.getBirthday() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                String birthdayStr = sdf.format(dto.getBirthday());
+                user.setBirthday(birthdayStr);
+            }
             user.setId(UUID.randomUUID().toString());
             user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
             user.setCreateTime(now);

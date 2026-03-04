@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import java.io.Serializable;
+import java.util.Date;
 
 @Data
 @Schema(description = "添加用户DTO")
@@ -50,7 +51,7 @@ public class AddUserDto implements Serializable {
     private String userPic;
 
     @Schema(description = "用户生日")
-    private String birthday;
+    private Date birthday;
 
     @Schema(description = "个人介绍")
     private String presentation;
