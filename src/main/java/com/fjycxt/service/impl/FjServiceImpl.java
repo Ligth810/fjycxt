@@ -159,4 +159,24 @@ public class FjServiceImpl implements FjService{
     public Integer getTownTotal(String province, String city, String county) {
         return fjMapper.getTownTotal(province, city, county);
     }
+
+    @Override
+    public List<String> getAllProvinces() {
+        return fjMapper.getAllProvinces();
+    }
+
+    @Override
+    public List<String> getAllCities(String province) {
+        return fjMapper.getAllCities(province);
+    }
+
+    @Override
+    public List<String> getAllCounties(String province, String city) {
+        return fjMapper.getAllCounties(province, city);
+    }
+
+    @Override
+    public List<String> getAllTowns(String province, String city, String county) {
+        return fjMapper.getAllTowns(province, city, county);
+    }
 }

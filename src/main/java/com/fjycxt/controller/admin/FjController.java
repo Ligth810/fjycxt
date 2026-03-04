@@ -78,19 +78,19 @@ public class FjController {
     }
 
     @GetMapping("/getDataTotal")
-    @Operation(summary = "获取房价数据总数")
+    @Operation(summary = "获取房价数据总数(首页)")
     public Integer getDataTotal() {
         return fjService.getDataTotal();
     }
 
     @GetMapping("/getProvinceTotal")
-    @Operation(summary = "获取省数量")
+    @Operation(summary = "获取省数量(首页)")
     public Integer getProvinceTotal() {
         return fjService.getProvinceTotal();
     }
 
     @GetMapping("/getCityTotal")
-    @Operation(summary = "获取市数量")
+    @Operation(summary = "获取市数量(首页)")
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
     })
@@ -99,7 +99,7 @@ public class FjController {
     }
 
     @GetMapping("/getCountyTotal")
-    @Operation(summary = "获取县数量")
+    @Operation(summary = "获取县数量(首页)")
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
             @Parameter(name = "city", description = "市",required = false),
@@ -109,7 +109,7 @@ public class FjController {
     }
 
     @GetMapping("/getTownTotal")
-    @Operation(summary = "获取镇数量")
+    @Operation(summary = "获取镇数量(首页)")
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
             @Parameter(name = "city", description = "市",required = false),
@@ -117,5 +117,41 @@ public class FjController {
     })
     public Integer getTownTotal(String province, String city, String county) {
         return fjService.getTownTotal(province, city, county);
+    }
+
+    @GetMapping("/getAllProvinces")
+    @Operation(summary = "获取所有省(首页)")
+    public List<String> getAllProvinces() {
+        return fjService.getAllProvinces();
+    }
+
+    @GetMapping("/getAllCities")
+    @Operation(summary = "获取所有市(首页)")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+    })
+    public List<String> getAllCities(String province) {
+        return fjService.getAllCities(province);
+    }
+
+    @GetMapping("/getAllCounties")
+    @Operation(summary = "获取所有县(首页)")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+            @Parameter(name = "city", description = "市",required = false),
+    })
+    public List<String> getAllCounties(String province, String city) {
+        return fjService.getAllCounties(province, city);
+    }
+
+    @GetMapping("/getAllTowns")
+    @Operation(summary = "获取所有镇(首页)")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+            @Parameter(name = "city", description = "市",required = false),
+            @Parameter(name = "county", description = "县",required = false),
+    })
+    public List<String> getAllTowns(String province, String city, String county) {
+        return fjService.getAllTowns(province, city, county);
     }
 }

@@ -67,7 +67,7 @@ public interface FjService {
     FjDo getFjDetail(String id);
 
     /**
-     * @description 获取数据总数
+     * @description 获取数据总数（首页）
      * @author 黄家力
      * @date 2026/3/4 下午4:17
      * @return Integer
@@ -75,7 +75,7 @@ public interface FjService {
     Integer getDataTotal();
 
     /**
-     * @description 获取省数量
+     * @description 获取省数量(首页)
      * @author 黄家力
      * @date 2026/3/4 下午4:23
      * @return
@@ -83,7 +83,7 @@ public interface FjService {
     Integer getProvinceTotal();
 
     /**
-     * @description 获取市数量
+     * @description 获取市数量(首页)
      * @author 黄家力
      * @date 2026/3/4 下午4:23
      * @param province
@@ -91,7 +91,7 @@ public interface FjService {
      */
     Integer getCityTotal(String province);
     /**
-     * @description 获取区县数量
+     * @description 获取区县数量(首页)
      * @author 黄家力
      * @date 2026/3/4 下午4:23
      * @param province, city
@@ -100,11 +100,49 @@ public interface FjService {
     Integer getCountyTotal(String province, String city);
 
     /**
-     * @description 获取镇数量
+     * @description 获取镇数量(首页)
      * @author 黄家力
      * @date 2026/3/4 下午4:40
      * @param province, city, county
      * @return Integer
      */
     Integer getTownTotal(String province, String city, String county);
+
+    /**
+     * @description 获取所有省(首页)
+     * @author 黄家力
+     * @date 2026/3/4 下午6:13
+     * @return
+     */
+    List<String> getAllProvinces();
+
+    /**
+     * @description 获取所有市(首页)
+     * @author 黄家力
+     * @date 2026/3/4 下午6:13
+     * @param province
+     * @return
+     */
+    List<String> getAllCities(String province);
+
+    /**
+     * @description 获取所有县(首页)
+     * @author 黄家力
+     * @date 2026/3/4 下午6:13
+     * @param province
+     * @param city
+     * @return List<String>
+     */
+    List<String> getAllCounties(String province, String city);
+
+    /**
+     * @description 获取所有镇(首页)
+     * @author 黄家力
+     * @date 2026/3/4 下午6:13
+     * @param province
+     * @param city
+     * @param county
+     * @return List<String>
+     */
+    List<String> getAllTowns(String province, String city, String county);
 }

@@ -113,4 +113,39 @@
             AND county = #{county}
         </if>
     </select>
+
+    <select id="getAllCities" resultType="java.lang.String">
+        SELECT DISTINCT city FROM fj
+        where 1=1
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+    </select>
+
+    <select id="getAllCounties" resultType="java.lang.String">
+        SELECT DISTINCT county FROM fj
+        where 1=1
+        AND county != '全部'
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+    </select>
+
+    <select id="getAllTowns" resultType="java.lang.String">
+        SELECT DISTINCT town FROM fj
+        where 1=1
+        AND town != '全部'
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+        <if test="county != null and county != ''">
+            AND county = #{county}
+        </if>
+    </select>
 </mapper>
