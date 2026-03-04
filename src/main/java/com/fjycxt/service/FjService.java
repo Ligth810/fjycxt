@@ -6,6 +6,7 @@ import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -64,4 +65,46 @@ public interface FjService {
      * @return FjDo
      */
     FjDo getFjDetail(String id);
+
+    /**
+     * @description 获取数据总数
+     * @author 黄家力
+     * @date 2026/3/4 下午4:17
+     * @return Integer
+     */
+    Integer getDataTotal();
+
+    /**
+     * @description 获取省数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @return
+     */
+    Integer getProvinceTotal();
+
+    /**
+     * @description 获取市数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @param province
+     * @return
+     */
+    Integer getCityTotal(String province);
+    /**
+     * @description 获取区县数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @param province, city
+     * @return
+     */
+    Integer getCountyTotal(String province, String city);
+
+    /**
+     * @description 获取镇数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:40
+     * @param province, city, county
+     * @return Integer
+     */
+    Integer getTownTotal(String province, String city, String county);
 }

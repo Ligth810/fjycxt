@@ -83,4 +83,11 @@ public interface ArticleService {
      * @return  Result<String>
      */
     Result<String> cancelUploadArticle(String id);
+
+    /**
+     * @description 获取文章总数
+     * @author 黄家力
+     * @date 2026/1/3 下午3:35
+     */
+    Integer getArticleTotal();
 }

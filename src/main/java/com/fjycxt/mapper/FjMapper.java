@@ -69,4 +69,52 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @return List<String>
      */
     List<String> getTowns(String province, String city, String county);
+
+    /**
+     * @description 获取数据总数
+     * @author 黄家力
+     * @date 2026/3/4 下午4:17
+     * @return Integer
+     */
+    @Select("select count(*) from fj")
+    Integer getDataTotal();
+
+    /**
+     * @description 获取省数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @return
+     */
+    @Select("select count(distinct province) from fj")
+    Integer getProvinceTotal();
+
+    /**
+     * @description 获取市数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @param province
+     * @return
+     */
+    Integer getCityTotal(String province);
+
+    /**
+     * @description 获取县数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @param province
+     * @param city
+     * @return
+     */
+    Integer getCountyTotal(String province, String city);
+
+    /**
+     * @description 获取镇数量
+     * @author 黄家力
+     * @date 2026/3/4 下午4:23
+     * @param province
+     * @param city
+     * @param county
+     * @return
+     */
+    Integer getTownTotal(String province, String city, String county);
 }

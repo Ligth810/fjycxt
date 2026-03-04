@@ -76,4 +76,46 @@ public class FjController {
     public FjDo getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
         return fjService.getFjDetail(id);
     }
+
+    @GetMapping("/getDataTotal")
+    @Operation(summary = "获取房价数据总数")
+    public Integer getDataTotal() {
+        return fjService.getDataTotal();
+    }
+
+    @GetMapping("/getProvinceTotal")
+    @Operation(summary = "获取省数量")
+    public Integer getProvinceTotal() {
+        return fjService.getProvinceTotal();
+    }
+
+    @GetMapping("/getCityTotal")
+    @Operation(summary = "获取市数量")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+    })
+    public Integer getCityTotal(String province) {
+        return fjService.getCityTotal(province);
+    }
+
+    @GetMapping("/getCountyTotal")
+    @Operation(summary = "获取县数量")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+            @Parameter(name = "city", description = "市",required = false),
+    })
+    public Integer getCountyTotal(String province, String city) {
+        return fjService.getCountyTotal(province, city);
+    }
+
+    @GetMapping("/getTownTotal")
+    @Operation(summary = "获取镇数量")
+    @Parameters({
+            @Parameter(name = "province", description = "省",required = false),
+            @Parameter(name = "city", description = "市",required = false),
+            @Parameter(name = "county", description = "县",required = false),
+    })
+    public Integer getTownTotal(String province, String city, String county) {
+        return fjService.getTownTotal(province, city, county);
+    }
 }

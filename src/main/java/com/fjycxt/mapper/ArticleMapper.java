@@ -39,4 +39,12 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
      */
     @Select("select count(*) from article where title=#{title} and username=#{username}")
     Integer selectArticleIsExist(String title, String username);
+
+    /**
+     * @description 获取文章总数
+     * @author 黄家力
+     * @date 2026/3/4 下午4:50
+     */
+    @Select("select count(*) from article")
+    Integer getArticleTotal();
 }

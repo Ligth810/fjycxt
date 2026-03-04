@@ -75,4 +75,42 @@
                 END,
             town
     </select>
+
+    <select id="getCityTotal" resultType="java.lang.Integer">
+        select count(distinct city)
+        from fj
+        where 1=1
+        <if test="dto.province != null and dto.province != ''">
+            AND province = #{dto.province}
+        </if>
+    </select>
+
+    <select id="getCountyTotal" resultType="java.lang.Integer">
+        select count(distinct county)
+        from fj
+        where 1=1
+        AND county != '全部'
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+    </select>
+
+    <select id="getTownTotal" resultType="java.lang.Integer">
+        select count(distinct town)
+        from fj
+        where 1=1
+        AND town != '全部'
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+        <if test="county != null and county != ''">
+            AND county = #{county}
+        </if>
+    </select>
 </mapper>

@@ -94,4 +94,10 @@ public class ArticleController {
     public Result<String> cancelUploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
         return articleService.cancelUploadArticle(id);
     }
+
+    @PostMapping("/getArticleTotal")
+    @Operation(summary = "获取文章总数")
+    public Integer getArticleTotal() {
+        return articleService.getArticleTotal();
+    }
 }

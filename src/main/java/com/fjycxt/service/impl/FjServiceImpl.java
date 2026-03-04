@@ -134,4 +134,29 @@ public class FjServiceImpl implements FjService{
         FjDo fj = fjMapper.selectById(id);
         return fj;
     }
+
+    @Override
+    public Integer getDataTotal() {
+        return fjMapper.getDataTotal();
+    }
+
+    @Override
+    public Integer getProvinceTotal() {
+        return fjMapper.getProvinceTotal();
+    }
+
+    @Override
+    public Integer getCityTotal(String province) {
+        return fjMapper.getCityTotal(province);
+    }
+
+    @Override
+    public Integer getCountyTotal(String province, String city) {
+        return fjMapper.getCountyTotal(province, city);
+    }
+
+    @Override
+    public Integer getTownTotal(String province, String city, String county) {
+        return fjMapper.getTownTotal(province, city, county);
+    }
 }

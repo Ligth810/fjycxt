@@ -188,4 +188,9 @@ public class ArticleServiceImpl implements ArticleService {
         articleMapper.updateById(article);
         return Result.successMsg("取消发布成功");
     }
+
+    @Override
+    public Integer getArticleTotal() {
+        return articleMapper.getArticleTotal();
+    }
 }
