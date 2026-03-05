@@ -1,12 +1,8 @@
 package com.fjycxt.service;
 
-
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.pojo.Result;
 
-/**
- * 邮件验证码服务接口
- */
 public interface EmailService {
 
     /**

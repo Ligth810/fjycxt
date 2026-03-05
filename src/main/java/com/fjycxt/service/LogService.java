@@ -1,10 +1,8 @@
 package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.fjycxt.pojo.Do.LogDo;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
-import org.apache.ibatis.annotations.Select;
 
 public interface LogService {
 
