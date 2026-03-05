@@ -202,4 +202,14 @@ public class FjServiceImpl implements FjService{
         }
         return list;
     }
+
+    @Override
+    public List<Integer> getAllYears() {
+        return fjMapper.getAllYears();
+    }
+
+    @Override
+    public List<Integer> getAllMonths() {
+        return fjMapper.getAllMonths();
+    }
 }

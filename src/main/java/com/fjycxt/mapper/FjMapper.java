@@ -167,4 +167,22 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @return
      */
     List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+
+    /**
+     * @description 获取所有年份
+     * @author 黄家力
+     * @date 2026/3/5 上午11:40
+     * @return List<Integer>
+     */
+    @Select("select distinct year from fj order by year desc")
+    List<Integer> getAllYears();
+
+    /**
+     * @description 获取所有月份
+     * @author 黄家力
+     * @date 2026/3/5 上午11:40
+     * @return List<Integer>
+     */
+    @Select("select distinct month from fj order by month desc")
+    List<Integer> getAllMonths();
 }

@@ -38,7 +38,7 @@ public class EmailController {
         return emailService.verifyCode(email, code, businessType);
     }
 
-    @GetMapping("/checkCode")
+    @PostMapping("/checkCode")
     @Operation(summary = "检查验证码是否存在", description = "检查验证码是否已发送且未过期")
     @Parameters({
             @Parameter(description = "邮箱地址", required = true),

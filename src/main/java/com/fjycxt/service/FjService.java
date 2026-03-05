@@ -7,6 +7,8 @@ import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import org.apache.ibatis.annotations.Select;
+
 import java.util.List;
 
 public interface FjService {
@@ -154,4 +156,20 @@ public interface FjService {
      * @return
      */
     List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+
+    /**
+     * @description 获取所有年份
+     * @author 黄家力
+     * @date 2026/3/5 上午11:40
+     * @return List<Integer>
+     */
+    List<Integer> getAllYears();
+
+    /**
+     * @description 获取所有月份
+     * @author 黄家力
+     * @date 2026/3/5 上午11:40
+     * @return List<Integer>
+     */
+    List<Integer> getAllMonths();
 }

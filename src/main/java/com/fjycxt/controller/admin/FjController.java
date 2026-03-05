@@ -156,7 +156,7 @@ public class FjController {
         return fjService.getAllTowns(province, city, county);
     }
 
-    @GetMapping("/getMostHeightFjArea")
+    @PostMapping("/getMostHeightFjArea")
     @Operation(summary = "获取房价最高的地区")
     @Parameters({
             @Parameter(name = "year", description = "年",required = true),
@@ -164,5 +164,17 @@ public class FjController {
     })
     public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         return fjService.getMostHeightFjArea(year, month);
+    }
+
+    @PostMapping("/getAllYears")
+    @Operation(summary = "获取所有年份")
+    public List<Integer> getAllYears() {
+        return fjService.getAllYears();
+    }
+
+    @PostMapping("/getAllMonths")
+    @Operation(summary = "获取所有月份")
+    public List<Integer> getAllMonths() {
+        return fjService.getAllMonths();
     }
 }
