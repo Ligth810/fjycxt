@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.mapper.LogMapper;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
+import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
 import com.fjycxt.service.LogService;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -29,7 +31,7 @@ public class LogServiceImpl implements LogService{
     }
 
     @Override
-    public String getMostPopularArea() {
+    public List<MostPopularAreaVO> getMostPopularArea() {
         return logMapper.getMostPopularArea();
     }
 

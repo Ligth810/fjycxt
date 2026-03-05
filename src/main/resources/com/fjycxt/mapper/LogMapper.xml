@@ -28,7 +28,7 @@
         order by time desc
     </select>
 
-    <select id="getMostPopularArea" resultType="java.lang.String">
+    <select id="getMostPopularArea" resultType="com.fjycxt.pojo.Vo.log.MostPopularAreaVO">
         WITH region_parts AS (
             SELECT
                 -- 提取完整的地区信息
@@ -65,6 +65,7 @@
                  WHERE full_region IS NOT NULL AND full_region != ''
             )
         SELECT
+            -- 地区名称作为 area
             CASE
                 -- 如果镇是"全部"，只显示省市县
                 WHEN town = '全部' THEN CONCAT(province, '-', city, '-', county)
@@ -74,13 +75,12 @@
                 WHEN city = '全部' THEN province
                 -- 否则显示完整地区
                 ELSE CONCAT(province, '-', city, '-', county, '-', town)
-                END AS display_region,
-            COUNT(*) AS predict_count
+                END AS area,
+            -- 预测次数作为 count
+            COUNT(*) AS count
         FROM region_split
-        GROUP BY display_region
-        ORDER BY predict_count DESC
-            LIMIT 1
+        GROUP BY area
+        ORDER BY count DESC
+            LIMIT 10
     </select>
-
-
 </mapper>

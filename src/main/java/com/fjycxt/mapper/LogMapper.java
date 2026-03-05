@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.LogDo;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
+import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
 import org.apache.ibatis.annotations.Select;
+import java.util.List;
 
 public interface LogMapper extends BaseMapper<LogDo> {
     
@@ -22,8 +24,9 @@ public interface LogMapper extends BaseMapper<LogDo> {
      * @description 获取最受欢迎的地区
      * @author 黄家力
      * @date 2026/3/5 上午9:40
+     * @return List<MostPopularAreaVO>
      */
-    String getMostPopularArea();
+    List<MostPopularAreaVO> getMostPopularArea();
 
     /**
      * @description 获取预测次数
