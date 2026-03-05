@@ -28,4 +28,18 @@ public class LogController {
         IPage<GetLogPageListVo> page = logService.getLogPageList(dto);
         return page;
     }
+
+    @PostMapping("/getMostPopularArea")
+    @Operation(summary = "获取最受欢迎的地区")
+    public String getMostPopularArea() {
+        String area = logService.getMostPopularArea();
+        return area;
+    }
+
+    @PostMapping("/getPredictCount")
+    @Operation(summary = "获取预测次数")
+    public Integer getPredictCount() {
+        Integer count = logService.getPredictCount();
+        return count;
+    }
 }

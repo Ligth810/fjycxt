@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
+import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -156,4 +157,14 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @return List<String>
      */
     List<String> getAllTowns(String province, String city, String county);
+
+    /**
+     * @description 获取每个月房价排名前20的地区
+     * @author 黄家力
+     * @date 2026/3/5 上午9:56
+     * @param year
+     * @param month
+     * @return
+     */
+    List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
 }

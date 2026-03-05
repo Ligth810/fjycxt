@@ -6,8 +6,7 @@ import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
-import org.apache.ibatis.annotations.Select;
-
+import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import java.util.List;
 
 public interface FjService {
@@ -145,4 +144,14 @@ public interface FjService {
      * @return List<String>
      */
     List<String> getAllTowns(String province, String city, String county);
+
+    /**
+     * @description 获取每个月房价排名前20的地区
+     * @author 黄家力
+     * @date 2026/3/5 上午9:56
+     * @param year
+     * @param month
+     * @return
+     */
+    List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
 }

@@ -28,4 +28,14 @@ public class LogServiceImpl implements LogService{
         IPage<GetLogPageListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return logMapper.getLogPageList(page, dto, username, Long.valueOf(userTypeDm));
     }
+
+    @Override
+    public String getMostPopularArea() {
+        return logMapper.getMostPopularArea();
+    }
+
+    @Override
+    public Integer getPredictCount() {
+        return logMapper.getPredictCount();
+    }
 }

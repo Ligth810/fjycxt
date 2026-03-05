@@ -27,4 +27,60 @@
         </if>
         order by time desc
     </select>
+
+    <select id="getMostPopularArea" resultType="java.lang.String">
+        WITH region_parts AS (
+            SELECT
+                -- 提取完整的地区信息
+                SUBSTRING_INDEX(
+                        SUBSTRING_INDEX(event, '[', -1),
+                        ']', 1
+                ) AS full_region
+            FROM log
+            WHERE type = 'predict'
+              AND event LIKE '%预测了%'
+              AND event LIKE '%[%]%'
+        ),
+             region_split AS (
+                 SELECT
+                     full_region,
+                     -- 拆分各个部分
+                     SUBSTRING_INDEX(full_region, '-', 1) AS province,
+                     CASE
+                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 1
+                             THEN SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 2), '-', -1)
+                         ELSE NULL
+                         END AS city,
+                     CASE
+                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 2
+                             THEN SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 3), '-', -1)
+                         ELSE NULL
+                         END AS county,
+                     CASE
+                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 3
+                             THEN SUBSTRING_INDEX(full_region, '-', -1)
+                         ELSE NULL
+                         END AS town
+                 FROM region_parts
+                 WHERE full_region IS NOT NULL AND full_region != ''
+            )
+        SELECT
+            CASE
+                -- 如果镇是"全部"，只显示省市县
+                WHEN town = '全部' THEN CONCAT(province, '-', city, '-', county)
+                -- 如果县是"全部"，只显示省市
+                WHEN county = '全部' THEN CONCAT(province, '-', city)
+                -- 如果市是"全部"，只显示省
+                WHEN city = '全部' THEN province
+                -- 否则显示完整地区
+                ELSE CONCAT(province, '-', city, '-', county, '-', town)
+                END AS display_region,
+            COUNT(*) AS predict_count
+        FROM region_split
+        GROUP BY display_region
+        ORDER BY predict_count DESC
+            LIMIT 1
+    </select>
+
+
 </mapper>

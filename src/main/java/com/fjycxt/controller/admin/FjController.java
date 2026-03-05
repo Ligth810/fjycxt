@@ -6,6 +6,7 @@ import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.service.FjService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -153,5 +154,15 @@ public class FjController {
     })
     public List<String> getAllTowns(String province, String city, String county) {
         return fjService.getAllTowns(province, city, county);
+    }
+
+    @GetMapping("/getMostHeightFjArea")
+    @Operation(summary = "获取房价最高的地区")
+    @Parameters({
+            @Parameter(name = "year", description = "年",required = true),
+            @Parameter(name = "month", description = "月",required = true),
+    })
+    public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
+        return fjService.getMostHeightFjArea(year, month);
     }
 }

@@ -11,6 +11,7 @@ import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.service.FjService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
@@ -19,10 +20,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Transactional
@@ -178,5 +176,30 @@ public class FjServiceImpl implements FjService{
     @Override
     public List<String> getAllTowns(String province, String city, String county) {
         return fjMapper.getAllTowns(province, city, county);
+    }
+
+    @Override
+    public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
+        // 1. 调用Mapper查询数据
+        List<getMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+
+        // 2. 如果查询结果为空，返回空列表
+        if (list == null || list.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 3. 遍历处理每条数据，将"全部"替换为空字符串
+        for (getMostHeightFjAreaVo vo : list) {
+
+            // 处理县区
+            if ("全部".equals(vo.getCounty())) {
+                vo.setCounty("");
+            }
+            // 处理乡镇
+            if ("全部".equals(vo.getTown())) {
+                vo.setTown("");
+            }
+        }
+        return list;
     }
 }

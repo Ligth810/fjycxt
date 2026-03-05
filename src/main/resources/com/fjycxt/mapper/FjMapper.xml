@@ -148,4 +148,12 @@
             AND county = #{county}
         </if>
     </select>
+
+    <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo">
+        SELECT
+            *
+        FROM fj
+        WHERE year = #{year} AND month = #{month}
+        ORDER BY price DESC LIMIT 20
+    </select>
 </mapper>
