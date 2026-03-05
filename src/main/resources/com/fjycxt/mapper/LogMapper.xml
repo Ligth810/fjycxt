@@ -46,41 +46,29 @@
                      full_region,
                      -- 拆分各个部分
                      SUBSTRING_INDEX(full_region, '-', 1) AS province,
-                     CASE
-                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 1
-                             THEN SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 2), '-', -1)
-                         ELSE NULL
-                         END AS city,
-                     CASE
-                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 2
-                             THEN SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 3), '-', -1)
-                         ELSE NULL
-                         END AS county,
-                     CASE
-                         WHEN LENGTH(full_region) - LENGTH(REPLACE(full_region, '-', '')) >= 3
-                             THEN SUBSTRING_INDEX(full_region, '-', -1)
-                         ELSE NULL
-                         END AS town
+                     SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 2), '-', -1) AS city,
+                     SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 3), '-', -1) AS county,
+                     SUBSTRING_INDEX(full_region, '-', -1) AS town
                  FROM region_parts
                  WHERE full_region IS NOT NULL AND full_region != ''
             )
         SELECT
-            -- 地区名称作为 area
             CASE
-                -- 如果镇是"全部"，只显示省市县
-                WHEN town = '全部' THEN CONCAT(province, '-', city, '-', county)
-                -- 如果县是"全部"，只显示省市
-                WHEN county = '全部' THEN CONCAT(province, '-', city)
-                -- 如果市是"全部"，只显示省
-                WHEN city = '全部' THEN province
-                -- 否则显示完整地区
-                ELSE CONCAT(province, '-', city, '-', county, '-', town)
-                END AS area,
-            -- 预测次数作为 count
-            COUNT(*) AS count
-        FROM region_split
-        GROUP BY area
-        ORDER BY count DESC
-            LIMIT 10
+                -- 如果有镇且不是"全部"，显示 市-县-镇
+                WHEN town != '' AND town != '全部' AND town IS NOT NULL
+                AND county != '' AND county IS NOT NULL
+                THEN CONCAT(city, '-', county, '-', town)
+            -- 如果有县且不是"全部"，显示 市-县
+            WHEN county != '' AND county != '全部' AND county IS NOT NULL
+                THEN CONCAT(city, '-', county)
+            -- 否则只显示市
+            ELSE city
+        END AS area,
+        COUNT(*) AS count
+    FROM region_split
+    WHERE city IS NOT NULL AND city != '' AND city != '全部'
+    GROUP BY area
+    ORDER BY count DESC
+    LIMIT 10
     </select>
 </mapper>
