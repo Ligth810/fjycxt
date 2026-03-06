@@ -38,19 +38,19 @@
         ORDER BY province, city, county, town, year DESC, month DESC
     </select>
 
-    <!-- 查询省份 -->
+    <!-- 查询省份下拉 -->
     <select id="getProvinces" resultType="java.lang.String">
         SELECT DISTINCT province FROM fj ORDER BY province
     </select>
 
-    <!-- 查询城市 -->
+    <!-- 查询城市下拉 -->
     <select id="getCities" resultType="java.lang.String">
         SELECT DISTINCT city FROM fj
         WHERE province = #{province}
         ORDER BY city
     </select>
 
-    <!-- 查询区县 -->
+    <!-- 查询区县下拉 -->
     <select id="getCounties" resultType="java.lang.String">
         SELECT DISTINCT county FROM fj
         WHERE province = #{province} AND city = #{city}
@@ -62,7 +62,7 @@
             county
     </select>
 
-    <!-- 查询乡镇 -->
+    <!-- 查询乡镇下拉 -->
     <select id="getTowns" resultType="java.lang.String">
         SELECT DISTINCT town FROM fj
         WHERE province = #{province}
@@ -76,6 +76,7 @@
             town
     </select>
 
+    <!-- 查询城市总数 -->
     <select id="getCityTotal" resultType="java.lang.Integer">
         select count(distinct city)
         from fj
@@ -85,6 +86,7 @@
         </if>
     </select>
 
+    <!-- 查询区县总数 -->
     <select id="getCountyTotal" resultType="java.lang.Integer">
         select count(distinct county)
         from fj
@@ -98,6 +100,7 @@
         </if>
     </select>
 
+    <!-- 查询乡镇总数 -->
     <select id="getTownTotal" resultType="java.lang.Integer">
         select count(distinct town)
         from fj
@@ -114,29 +117,45 @@
         </if>
     </select>
 
+    <!-- 查询所有城市名称 -->
     <select id="getAllCities" resultType="java.lang.String">
-        SELECT DISTINCT city FROM fj
-        where 1=1
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
+        SELECT city
+        FROM (
+            SELECT DISTINCT city, province
+            FROM fj
+            WHERE 1=1
+            <if test="province != null and province != ''">
+                AND province = #{province}
+            </if>
+        ) AS distinct_cities
+        ORDER BY province
     </select>
 
+    <!-- 查询所有区县名称 -->
     <select id="getAllCounties" resultType="java.lang.String">
-        SELECT DISTINCT county FROM fj
-        where 1=1
-        AND county != '全部'
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
-        <if test="city != null and city != ''">
-            AND city = #{city}
-        </if>
+        SELECT county
+        FROM (
+        SELECT DISTINCT county, province, city
+            FROM fj
+            WHERE 1=1
+            AND county != '全部'
+            <if test="province != null and province != ''">
+                AND province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                AND city = #{city}
+            </if>
+        ) AS distinct_counties
+        ORDER BY province, city
     </select>
 
+    <!-- 查询所有乡镇名称 -->
     <select id="getAllTowns" resultType="java.lang.String">
-        SELECT DISTINCT town FROM fj
-        where 1=1
+        SELECT town
+        FROM (
+        SELECT DISTINCT town, province, city, county
+        FROM fj
+        WHERE 1=1
         AND town != '全部'
         <if test="province != null and province != ''">
             AND province = #{province}
@@ -147,8 +166,11 @@
         <if test="county != null and county != ''">
             AND county = #{county}
         </if>
+        ) AS distinct_towns
+        ORDER BY province, city, county
     </select>
 
+    <!-- 查询最高峰值的地区 -->
     <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo">
         SELECT
             *
@@ -157,6 +179,7 @@
         ORDER BY price DESC LIMIT 20
     </select>
 
+    <!-- 查询年份跨度 -->
     <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.fj.getYearSpanVo">
         SELECT
             MIN(year) AS startYear,
