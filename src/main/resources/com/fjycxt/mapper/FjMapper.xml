@@ -156,4 +156,12 @@
         WHERE year = #{year} AND month = #{month}
         ORDER BY price DESC LIMIT 20
     </select>
+
+    <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.fj.getYearSpanVo">
+        SELECT
+            MIN(year) AS startYear,
+            MAX(year) AS endYear,
+            MAX(year) - MIN(year) AS span
+        FROM fj
+    </select>
 </mapper>

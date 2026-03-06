@@ -1,6 +1,7 @@
 package com.fjycxt.controller.user;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.mapper.LogMapper;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
 import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
 
 @Validated
@@ -21,6 +21,9 @@ import java.util.List;
 @RequestMapping("/log")
 @Tag(name = "日志管理")
 public class LogController {
+
+    @Autowired
+    private LogMapper logMapper;
 
     @Autowired
     private LogService logService;
@@ -35,13 +38,13 @@ public class LogController {
     @PostMapping("/getMostPopularArea")
     @Operation(summary = "获取最受欢迎的地区")
     public List<MostPopularAreaVO> getMostPopularArea() {
-        return logService.getMostPopularArea();
+        return logMapper.getMostPopularArea();
     }
 
     @PostMapping("/getPredictCount")
     @Operation(summary = "获取预测次数")
     public Integer getPredictCount() {
-        Integer count = logService.getPredictCount();
+        Integer count = logMapper.getPredictCount();
         return count;
     }
 }

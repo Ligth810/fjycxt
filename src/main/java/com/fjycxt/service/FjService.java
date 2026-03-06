@@ -7,6 +7,7 @@ import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -68,86 +69,6 @@ public interface FjService {
     FjDo getFjDetail(String id);
 
     /**
-     * @description 获取数据总数（首页）
-     * @author 黄家力
-     * @date 2026/3/4 下午4:17
-     * @return Integer
-     */
-    Integer getDataTotal();
-
-    /**
-     * @description 获取省数量(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午4:23
-     * @return
-     */
-    Integer getProvinceTotal();
-
-    /**
-     * @description 获取市数量(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午4:23
-     * @param province
-     * @return
-     */
-    Integer getCityTotal(String province);
-    /**
-     * @description 获取区县数量(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午4:23
-     * @param province, city
-     * @return
-     */
-    Integer getCountyTotal(String province, String city);
-
-    /**
-     * @description 获取镇数量(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午4:40
-     * @param province, city, county
-     * @return Integer
-     */
-    Integer getTownTotal(String province, String city, String county);
-
-    /**
-     * @description 获取所有省(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午6:13
-     * @return
-     */
-    List<String> getAllProvinces();
-
-    /**
-     * @description 获取所有市(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午6:13
-     * @param province
-     * @return
-     */
-    List<String> getAllCities(String province);
-
-    /**
-     * @description 获取所有县(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午6:13
-     * @param province
-     * @param city
-     * @return List<String>
-     */
-    List<String> getAllCounties(String province, String city);
-
-    /**
-     * @description 获取所有镇(首页)
-     * @author 黄家力
-     * @date 2026/3/4 下午6:13
-     * @param province
-     * @param city
-     * @param county
-     * @return List<String>
-     */
-    List<String> getAllTowns(String province, String city, String county);
-
-    /**
      * @description 获取每个月房价排名前20的地区
      * @author 黄家力
      * @date 2026/3/5 上午9:56
@@ -156,20 +77,4 @@ public interface FjService {
      * @return
      */
     List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
-
-    /**
-     * @description 获取所有年份
-     * @author 黄家力
-     * @date 2026/3/5 上午11:40
-     * @return List<Integer>
-     */
-    List<Integer> getAllYears();
-
-    /**
-     * @description 获取所有月份
-     * @author 黄家力
-     * @date 2026/3/5 上午11:40
-     * @return List<Integer>
-     */
-    List<Integer> getAllMonths();
 }

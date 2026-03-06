@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
+import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -185,4 +187,12 @@ public interface FjMapper extends BaseMapper<FjDo> {
      */
     @Select("select distinct month from fj order by month desc")
     List<Integer> getAllMonths();
+
+    /**
+     * @description 获取年份跨度
+     * @author 黄家力
+     * @date 2026/3/6 上午9:06
+     * @return getYearSpanVo
+     */
+    getYearSpanVo getYearSpan();
 }

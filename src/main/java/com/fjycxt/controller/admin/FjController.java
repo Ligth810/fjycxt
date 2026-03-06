@@ -1,12 +1,14 @@
 package com.fjycxt.controller.admin;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import com.fjycxt.service.FjService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,6 +26,9 @@ import java.util.List;
 @RequestMapping("/fj")
 @Tag(name = "房价管理")
 public class FjController {
+
+    @Autowired
+    private FjMapper fjMapper;
 
     @Autowired
     private FjService fjService;
@@ -81,13 +86,14 @@ public class FjController {
     @GetMapping("/getDataTotal")
     @Operation(summary = "获取房价数据总数(首页)")
     public Integer getDataTotal() {
-        return fjService.getDataTotal();
+        return fjMapper.getDataTotal();
     }
 
     @GetMapping("/getProvinceTotal")
-    @Operation(summary = "获取省数量(首页)")
-    public Integer getProvinceTotal() {
-        return fjService.getProvinceTotal();
+    public Object[] getProvinceTotal() {
+        Integer total = fjMapper.getProvinceTotal();
+        Object[] result = {total, "provinces"};
+        return result;
     }
 
     @GetMapping("/getCityTotal")
@@ -95,8 +101,10 @@ public class FjController {
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
     })
-    public Integer getCityTotal(String province) {
-        return fjService.getCityTotal(province);
+    public Object[] getCityTotal(String province) {
+        Integer total = fjMapper.getCityTotal(province);
+        Object[] result = {total, "cities"};
+        return result;
     }
 
     @GetMapping("/getCountyTotal")
@@ -105,8 +113,10 @@ public class FjController {
             @Parameter(name = "province", description = "省",required = false),
             @Parameter(name = "city", description = "市",required = false),
     })
-    public Integer getCountyTotal(String province, String city) {
-        return fjService.getCountyTotal(province, city);
+    public Object[] getCountyTotal(String province, String city) {
+        Integer total = fjMapper.getCountyTotal(province, city);
+        Object[] result = {total, "counties"};
+        return result;
     }
 
     @GetMapping("/getTownTotal")
@@ -116,14 +126,16 @@ public class FjController {
             @Parameter(name = "city", description = "市",required = false),
             @Parameter(name = "county", description = "县",required = false),
     })
-    public Integer getTownTotal(String province, String city, String county) {
-        return fjService.getTownTotal(province, city, county);
+    public Object[] getTownTotal(String province, String city, String county) {
+        Integer total = fjMapper.getTownTotal(province, city, county);
+        Object[] result = {total, "towns"};
+        return result;
     }
 
     @GetMapping("/getAllProvinces")
     @Operation(summary = "获取所有省(首页)")
     public List<String> getAllProvinces() {
-        return fjService.getAllProvinces();
+        return fjMapper.getAllProvinces();
     }
 
     @GetMapping("/getAllCities")
@@ -132,7 +144,7 @@ public class FjController {
             @Parameter(name = "province", description = "省",required = false),
     })
     public List<String> getAllCities(String province) {
-        return fjService.getAllCities(province);
+        return fjMapper.getAllCities(province);
     }
 
     @GetMapping("/getAllCounties")
@@ -142,7 +154,7 @@ public class FjController {
             @Parameter(name = "city", description = "市",required = false),
     })
     public List<String> getAllCounties(String province, String city) {
-        return fjService.getAllCounties(province, city);
+        return fjMapper.getAllCounties(province, city);
     }
 
     @GetMapping("/getAllTowns")
@@ -153,7 +165,7 @@ public class FjController {
             @Parameter(name = "county", description = "县",required = false),
     })
     public List<String> getAllTowns(String province, String city, String county) {
-        return fjService.getAllTowns(province, city, county);
+        return fjMapper.getAllTowns(province, city, county);
     }
 
     @PostMapping("/getMostHeightFjArea")
@@ -163,18 +175,24 @@ public class FjController {
             @Parameter(name = "month", description = "月",required = true),
     })
     public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
-        return fjService.getMostHeightFjArea(year, month);
+        return fjMapper.getMostHeightFjArea(year, month);
     }
 
     @PostMapping("/getAllYears")
     @Operation(summary = "获取所有年份")
     public List<Integer> getAllYears() {
-        return fjService.getAllYears();
+        return fjMapper.getAllYears();
     }
 
     @PostMapping("/getAllMonths")
     @Operation(summary = "获取所有月份")
     public List<Integer> getAllMonths() {
-        return fjService.getAllMonths();
+        return fjMapper.getAllMonths();
+    }
+
+    @PostMapping("/getYearSpan")
+    @Operation(summary = "获取年份跨度")
+    public getYearSpanVo getYearSpan() {
+        return fjMapper.getYearSpan();
     }
 }

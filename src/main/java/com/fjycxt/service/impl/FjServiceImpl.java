@@ -134,51 +134,6 @@ public class FjServiceImpl implements FjService{
     }
 
     @Override
-    public Integer getDataTotal() {
-        return fjMapper.getDataTotal();
-    }
-
-    @Override
-    public Integer getProvinceTotal() {
-        return fjMapper.getProvinceTotal();
-    }
-
-    @Override
-    public Integer getCityTotal(String province) {
-        return fjMapper.getCityTotal(province);
-    }
-
-    @Override
-    public Integer getCountyTotal(String province, String city) {
-        return fjMapper.getCountyTotal(province, city);
-    }
-
-    @Override
-    public Integer getTownTotal(String province, String city, String county) {
-        return fjMapper.getTownTotal(province, city, county);
-    }
-
-    @Override
-    public List<String> getAllProvinces() {
-        return fjMapper.getAllProvinces();
-    }
-
-    @Override
-    public List<String> getAllCities(String province) {
-        return fjMapper.getAllCities(province);
-    }
-
-    @Override
-    public List<String> getAllCounties(String province, String city) {
-        return fjMapper.getAllCounties(province, city);
-    }
-
-    @Override
-    public List<String> getAllTowns(String province, String city, String county) {
-        return fjMapper.getAllTowns(province, city, county);
-    }
-
-    @Override
     public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         // 1. 调用Mapper查询数据
         List<getMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
@@ -201,15 +156,5 @@ public class FjServiceImpl implements FjService{
             }
         }
         return list;
-    }
-
-    @Override
-    public List<Integer> getAllYears() {
-        return fjMapper.getAllYears();
-    }
-
-    @Override
-    public List<Integer> getAllMonths() {
-        return fjMapper.getAllMonths();
     }
 }
