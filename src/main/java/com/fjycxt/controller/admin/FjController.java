@@ -90,6 +90,7 @@ public class FjController {
     }
 
     @GetMapping("/getProvinceTotal")
+    @Operation(summary = "获取省数量(首页)")
     public Object[] getProvinceTotal() {
         Integer total = fjMapper.getProvinceTotal();
         Object[] result = {total, "provinces"};
