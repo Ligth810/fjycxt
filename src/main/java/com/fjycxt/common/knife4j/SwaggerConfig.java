@@ -15,6 +15,7 @@ public class SwaggerConfig {
                 .title("接口文档")
                 .description("房价预测系统接口文档")
                 .version("0.0.1")
+                .termsOfService("https://doc.xiaominfo.com")
                 .contact(new io.swagger.v3.oas.models.info.Contact()
                         .name("黄家力")
                         .email("3398000671@qq.com")
