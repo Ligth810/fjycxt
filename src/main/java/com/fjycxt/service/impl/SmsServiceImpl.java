@@ -201,7 +201,7 @@ public class SmsServiceImpl implements SmsService {
 
         // 插入登录日志
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
-        return Result.success(jwtToken);
+        return Result.success("登录成功", jwtToken);
     }
 
     /**
