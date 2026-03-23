@@ -17,6 +17,17 @@
         <java.version>22</java.version>
     </properties>
     <dependencies>
+        <!-- deepseek 依赖 -->
+        <dependency>
+            <groupId>io.github.pig-mesh.ai</groupId>
+            <artifactId>deepseek-spring-boot-starter</artifactId>
+            <version>1.4.3</version>
+        </dependency>
+        <!-- WebFlux 支持流式响应 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
         <!--Spring Web-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

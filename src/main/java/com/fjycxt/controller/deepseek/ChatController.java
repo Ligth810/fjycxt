@@ -1,0 +1,41 @@
+package com.fjycxt.controller.deepseek;
+
+import com.fjycxt.pojo.Vo.deepseek.DeepSeekResponse;
+import com.fjycxt.service.AIService;
+import io.github.pigmesh.ai.deepseek.core.DeepSeekClient;
+import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+
+@RestController("/deepseek")
+@Tag(name = "deepseek对话接口")
+public class ChatController {
+
+    @Autowired
+    private DeepSeekClient deepSeekClient;
+
+    @Autowired
+    private AIService aiService;
+
+    @PostMapping("/Chat")
+    @Operation(summary = "生成Json格式文本")
+    public DeepSeekResponse generateJson(String request) {
+        return aiService.generateJson(request);
+    }
+
+    @PostMapping("/ChatMD")
+    @Operation(summary = "生成Markdown格式文本")
+    public String generateMarkdown(String request) {
+        return aiService.generateMarkdown(request);
+    }
+
+    @GetMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "聊天接口")
+    public Flux<ChatCompletionResponse> chat(String prompt) {
+        return deepSeekClient.chatFluxCompletion(prompt);
+    }
+}

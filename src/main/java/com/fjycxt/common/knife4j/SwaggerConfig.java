@@ -53,4 +53,12 @@ public class SwaggerConfig {
                 .packagesToScan("com.fjycxt.controller.admin")
                 .build();
     }
+
+    @Bean
+    public GroupedOpenApi chatApi() {
+        return GroupedOpenApi.builder()
+                .group("DeepSeek")
+                .packagesToScan("com.fjycxt.controller.deepseek")
+                .build();
+    }
 }
