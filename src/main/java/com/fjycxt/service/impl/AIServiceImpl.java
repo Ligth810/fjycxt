@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-
 import java.util.List;
 
 @Slf4j
@@ -28,6 +27,7 @@ public class AIServiceImpl implements AIService {
         DeepSeekRequest request = DeepSeekRequest.builder()
                 .model("deepseek-chat")
                 .messages(List.of(
+                        DeepSeekRequest.Message.builder().role("system").content("You are a helpful assistant.").build(),
                         DeepSeekRequest.Message.builder().role("user").content(prompt).build()
                 ))
                 .temperature(0.7)
@@ -50,6 +50,7 @@ public class AIServiceImpl implements AIService {
         DeepSeekRequest request = DeepSeekRequest.builder()
                 .model("deepseek-chat")
                 .messages(List.of(
+                        DeepSeekRequest.Message.builder().role("system").content("You are a helpful assistant.").build(),
                         DeepSeekRequest.Message.builder().role("user").content(prompt).build()
                 ))
                 .temperature(0.7)

@@ -3,6 +3,8 @@ package com.fjycxt.controller.deepseek;
 import com.fjycxt.pojo.Vo.deepseek.DeepSeekResponse;
 import com.fjycxt.service.AIService;
 import io.github.pigmesh.ai.deepseek.core.DeepSeekClient;
+import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionModel;
+import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionRequest;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +38,17 @@ public class ChatController {
 
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "聊天接口")
-    public Flux<ChatCompletionResponse> chat(String prompt) {
-        return deepSeekClient.chatFluxCompletion(prompt);
+    public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
+        ChatCompletionRequest request = ChatCompletionRequest.builder()
+                // 模型选择，支持 DEEPSEEK_CHAT、DEEPSEEK_REASONER 等
+                .model(ChatCompletionModel.DEEPSEEK_REASONER)
+                .addAssistantMessage("You are a helpful assistant.")
+                .addUserMessage(prompt)
+                .maxTokens(1000)
+                .build();
+        return deepSeekClient.chatFluxCompletion(request);
     }
+//    public Flux<ChatCompletionResponse> chat(String prompt) {
+//        return deepSeekClient.chatFluxCompletion(prompt);
+//    }
 }
