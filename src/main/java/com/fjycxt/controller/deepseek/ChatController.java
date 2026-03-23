@@ -34,7 +34,7 @@ public class ChatController {
         return aiService.generateMarkdown(request);
     }
 
-    @GetMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "聊天接口")
     public Flux<ChatCompletionResponse> chat(String prompt) {
         return deepSeekClient.chatFluxCompletion(prompt);
