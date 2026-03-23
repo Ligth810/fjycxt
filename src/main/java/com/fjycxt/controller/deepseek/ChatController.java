@@ -11,7 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
-@RestController("/deepseek")
+@RestController
+@RequestMapping("/deepseek")
 @Tag(name = "deepseek对话接口")
 public class ChatController {
 
