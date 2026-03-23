@@ -14,7 +14,6 @@
             and (
             username like concat('%', #{dto.keyword}, '%')
             or name like concat('%', #{dto.keyword}, '%')
-            or presentation like concat('%', #{dto.keyword}, '%')
             )
         </if>
         order by update_time desc
