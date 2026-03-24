@@ -55,46 +55,6 @@ public class SmsServiceImpl implements SmsService {
     private static final String PREFIX_VERIFICATION_CODE = "auth:verification:code:";      // 验证码存储
     private static final String PREFIX_VERIFICATION_CODE_FREQUENCY = "auth:verification:freq:"; // 频率限制
 
-//这个代码默认3分钟内只能发送一次，有效时间和发送限制时间均为3分钟
-//    @Override
-//    public Result<String> sendCode(String phone) {
-//        // 1. 检查是否频繁发送
-//        String key = PREFIX_VERIFICATION_CODE + phone;
-//        boolean isSent = Boolean.TRUE.equals(stringRedisTemplate.hasKey(key));
-//        if (isSent) {
-//            // 若之前发送的验证码未过期，则提示发送频繁
-//            return Result.error("验证码已发送，请稍后再试");
-//        }
-//        // 2. 生成6位随机数字验证码
-//        String verificationCode = RandomUtil.randomNumbers(6);
-//
-////        try {
-////            // 3. 同步发送短信
-////            String signName = "速通互联验证码";
-////            String templateCode = "100001";
-////            String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);
-////
-////            // 调用短信接口，这里假设sendMessage返回boolean或抛出异常
-////            aliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
-////
-////            // 4. 发送成功存Redis
-////            stringRedisTemplate.opsForValue().set(key, verificationCode, 3, TimeUnit.MINUTES);
-////            return R.ok("验证码发送成功");
-////        } catch (Exception e) {
-////            return R.checkFail("短信发送失败，请稍后重试");
-////        }
-//        // 3. 异步发送短信
-//        threadPoolTaskExecutor.submit(() -> {
-//            String signName = "速通互联验证码";
-//            String templateCode = "100001";
-//            String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);
-//            aliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
-//            // 发送成功，更新状态
-//            stringRedisTemplate.opsForValue().set(key, verificationCode, 3, TimeUnit.MINUTES);
-//            log.info("短信发送成功，手机号: {}", phone);
-//        });
-//        return Result.success("验证码发送中");
-//    }
     @Override
     public Result<String> sendCode(String phone) {
         // 1. 检查是否频繁发送（1分钟内）
@@ -112,7 +72,21 @@ public class SmsServiceImpl implements SmsService {
         // 3. 删除该手机号之前的所有验证码记录
         String codeKey = PREFIX_VERIFICATION_CODE + phone;
         stringRedisTemplate.delete(codeKey);
-
+//        try {
+//            // 3. 同步发送短信
+//            String signName = "速通互联验证码";
+//            String templateCode = "100001";
+//            String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);
+//
+//            // 调用短信接口，这里假设sendMessage返回boolean或抛出异常
+//            aliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
+//
+//            // 4. 发送成功存Redis
+//            stringRedisTemplate.opsForValue().set(key, verificationCode, 3, TimeUnit.MINUTES);
+//            return R.ok("验证码发送成功");
+//        } catch (Exception e) {
+//            return R.checkFail("短信发送失败，请稍后重试");
+//        }
         // 4. 异步发送短信
         threadPoolTaskExecutor.submit(() -> {
             String signName = "速通互联验证码";
@@ -172,6 +146,10 @@ public class SmsServiceImpl implements SmsService {
         }
         // 验证成功后删除验证码
         stringRedisTemplate.delete(key);
+
+        // 删除频率限制的key
+        String frequencyKey = PREFIX_VERIFICATION_CODE_FREQUENCY + dto.getPhone();
+        stringRedisTemplate.delete(frequencyKey);
 
         // 验证码正确，清除错误计数
         clearPhoneLoginFailureCount(dto.getPhone());
