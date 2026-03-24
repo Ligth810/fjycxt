@@ -38,12 +38,12 @@ public class ChatController {
 
     //必须使用官方API
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    @Operation(summary = "聊天接口")
+    @Operation(summary = "生成流式对话")
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
         ChatCompletionRequest request = ChatCompletionRequest.builder()
                 // 模型选择，支持 DEEPSEEK_CHAT、DEEPSEEK_REASONER 等
                 .model(ChatCompletionModel.DEEPSEEK_REASONER)
-                .addAssistantMessage("You are a helpful assistant.")
+                .addAssistantMessage("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。")
                 .addUserMessage(prompt)
                 .maxTokens(1000)
                 .build();
