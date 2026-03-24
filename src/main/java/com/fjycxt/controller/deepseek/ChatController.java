@@ -24,7 +24,7 @@ public class ChatController {
     @Autowired
     private AIService aiService;
 
-    @PostMapping("/Chat")
+    @PostMapping("/chatJson")
     @Operation(summary = "生成Json格式文本")
     public DeepSeekResponse generateJson(String request) {
         return aiService.generateJson(request);
@@ -37,7 +37,7 @@ public class ChatController {
     }
 
     //必须使用官方API
-    @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = "/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "生成流式对话")
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
         ChatCompletionRequest request = ChatCompletionRequest.builder()
