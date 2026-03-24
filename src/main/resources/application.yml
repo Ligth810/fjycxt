@@ -1,0 +1,108 @@
+server:
+  port: 8083
+
+spring:
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 3MB        # 单个文件最大大小
+      max-request-size: 30MB    # 整个请求最大大小
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/bishe
+    username: root
+    password: root
+
+  # redis
+  data:
+    redis:
+      host: localhost   #172.20.10.7
+      port: 6379
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+  # 邮件配置
+  mail:
+    default-encoding: utf-8
+    # 协议服务器地址
+    host: smtp.qq.com
+    # SSL端口
+    port: 465
+    # 验证
+    auth: true
+    # 发送协议, 如果配置SSL端口，这里的发送协议改为 smtp
+    protocol: smtp
+    # 发送方，遵循RFC-822标准
+    from: 3398000671@qq.com
+    # 发送方的邮箱地址
+    username: 3398000671@qq.com
+    # 授权码 (非邮箱密码)
+    password: rkxkrkqiuexmchie
+    # 启用自定义邮件配置
+    enabled: true
+    # 使用 SSL安全连接
+    ssl-enable: true
+    # STARTTLS安全连接
+    starttls-enable: false
+    # 超时配置
+    timeout: 10000
+    connection-timeout: 10000
+  # HTML模板配置
+  freemarker:
+    cache: false # 缓存配置 开发阶段应该配置为false 因为经常会改
+    suffix: .html # 模版后缀名 默认为ftl
+    charset: UTF-8 # 文件编码
+    template-loader-path: classpath:/templates/  # 存放模板的文件夹，以resource文件夹为相对路径
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开启SQL日志，调试用
+  global-config:
+    db-config:
+      id-type: auto  # 主键策略
+      logic-delete-field: deleted  # 逻辑删除字段
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+python:
+  script-path: "D:/HJL/GraduationProject/XGBoostAndARIMA/predict.py"
+  interpreter: "python"
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# 日志配置
+logging:
+  level:
+    com.fjycxt.mapper: DEBUG
+
+aliyun:
+  accessKeyId: REMOVED_ACCESS_KEY_ID
+  accessKeySecret: REMOVED_ACCESS_KEY_SECRET
+
+#魔塔社区api
+deepseek:
+  api-key: ms-e9ff31bc-53c0-4ded-9643-dc6eedf50a4b
+  base-url: https://api-inference.modelscope.cn/v1
+  model: deepseek-ai/DeepSeek-V3.2
+  chat-endpoint: /chat/completions
+  max-tokens: 2000
+  temperature: 0.7
+
+#deepseek官方api
+#deepseek:
+#  api-key: sk-211b96b42bb74392a17c9d506aac4480
+#  base-url: https://api.deepseek.com/v1
+#  model: deepseek-chat
+#  chat-endpoint: /chat/completions
+#  max-tokens: 2000
+#  temperature: 0.7
