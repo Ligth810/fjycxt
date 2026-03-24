@@ -1,6 +1,7 @@
 package com.fjycxt.service.impl;
 
 import com.fjycxt.common.deepseek.DeepSeekConfig;
+import com.fjycxt.common.enums.AiEnum;
 import com.fjycxt.pojo.Dto.deepseek.DeepSeekRequest;
 import com.fjycxt.pojo.Vo.deepseek.DeepSeekResponse;
 import com.fjycxt.service.AIService;
@@ -25,14 +26,13 @@ public class AIServiceImpl implements AIService {
     public DeepSeekResponse generateJson(String prompt) {
         // 构建请求体
         DeepSeekRequest request = DeepSeekRequest.builder()
-                .model("deepseek-chat")
+                .model(config.getModel())
                 .messages(List.of(
-                        DeepSeekRequest.Message.builder().role("system").content("You are a helpful assistant.").build(),
-                        DeepSeekRequest.Message.builder().role("user").content(prompt).build()
+                        DeepSeekRequest.Message.builder().role(AiEnum.SYSTEM.getMsg()).content("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。").build(),
+                        DeepSeekRequest.Message.builder().role(AiEnum.USER.getMsg()).content(prompt).build()
                 ))
                 .temperature(0.7)
                 .build();
-
         // 发送请求并返回完整响应
         DeepSeekResponse response = webClient.post()
                 .uri(config.getChatEndpoint())
@@ -48,14 +48,13 @@ public class AIServiceImpl implements AIService {
     public String generateMarkdown(String prompt) {
         // 构建请求体
         DeepSeekRequest request = DeepSeekRequest.builder()
-                .model("deepseek-chat")
+                .model(config.getModel())
                 .messages(List.of(
-                        DeepSeekRequest.Message.builder().role("system").content("You are a helpful assistant.").build(),
-                        DeepSeekRequest.Message.builder().role("user").content(prompt).build()
+                        DeepSeekRequest.Message.builder().role(AiEnum.SYSTEM.getMsg()).content("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。").build(),
+                        DeepSeekRequest.Message.builder().role(AiEnum.USER.getMsg()).content(prompt).build()
                 ))
                 .temperature(0.7)
                 .build();
-
         // 发送请求并处理响应
         return webClient.post()
                 .uri(config.getChatEndpoint())

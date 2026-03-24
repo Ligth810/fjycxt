@@ -36,6 +36,7 @@ public class ChatController {
         return aiService.generateMarkdown(request);
     }
 
+    //必须使用官方API
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "聊天接口")
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
