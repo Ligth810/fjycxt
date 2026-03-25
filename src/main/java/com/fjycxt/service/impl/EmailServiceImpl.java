@@ -201,6 +201,9 @@ public class EmailServiceImpl implements EmailService {
         if (!dto.getCode().equals(storedCode)) {
             return Result.error("验证码不正确");
         }
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            return Result.error("新密码与确认密码不一致");
+        }
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
