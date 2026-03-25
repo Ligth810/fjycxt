@@ -1,6 +1,7 @@
 package com.fjycxt.service;
 
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
+import com.fjycxt.pojo.Dto.user.ResetPasswordDto;
 import com.fjycxt.pojo.Result;
 
 public interface EmailService {
@@ -45,4 +46,13 @@ public interface EmailService {
      * @return Result<String>
      */
     Result<String> deleteEmail(String email, String code);
+
+    /**
+     * @description 重置密码
+     * @author 黄家力
+     * @date 2026/3/25 下午3:07
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> resetPassword(ResetPasswordDto dto);
 }

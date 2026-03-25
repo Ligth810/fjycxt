@@ -20,6 +20,7 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(loginInterceptor)
                 .excludePathPatterns("/passwordLogin/**")
                 .excludePathPatterns("/smsLogin/**")
+                .excludePathPatterns("/email/**")
                 .excludePathPatterns("/user/register")
                 .excludePathPatterns("/v3/api-docs/**")
                 .excludePathPatterns("/v3/api-docs")

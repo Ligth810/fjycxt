@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
+import com.fjycxt.pojo.Dto.user.ResetPasswordDto;
 import com.fjycxt.service.EmailService;
 import com.fjycxt.common.email.utils.MailUtils;
 import com.fjycxt.mapper.UserMapper;
@@ -16,6 +17,7 @@ import com.fjycxt.pojo.Result;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
+import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -181,6 +183,33 @@ public class EmailServiceImpl implements EmailService {
         String logStr = "[" + formattedTime + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
         logUtils.insertLog(id, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("解绑邮箱成功");
+    }
+
+    @Override
+    public Result<String> resetPassword(ResetPasswordDto dto) {
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("email", dto.getEmail());
+        UserDo user = userMapper.selectOne(queryWrapper);
+        if (user == null){
+            return Result.error("该邮箱尚未绑定账号");
+        }
+        String redisKey = buildKey(dto.getEmail());
+        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        if (StrUtil.isBlank(storedCode)) {
+            return Result.error("验证码已过期或不存在");
+        }
+        if (!dto.getCode().equals(storedCode)) {
+            return Result.error("验证码不正确");
+        }
+        Date now = new Date();
+        user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
+        user.setUpdateTime(now);
+        userMapper.updateById(user);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
+        logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
+        return Result.success("重置密码成功");
     }
 
     // ==================== 私有方法 ====================
