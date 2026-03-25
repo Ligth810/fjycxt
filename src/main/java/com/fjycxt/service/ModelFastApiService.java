@@ -1,7 +1,9 @@
 package com.fjycxt.service;
 
+import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
+import com.fjycxt.pojo.Vo.model.CrawlerVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import java.util.List;
 
@@ -23,4 +25,13 @@ public interface ModelFastApiService {
      * @return List<GetMonthsXlVo>
      */
     List<GetMonthsXlVo> getMonthsXl();
+
+    /**
+     * @description 爬虫
+     * @author 黄家力
+     * @date 2026/3/25 下午9:31
+     * @param dto
+     * @return List<CrawlerVo>
+     */
+    List<CrawlerVo> crawler(CrawlerDto dto);
 }

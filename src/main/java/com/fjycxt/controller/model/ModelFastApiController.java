@@ -1,8 +1,10 @@
 package com.fjycxt.controller.model;
 
+import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
+import com.fjycxt.pojo.Vo.model.CrawlerVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +38,13 @@ public class ModelFastApiController {
     @Operation(summary = "获取预测期限下拉框", description = "获取预测期限下拉框")
     public Result<List<GetMonthsXlVo>> getMonthsXl() {
         List<GetMonthsXlVo> result = modelFastApiService.getMonthsXl();
+        return Result.success(result);
+    }
+
+    @PostMapping("/crawler")
+    @Operation(summary = "爬虫", description = "爬虫")
+    public Result<List<CrawlerVo>> crawler(@Valid @RequestBody CrawlerDto dto) {
+        List<CrawlerVo> result = modelFastApiService.crawler(dto);
         return Result.success(result);
     }
 }
