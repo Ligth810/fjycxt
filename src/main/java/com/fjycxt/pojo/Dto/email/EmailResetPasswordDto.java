@@ -1,4 +1,4 @@
-package com.fjycxt.pojo.Dto.user;
+package com.fjycxt.pojo.Dto.email;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 @Data
 @Schema(description = "重置密码")
-public class ResetPasswordDto implements Serializable {
+public class EmailResetPasswordDto implements Serializable {
 
     private static final long serialVersionUID = -1L;
 

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
-import com.fjycxt.pojo.Dto.user.ResetPasswordDto;
+import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
 import com.fjycxt.service.EmailService;
 import com.fjycxt.common.email.utils.MailUtils;
 import com.fjycxt.mapper.UserMapper;
@@ -186,7 +186,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public Result<String> resetPassword(ResetPasswordDto dto) {
+    public Result<String> emailResetPassword(EmailResetPasswordDto dto) {
         QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("email", dto.getEmail());
         UserDo user = userMapper.selectOne(queryWrapper);
@@ -210,6 +210,7 @@ public class EmailServiceImpl implements EmailService {
         userMapper.updateById(user);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
         String formattedTime = sdf.format(now);
+        redisTemplate.delete(redisKey);
         String logStr = "[" + formattedTime + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");

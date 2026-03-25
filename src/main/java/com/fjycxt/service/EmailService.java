@@ -1,7 +1,7 @@
 package com.fjycxt.service;
 
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
-import com.fjycxt.pojo.Dto.user.ResetPasswordDto;
+import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
 import com.fjycxt.pojo.Result;
 
 public interface EmailService {
@@ -54,5 +54,5 @@ public interface EmailService {
      * @param dto
      * @return Result<String>
      */
-    Result<String> resetPassword(ResetPasswordDto dto);
+    Result<String> emailResetPassword(EmailResetPasswordDto dto);
 }

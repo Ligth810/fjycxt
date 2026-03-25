@@ -1,6 +1,7 @@
 package com.fjycxt.controller.user;
 
 import com.fjycxt.pojo.Dto.sms.BindPhoneDto;
+import com.fjycxt.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.pojo.Dto.sms.UnbindPhoneDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.service.SmsService;
@@ -33,5 +34,11 @@ public class SmsController {
     @Operation(summary = "解绑手机号")
     public Result<String> unbindPhone(@Valid @RequestBody UnbindPhoneDto dto) {
         return smsService.unbindPhone(dto);
+    }
+
+    @PostMapping("/phoneResetPassword")
+    @Operation(summary = "重置密码")
+    public Result<String> phoneResetPassword(@Valid @RequestBody PhoneResetPasswordDto dto) {
+        return smsService.phoneResetPassword(dto);
     }
 }

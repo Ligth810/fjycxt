@@ -1,7 +1,7 @@
 package com.fjycxt.controller.user;
 
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
-import com.fjycxt.pojo.Dto.user.ResetPasswordDto;
+import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
 import com.fjycxt.service.EmailService;
 import com.fjycxt.pojo.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,9 +61,9 @@ public class EmailController {
         return emailService.deleteEmail(email, code);
     }
 
-    @PostMapping("/resetPassword")
+    @PostMapping("/emailResetPassword")
     @Operation(summary = "重置密码", description = "重置密码")
-    public Result<String> resetPassword(@Valid @RequestBody ResetPasswordDto dto) {
-        return emailService.resetPassword(dto);
+    public Result<String> emailResetPassword(@Valid @RequestBody EmailResetPasswordDto dto) {
+        return emailService.emailResetPassword(dto);
     }
 }

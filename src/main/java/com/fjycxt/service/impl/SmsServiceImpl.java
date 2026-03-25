@@ -10,6 +10,7 @@ import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.sms.BindPhoneDto;
+import com.fjycxt.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.pojo.Dto.sms.UnbindPhoneDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Dto.sms.PhoneLoginDto;
@@ -17,6 +18,7 @@ import com.fjycxt.common.sms.config.AliyunSmsHelper;
 import com.fjycxt.service.SmsService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -343,5 +345,39 @@ public class SmsServiceImpl implements SmsService {
 
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号解绑成功");
+    }
+
+    @Override
+    public Result<String> phoneResetPassword(PhoneResetPasswordDto dto) {
+        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
+        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("phone", dto.getPhone());
+        UserDo user = userMapper.selectOne(queryWrapper);
+        if (user == null){
+            return Result.error("该手机号尚未绑定账号");
+        }
+        String key = PREFIX_VERIFICATION_CODE + dto.getPhone();
+        String storedCode = valueOperations.get(key);
+        if (storedCode == null) {
+            return Result.error("验证码已过期，请重新获取");
+        }
+
+        if (!dto.getCode().equals(storedCode)) {
+            // 验证码错误，可以添加错误计数逻辑
+            return Result.error("验证码错误");
+        }
+        if(!dto.getNewPassword().equals(dto.getConfirmPassword())){
+            return Result.error("新密码与确认密码不一致");
+        }
+        Date now = new Date();
+        user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
+        user.setUpdateTime(now);
+        userMapper.updateById(user);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        stringRedisTemplate.delete(key);
+        String logStr = "[" + formattedTime + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
+        logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
+        return Result.success("重置密码成功");
     }
 }

@@ -1,6 +1,7 @@
 package com.fjycxt.service;
 
 import com.fjycxt.pojo.Dto.sms.BindPhoneDto;
+import com.fjycxt.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.pojo.Dto.sms.UnbindPhoneDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Dto.sms.PhoneLoginDto;
@@ -42,4 +43,13 @@ public interface SmsService {
      * @return Result<String>
      */
     Result<String> unbindPhone(UnbindPhoneDto dto);
+
+    /**
+     * @description 重置密码
+     * @author 黄家力
+     * @date 2026/3/25 下午3:07
+     * @param  dto
+     * @return Result<String>
+     */
+    Result<String> phoneResetPassword(PhoneResetPasswordDto dto);
 }
