@@ -187,4 +187,31 @@
             MAX(year) - MIN(year) AS span
         FROM fj
     </select>
+
+    <insert id="batchSaveCrawlerData">
+        INSERT INTO fj (
+        id,
+        province,
+        city,
+        county,
+        town,
+        year,
+        month,
+        price,
+        change_rate
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id},
+            #{item.province},
+            #{item.city},
+            #{item.county},
+            #{item.town},
+            #{item.year},
+            #{item.month},
+            #{item.price},
+            #{item.changeRate}
+            )
+        </foreach>
+    </insert>
 </mapper>

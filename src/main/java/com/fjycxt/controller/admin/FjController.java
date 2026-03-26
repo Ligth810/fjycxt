@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
+import com.fjycxt.pojo.Dto.fj.CrawlerDataDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
@@ -195,5 +196,11 @@ public class FjController {
     @Operation(summary = "获取年份跨度")
     public getYearSpanVo getYearSpan() {
         return fjMapper.getYearSpan();
+    }
+
+    @PostMapping("/batchSaveCrawlerData")
+    @Operation(summary = "批量保存", description = "批量保存房价数据")
+    public Result<String> batchSaveCrawlerData(@Valid @RequestBody List<CrawlerDataDto> dtoList) {
+        return fjService.batchSaveCrawlerData(dtoList);
     }
 }

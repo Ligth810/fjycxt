@@ -3,13 +3,11 @@ package com.fjycxt.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
+import com.fjycxt.pojo.Dto.fj.CrawlerDataDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
-import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
-import org.apache.ibatis.annotations.Select;
-
 import java.util.List;
 
 public interface FjService {
@@ -77,4 +75,13 @@ public interface FjService {
      * @return
      */
     List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+
+    /**
+     * @description 批量插入爬虫数据
+     * @author 黄家力
+     * @date 2026/3/26 下午8:06
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> batchSaveCrawlerData(List<CrawlerDataDto> dto);
 }

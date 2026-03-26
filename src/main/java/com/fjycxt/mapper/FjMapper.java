@@ -3,12 +3,13 @@ package com.fjycxt.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.FjDo;
+import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
-import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -195,4 +196,11 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @return getYearSpanVo
      */
     getYearSpanVo getYearSpan();
+
+    /**
+     * 批量插入
+     * @param list 数据列表
+     * @return 插入数量
+     */
+    void batchSaveCrawlerData(@Param("list") List<FjDo> list);
 }

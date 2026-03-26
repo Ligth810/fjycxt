@@ -1,6 +1,8 @@
 package com.fjycxt.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.mapper.FjMapper;
@@ -8,6 +10,7 @@ import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
+import com.fjycxt.pojo.Dto.fj.CrawlerDataDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
 import com.fjycxt.pojo.Result;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -156,5 +160,32 @@ public class FjServiceImpl implements FjService{
             }
         }
         return list;
+    }
+
+    @Override
+    public Result<String> batchSaveCrawlerData(List<CrawlerDataDto> dto) {
+        if (CollectionUtils.isEmpty(dto)) {
+            return Result.error("批量保存数据为空");
+        }
+        List<FjDo> fjDataList = dto.stream()
+                .map(this::convertToFjData)
+                .collect(Collectors.toList());
+        fjMapper.batchSaveCrawlerData(fjDataList);
+        return Result.success("批量保存成功");
+    }
+
+    private FjDo convertToFjData(CrawlerDataDto dto) {
+        FjDo fjData = new FjDo();
+        // 在Service层生成ID
+        fjData.setId(IdUtil.fastSimpleUUID()); // 使用hutool生成32位UUID
+        fjData.setProvince(dto.getProvince());
+        fjData.setCity(dto.getCity());
+        fjData.setCounty(dto.getCounty());
+        fjData.setTown(dto.getTown());
+        fjData.setYear(dto.getYear());
+        fjData.setMonth(dto.getMonth());
+        fjData.setPrice(dto.getPrice());
+        fjData.setChangeRate(dto.getChange());
+        return fjData;
     }
 }
