@@ -3,17 +3,15 @@ package com.fjycxt.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Do.FjDo;
-import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.GetJgqjzbDto;
-import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-
 import java.util.List;
 import java.util.Map;
 
@@ -214,5 +212,6 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @param dto
      * @return List<GetJgqjzbVo>
      */
+    @MapKey("priceRange")
     List<Map<String, Object>> getJgqjzb(GetJgqjzbDto dto);
 }
