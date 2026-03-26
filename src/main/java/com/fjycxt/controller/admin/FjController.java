@@ -3,11 +3,9 @@ package com.fjycxt.controller.admin;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
-import com.fjycxt.pojo.Dto.fj.AddFjDto;
-import com.fjycxt.pojo.Dto.fj.CrawlerDataDto;
-import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
-import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
+import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import com.fjycxt.service.FjService;
@@ -202,5 +200,11 @@ public class FjController {
     @Operation(summary = "批量保存", description = "批量保存房价数据")
     public Result<String> batchSaveCrawlerData(@Valid @RequestBody List<CrawlerDataDto> dtoList) {
         return fjService.batchSaveCrawlerData(dtoList);
+    }
+
+    @PostMapping("/getJgqjzb")
+    @Operation(summary = "获取价格区间占比")
+    public List<GetJgqjzbVo> getJgqjzb(@Validated @RequestBody GetJgqjzbDto dto) {
+        return fjService.getJgqjzb(dto);
     }
 }

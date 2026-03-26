@@ -214,4 +214,42 @@
             )
         </foreach>
     </insert>
+
+    <select id="getJgqjzb" resultType="java.util.Map">
+        SELECT
+        CASE
+        WHEN price <![CDATA[<]]> 5000 THEN '5000以下'
+        WHEN price BETWEEN 5000 AND 7999 THEN '5000到8000'
+        WHEN price BETWEEN 8000 AND 11999 THEN '8000到12000'
+        WHEN price BETWEEN 12000 AND 19999 THEN '12000到20000'
+        WHEN price BETWEEN 20000 AND 29999 THEN '20000到30000'
+        WHEN price BETWEEN 30000 AND 49999 THEN '30000到50000'
+        WHEN price BETWEEN 50000 AND 79999 THEN '50000到80000'
+        ELSE '80000以上'
+        END AS price_range,
+        COUNT(*) AS count_num
+        FROM fj
+        <where>
+            <if test="province != null and province != ''">
+                AND province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                AND city = #{city}
+            </if>
+            AND year = #{year}
+            AND month = #{month}
+        </where>
+        GROUP BY price_range
+        ORDER BY
+        CASE price_range
+        WHEN '5000以下' THEN 1
+        WHEN '5000到8000' THEN 2
+        WHEN '8000到12000' THEN 3
+        WHEN '12000到20000' THEN 4
+        WHEN '20000到30000' THEN 5
+        WHEN '30000到50000' THEN 6
+        WHEN '50000到80000' THEN 7
+        WHEN '80000以上' THEN 8
+        END
+    </select>
 </mapper>

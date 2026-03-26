@@ -6,6 +6,8 @@ import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
+import com.fjycxt.pojo.Dto.fj.GetJgqjzbDto;
+import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,6 +15,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface FjMapper extends BaseMapper<FjDo> {
@@ -203,4 +206,13 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @return 插入数量
      */
     void batchSaveCrawlerData(@Param("list") List<FjDo> list);
+
+    /**
+     * @description 获取价格区间占比
+     * @author 黄家力
+     * @date 2026/3/26 下午8:07
+     * @param dto
+     * @return List<GetJgqjzbVo>
+     */
+    List<Map<String, Object>> getJgqjzb(GetJgqjzbDto dto);
 }

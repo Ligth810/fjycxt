@@ -9,11 +9,9 @@ import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
-import com.fjycxt.pojo.Dto.fj.AddFjDto;
-import com.fjycxt.pojo.Dto.fj.CrawlerDataDto;
-import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
-import com.fjycxt.pojo.Dto.fj.UpdateFjDto;
+import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.pojo.Result;
+import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import com.fjycxt.service.FjService;
 import com.fjycxt.common.utils.LogUtils;
@@ -22,6 +20,9 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -187,5 +188,40 @@ public class FjServiceImpl implements FjService{
         fjData.setPrice(dto.getPrice());
         fjData.setChangeRate(dto.getChange());
         return fjData;
+    }
+
+    @Override
+    public List<GetJgqjzbVo> getJgqjzb(GetJgqjzbDto dto) {
+        // 1. 查询各价格区间的房源数量
+        List<Map<String, Object>> countList = fjMapper.getJgqjzb(dto);
+
+        // 2. 计算总房源数
+        int totalCount = countList.stream()
+                .mapToInt(map -> Integer.parseInt(map.get("count_num").toString()))
+                .sum();
+
+        // 3. 无数据时直接返回空列表
+        if (totalCount == 0) {
+            return new ArrayList<>();
+        }
+
+        // 4. 计算每个区间的占比（真实比例*100，保留2位小数）
+        return countList.stream().map(map -> {
+            GetJgqjzbVo vo = new GetJgqjzbVo();
+            // 价格区间
+            String priceRange = map.get("price_range").toString();
+            // 区间数量
+            int count = Integer.parseInt(map.get("count_num").toString());
+            // 计算占比：(数量/总数)*100，保留2位小数
+            double ratio = new BigDecimal(count)
+                    .divide(new BigDecimal(totalCount), 4, RoundingMode.HALF_UP)
+                    .multiply(new BigDecimal(100))
+                    .setScale(2, RoundingMode.HALF_UP)
+                    .doubleValue();
+
+            vo.setPriceRange(priceRange);
+            vo.setRatio(ratio);
+            return vo;
+        }).collect(Collectors.toList());
     }
 }
