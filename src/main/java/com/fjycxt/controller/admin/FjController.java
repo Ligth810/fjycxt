@@ -4,9 +4,12 @@ import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
+import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
+import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
@@ -22,6 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -63,10 +67,17 @@ public class FjController {
 
     @PostMapping("/getFjPageList")
     @Operation(summary = "获取房价数据列表")
-    public IPage<FjDo> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
-        IPage<FjDo> page =fjService.getFjPageList(dto);
-        return page;
+    public Page<FjDo> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
+        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
+        return fjService.getFjPageList(pageParam, dto);
     }
+//    @PostMapping("/getFjPageList")
+//    @Operation(summary = "获取房价数据列表")
+//    public Page<FjDo> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
+//        PageDto pageDto=new PageDto();
+//        BeanUtils.copyProperties(dto,pageDto);
+//        return fjService.getFjPageList(pageDto, dto);
+//    }
 
     @PostMapping("/getDropdownData")
     @Operation(summary = "获取地区下拉")
@@ -219,7 +230,7 @@ public class FjController {
     @PostMapping("/exportFjList")
     @Operation(summary = "导出房价数据")
     public void exportFjList(@Valid @RequestBody GetFjPageListDto dto) {
-        IPage<FjDo> page = fjService.getFjPageList(dto);
+        Page<FjDo> page = fjService.getFjPageList(null, dto);
         List<FjDo> data = page.getRecords();
         try {
             final HttpServletResponse response = ServletUtils.getResponse();

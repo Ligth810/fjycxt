@@ -1,6 +1,8 @@
 package com.fjycxt.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.pojo.Result;
@@ -44,7 +46,8 @@ public interface FjService {
      * @param dto
      * @return IPage<FjDo>
      */
-    IPage<FjDo> getFjPageList(GetFjPageListDto dto);
+    Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
+//    Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
      * @description 获取地区下拉

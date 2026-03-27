@@ -1,10 +1,11 @@
 package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.IdUtil;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.FjDo;
@@ -111,16 +112,25 @@ public class FjServiceImpl implements FjService{
     }
 
     @Override
-    public IPage<FjDo> getFjPageList(GetFjPageListDto dto) {
-        if(dto.getPageNum() == null || dto.getPageSize()== null){
-            List<FjDo> list = fjMapper.selectList(null);
+    public Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
+        if(pageParam == null){
+            List<FjDo> list=fjMapper.getFjPageList(dto);
             Page<FjDo> page = new Page<>();
             page.setRecords(list);
             return page;
         }
-        IPage<FjDo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return fjMapper.getFjPageList(page, dto);
+        return fjMapper.getFjPageList(pageParam.build(), dto);
     }
+//    @Override
+//    public Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
+//        if(pageDto == null){
+//            List<FjDo> list=fjMapper.getFjPageList(dto);
+//            Page<FjDo> page = new Page<>();
+//            page.setRecords(list);
+//            return page;
+//        }
+//        return fjMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
+//    }
 
     @Override
     public List<String> getDropdownData(String province, String city, String county) {

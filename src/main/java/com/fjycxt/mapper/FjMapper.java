@@ -1,7 +1,7 @@
 package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
@@ -35,7 +35,16 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @param dto
      * @return FjDo
      */
-    IPage<FjDo> getFjPageList(IPage<FjDo> page,GetFjPageListDto dto);
+    Page<FjDo> getFjPageList(Page<FjDo> page, GetFjPageListDto dto);
+
+    /**
+     * @description 获取房价数据
+     * @author 黄家力
+     * @date 2026/3/27 下午8:51
+     * @param dto
+     * @return FjDo
+     */
+    List<FjDo> getFjPageList(@Param("dto") GetFjPageListDto dto);
 
     /**
      * @description 获取省
