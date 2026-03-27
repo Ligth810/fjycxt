@@ -85,10 +85,10 @@ public class FjController {
             @Parameter(name = "city", description = "市"),
             @Parameter(name = "county", description = "县"),
     })
-    public List<String> getDropdownData(@RequestParam(required = false) String province,
+    public Result<List<String>> getDropdownData(@RequestParam(required = false) String province,
                                         @RequestParam(required = false) String city,
                                         @RequestParam(required = false) String county) {
-        return fjService.getDropdownData(province, city, county);
+        return Result.success(fjService.getDropdownData(province, city, county));
     }
 
     @GetMapping("/getFj")
