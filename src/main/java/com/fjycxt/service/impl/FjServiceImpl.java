@@ -64,7 +64,7 @@ public class FjServiceImpl implements FjService{
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+username  + "添加"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"-"+dto.getYear()+"年"+dto.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
         fjMapper.insert(fj);
-        return Result.successMsg("添加成功");
+        return Result.success("添加成功");
     }
 
     @Override
@@ -85,7 +85,7 @@ public class FjServiceImpl implements FjService{
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+"删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
         fjMapper.deleteById(id);
-        return Result.successMsg("删除成功");
+        return Result.success("删除成功");
     }
 
     @Override
@@ -107,11 +107,17 @@ public class FjServiceImpl implements FjService{
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+"修改"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
         fjMapper.updateById(fj);
-        return Result.successMsg("修改成功");
+        return Result.success("修改成功");
     }
 
     @Override
     public IPage<FjDo> getFjPageList(GetFjPageListDto dto) {
+        if(dto.getPageNum() == null || dto.getPageSize()== null){
+            List<FjDo> list = fjMapper.selectList(null);
+            Page<FjDo> page = new Page<>();
+            page.setRecords(list);
+            return page;
+        }
         IPage<FjDo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return fjMapper.getFjPageList(page, dto);
     }

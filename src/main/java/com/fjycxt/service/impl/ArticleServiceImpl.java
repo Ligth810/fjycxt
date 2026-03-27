@@ -72,7 +72,7 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + formattedTime + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.insert(article);
-        return Result.successMsg("添加成功");
+        return Result.success("添加成功");
     }
 
     @Override
@@ -94,7 +94,7 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + formattedTime + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.deleteById(id);
-        return Result.successMsg("删除成功");
+        return Result.success("删除成功");
     }
 
     @Override
@@ -118,7 +118,7 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + formattedTime + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
-        return Result.successMsg("修改成功");
+        return Result.success("修改成功");
     }
 
     @Override
@@ -167,7 +167,7 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + formattedTime + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
-        return Result.successMsg("发布成功");
+        return Result.success("发布成功");
     }
 
     @Override
@@ -186,7 +186,7 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + formattedTime + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
-        return Result.successMsg("取消发布成功");
+        return Result.success("取消发布成功");
     }
 
     @Override

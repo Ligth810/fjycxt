@@ -1,7 +1,6 @@
 package com.fjycxt.common.file;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.extra.servlet.ServletUtil;
 import cn.hutool.http.HttpStatus;
 import com.fjycxt.common.utils.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,7 +22,7 @@ import java.util.Map;
  * 客户端工具类
  *
  */
-public class ServletUtils extends ServletUtil {
+public class ServletUtils{
 
     public ServletUtils(){}
 

@@ -1,6 +1,12 @@
 package com.fjycxt.controller.admin;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.common.file.FileUtils;
+import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
@@ -13,11 +19,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import java.util.Date;
 import java.util.List;
 
 @Validated
@@ -206,5 +214,25 @@ public class FjController {
     @Operation(summary = "获取价格区间占比")
     public List<GetJgqjzbVo> getJgqjzb(@Validated @RequestBody GetJgqjzbDto dto) {
         return fjService.getJgqjzb(dto);
+    }
+
+    @PostMapping("/exportFjList")
+    @Operation(summary = "导出房价数据")
+    public void exportFjList(@Valid @RequestBody GetFjPageListDto dto) {
+        IPage<FjDo> page = fjService.getFjPageList(dto);
+        List<FjDo> data = page.getRecords();
+        try {
+            final HttpServletResponse response = ServletUtils.getResponse();
+            FileUtils.setAttachmentResponseHeader(response, "房价数据"+ DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)+".xlsx");
+            EasyExcel.write(response.getOutputStream(),FjDo.class)
+                    .excelType(ExcelTypeEnum.XLSX)
+                    //一定要设置true，否则写入结束时不会自动关闭文件流
+                    .autoCloseStream(true)
+                    .sheet("Sheet1")
+                    .doWrite(data);
+        }catch (Exception e){
+            e.printStackTrace();
+            Result.error("导出失败",e.getMessage());
+        }
     }
 }
