@@ -1,6 +1,6 @@
 package com.fjycxt.controller.user;
 
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.AliOssUtil;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;

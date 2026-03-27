@@ -3,7 +3,7 @@ package com.fjycxt.controller.user;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
 import com.fjycxt.service.EmailService;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;

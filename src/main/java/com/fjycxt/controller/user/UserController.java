@@ -2,7 +2,7 @@ package com.fjycxt.controller.user;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Dto.user.*;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
 import com.fjycxt.service.UserService;

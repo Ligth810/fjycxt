@@ -3,7 +3,7 @@ package com.fjycxt.common.utils;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;

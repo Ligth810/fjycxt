@@ -1,6 +1,6 @@
 package com.fjycxt.system.exception;
 
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.util.StringUtils;

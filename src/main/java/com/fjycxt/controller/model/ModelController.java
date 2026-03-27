@@ -1,7 +1,7 @@
 package com.fjycxt.controller.model;
 
 import com.fjycxt.pojo.Dto.model.PredictDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelService;
 import io.swagger.v3.oas.annotations.Operation;

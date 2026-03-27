@@ -1,4 +1,4 @@
-package com.fjycxt.pojo;
+package com.fjycxt.common.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

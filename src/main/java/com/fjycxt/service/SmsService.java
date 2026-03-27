@@ -3,7 +3,7 @@ package com.fjycxt.service;
 import com.fjycxt.pojo.Dto.sms.BindPhoneDto;
 import com.fjycxt.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.pojo.Dto.sms.UnbindPhoneDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Dto.sms.PhoneLoginDto;
 
 public interface SmsService {

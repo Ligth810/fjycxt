@@ -2,7 +2,7 @@ package com.fjycxt.service;
 
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 
 public interface EmailService {
 

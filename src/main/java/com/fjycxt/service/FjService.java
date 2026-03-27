@@ -1,11 +1,10 @@
 package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
 import java.util.List;

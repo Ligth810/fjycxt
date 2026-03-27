@@ -1,7 +1,7 @@
 package com.fjycxt.controller.auth;
 
 import com.fjycxt.pojo.Dto.user.PasswordLoginDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

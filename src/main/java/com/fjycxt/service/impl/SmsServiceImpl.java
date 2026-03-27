@@ -12,7 +12,7 @@ import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.sms.BindPhoneDto;
 import com.fjycxt.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.pojo.Dto.sms.UnbindPhoneDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Dto.sms.PhoneLoginDto;
 import com.fjycxt.common.sms.config.AliyunSmsHelper;
 import com.fjycxt.service.SmsService;

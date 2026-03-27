@@ -3,7 +3,7 @@ package com.fjycxt.controller.user;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.mapper.LogMapper;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
-import com.fjycxt.pojo.Result;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
 import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
 import com.fjycxt.service.LogService;
