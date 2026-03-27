@@ -155,8 +155,8 @@ public class FjController {
 
     @GetMapping("/getAllProvinces")
     @Operation(summary = "获取所有省(首页)")
-    public List<String> getAllProvinces() {
-        return fjMapper.getAllProvinces();
+    public Result<List<String>> getAllProvinces() {
+        return Result.success(fjMapper.getAllProvinces());
     }
 
     @GetMapping("/getAllCities")
@@ -164,8 +164,8 @@ public class FjController {
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
     })
-    public List<String> getAllCities(String province) {
-        return fjMapper.getAllCities(province);
+    public Result<List<String>> getAllCities(String province) {
+        return Result.success(fjMapper.getAllCities(province));
     }
 
     @GetMapping("/getAllCounties")
@@ -174,8 +174,8 @@ public class FjController {
             @Parameter(name = "province", description = "省",required = false),
             @Parameter(name = "city", description = "市",required = false),
     })
-    public List<String> getAllCounties(String province, String city) {
-        return fjMapper.getAllCounties(province, city);
+    public Result<List<String>> getAllCounties(String province, String city) {
+        return Result.success(fjMapper.getAllCounties(province, city));
     }
 
     @GetMapping("/getAllTowns")
@@ -186,8 +186,7 @@ public class FjController {
             @Parameter(name = "county", description = "县",required = false),
     })
     public Result<List<String>> getAllTowns(String province, String city, String county) {
-        List<String> list = fjMapper.getAllTowns(province, city, county);
-        return Result.success(list);
+        return Result.success(fjMapper.getAllTowns(province, city, county));
     }
 
     @PostMapping("/getMostHeightFjArea")
