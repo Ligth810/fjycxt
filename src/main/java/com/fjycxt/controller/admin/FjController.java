@@ -67,9 +67,10 @@ public class FjController {
 
     @PostMapping("/getFjPageList")
     @Operation(summary = "获取房价数据列表")
-    public Page<FjDo> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
+    public Result<Page<FjDo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
         PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
-        return fjService.getFjPageList(pageParam, dto);
+        Page<FjDo> page = fjService.getFjPageList(pageParam, dto);
+        return Result.success(page);
     }
 //    @PostMapping("/getFjPageList")
 //    @Operation(summary = "获取房价数据列表")
@@ -97,8 +98,9 @@ public class FjController {
     @Parameters({
             @Parameter(name = "id", description = "房价数据id"),
     })
-    public FjDo getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
-        return fjService.getFjDetail(id);
+    public Result<FjDo> getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
+        FjDo fjDo = fjService.getFjDetail(id);
+        return Result.success(fjDo);
     }
 
     @GetMapping("/getDataTotal")
@@ -183,8 +185,9 @@ public class FjController {
             @Parameter(name = "city", description = "市",required = false),
             @Parameter(name = "county", description = "县",required = false),
     })
-    public List<String> getAllTowns(String province, String city, String county) {
-        return fjMapper.getAllTowns(province, city, county);
+    public Result<List<String>> getAllTowns(String province, String city, String county) {
+        List<String> list = fjMapper.getAllTowns(province, city, county);
+        return Result.success(list);
     }
 
     @PostMapping("/getMostHeightFjArea")
@@ -211,8 +214,9 @@ public class FjController {
 
     @PostMapping("/getYearSpan")
     @Operation(summary = "获取年份跨度")
-    public getYearSpanVo getYearSpan() {
-        return fjMapper.getYearSpan();
+    public Result<getYearSpanVo> getYearSpan() {
+        getYearSpanVo vo = fjMapper.getYearSpan();
+        return Result.success(vo);
     }
 
     @PostMapping("/batchSaveCrawlerData")
@@ -223,8 +227,9 @@ public class FjController {
 
     @PostMapping("/getJgqjzb")
     @Operation(summary = "获取价格区间占比")
-    public List<GetJgqjzbVo> getJgqjzb(@Validated @RequestBody GetJgqjzbDto dto) {
-        return fjService.getJgqjzb(dto);
+    public Result<List<GetJgqjzbVo>> getJgqjzb(@Validated @RequestBody GetJgqjzbDto dto) {
+        List<GetJgqjzbVo> list = fjService.getJgqjzb(dto);
+        return Result.success(list);
     }
 
     @PostMapping("/exportFjList")
@@ -234,9 +239,9 @@ public class FjController {
         List<FjDo> data = page.getRecords();
         try {
             final HttpServletResponse response = ServletUtils.getResponse();
-            FileUtils.setAttachmentResponseHeader(response, "房价数据"+ DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)+".xlsx");
+            FileUtils.setAttachmentResponseHeader(response, "房价数据"+ DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)+".csv");
             EasyExcel.write(response.getOutputStream(),FjDo.class)
-                    .excelType(ExcelTypeEnum.XLSX)
+                    .excelType(ExcelTypeEnum.CSV)
                     //一定要设置true，否则写入结束时不会自动关闭文件流
                     .autoCloseStream(true)
                     .sheet("Sheet1")

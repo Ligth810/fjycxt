@@ -27,7 +27,7 @@ public class UserController {
 
     @PostMapping("/getUserList")
     @Operation(summary = "获取用户列表")
-    public Result getUserList(@Valid @RequestBody GetUserListDto dto) {
+    public Result<IPage<GetUserListVo>> getUserList(@Valid @RequestBody GetUserListDto dto) {
         IPage<GetUserListVo> page = userService.getUserList(dto);
         return Result.success(page);
     }
@@ -46,9 +46,9 @@ public class UserController {
 
     @PostMapping("/getUserInfo")
     @Operation(summary = "获取用户信息")
-    public UserInfoVo getUserInfo() {
+    public Result<UserInfoVo> getUserInfo() {
         UserInfoVo userInfo = userService.getUserInfo();
-        return userInfo;
+        return Result.success(userInfo);
     }
 
     @PostMapping("/updateInfo")
