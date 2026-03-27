@@ -105,16 +105,16 @@ public class FjController {
 
     @GetMapping("/getDataTotal")
     @Operation(summary = "获取房价数据总数(首页)")
-    public Integer getDataTotal() {
-        return fjMapper.getDataTotal();
+    public Result<Integer> getDataTotal() {
+        return Result.success(fjMapper.getDataTotal());
     }
 
     @GetMapping("/getProvinceTotal")
     @Operation(summary = "获取省数量(首页)")
-    public Object[] getProvinceTotal() {
+    public Result<Object[]> getProvinceTotal() {
         Integer total = fjMapper.getProvinceTotal();
         Object[] result = {total, "provinces"};
-        return result;
+        return Result.success(result);
     }
 
     @GetMapping("/getCityTotal")
@@ -122,10 +122,10 @@ public class FjController {
     @Parameters({
             @Parameter(name = "province", description = "省",required = false),
     })
-    public Object[] getCityTotal(String province) {
+    public Result<Object[]> getCityTotal(String province) {
         Integer total = fjMapper.getCityTotal(province);
         Object[] result = {total, "cities"};
-        return result;
+        return Result.success(result);
     }
 
     @GetMapping("/getCountyTotal")
@@ -134,10 +134,10 @@ public class FjController {
             @Parameter(name = "province", description = "省",required = false),
             @Parameter(name = "city", description = "市",required = false),
     })
-    public Object[] getCountyTotal(String province, String city) {
+    public Result<Object[]> getCountyTotal(String province, String city) {
         Integer total = fjMapper.getCountyTotal(province, city);
         Object[] result = {total, "counties"};
-        return result;
+        return Result.success(result);
     }
 
     @GetMapping("/getTownTotal")
@@ -147,10 +147,10 @@ public class FjController {
             @Parameter(name = "city", description = "市",required = false),
             @Parameter(name = "county", description = "县",required = false),
     })
-    public Object[] getTownTotal(String province, String city, String county) {
+    public Result<Object[]> getTownTotal(String province, String city, String county) {
         Integer total = fjMapper.getTownTotal(province, city, county);
         Object[] result = {total, "towns"};
-        return result;
+        return Result.success(result);
     }
 
     @GetMapping("/getAllProvinces")
@@ -196,8 +196,9 @@ public class FjController {
             @Parameter(name = "year", description = "年",required = true),
             @Parameter(name = "month", description = "月",required = true),
     })
-    public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
-        return fjMapper.getMostHeightFjArea(year, month);
+    public Result<List<getMostHeightFjAreaVo>> getMostHeightFjArea(String year, String month) {
+        List<getMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+        return Result.success(list);
     }
 
     @PostMapping("/getAllYears")

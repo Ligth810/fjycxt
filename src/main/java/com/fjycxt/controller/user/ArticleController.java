@@ -72,9 +72,9 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public GetArticleVo getArticleById(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<GetArticleVo> getArticleById(@Valid @NotBlank(message = "文章id不能为空") String id) {
         GetArticleVo article = articleService.getArticleById(id);
-        return article;
+        return Result.success(article);
     }
 
     @PostMapping("/uploadArticle")

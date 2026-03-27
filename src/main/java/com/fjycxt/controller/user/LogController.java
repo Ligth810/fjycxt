@@ -3,6 +3,7 @@ package com.fjycxt.controller.user;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.mapper.LogMapper;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
+import com.fjycxt.pojo.Result;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
 import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
 import com.fjycxt.service.LogService;
@@ -37,14 +38,15 @@ public class LogController {
 
     @PostMapping("/getMostPopularArea")
     @Operation(summary = "获取最受欢迎的地区")
-    public List<MostPopularAreaVO> getMostPopularArea() {
-        return logMapper.getMostPopularArea();
+    public Result<List<MostPopularAreaVO>> getMostPopularArea() {
+        List<MostPopularAreaVO> list = logMapper.getMostPopularArea();
+        return Result.success(list);
     }
 
     @PostMapping("/getPredictCount")
     @Operation(summary = "获取预测次数")
-    public Integer getPredictCount() {
+    public Result<Integer> getPredictCount() {
         Integer count = logMapper.getPredictCount();
-        return count;
+        return Result.success(count);
     }
 }
