@@ -31,9 +31,9 @@ public class LogController {
 
     @PostMapping("/getLogPageList")
     @Operation(summary = "获取日志列表")
-    public IPage<GetLogPageListVo> getLogPageList(@Validated @RequestBody GetLogPageListDto dto) {
+    public Result<IPage<GetLogPageListVo>> getLogPageList(@Validated @RequestBody GetLogPageListDto dto) {
         IPage<GetLogPageListVo> page = logService.getLogPageList(dto);
-        return page;
+        return Result.success(page);
     }
 
     @PostMapping("/getMostPopularArea")

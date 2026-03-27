@@ -237,7 +237,7 @@ public class FjController {
         List<FjDo> data = page.getRecords();
         try {
             final HttpServletResponse response = ServletUtils.getResponse();
-            FileUtils.setAttachmentResponseHeader(response, dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"房价数据"+ DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)+".csv");
+            FileUtils.setAttachmentResponseHeader(response, dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+dto.getStartTime()+"至"+dto.getEndTime()+"房价数据"+ DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)+".csv");
             EasyExcel.write(response.getOutputStream(),FjDo.class)
                     .excelType(ExcelTypeEnum.CSV)
                     //一定要设置true，否则写入结束时不会自动关闭文件流
