@@ -200,14 +200,14 @@ public class FjController {
 
     @PostMapping("/getAllYears")
     @Operation(summary = "获取所有年份")
-    public List<Integer> getAllYears() {
-        return fjMapper.getAllYears();
+    public Result<List<Integer>> getAllYears() {
+        return Result.success(fjMapper.getAllYears());
     }
 
     @PostMapping("/getAllMonths")
     @Operation(summary = "获取所有月份")
-    public List<Integer> getAllMonths() {
-        return fjMapper.getAllMonths();
+    public Result<List<Integer>> getAllMonths() {
+        return Result.success(fjMapper.getAllMonths());
     }
 
     @PostMapping("/getYearSpan")
