@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 @Data
 @Schema(description = "获取年份跨度Vo")
-public class getYearSpanVo implements Serializable {
+public class GetYearSpanVo implements Serializable {
 
     private static final long serialVersionUID = -1L;
 

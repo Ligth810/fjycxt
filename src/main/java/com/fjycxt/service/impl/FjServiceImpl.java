@@ -12,7 +12,7 @@ import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
-import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
 import com.fjycxt.service.FjService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
@@ -153,9 +153,9 @@ public class FjServiceImpl implements FjService{
     }
 
     @Override
-    public List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
+    public List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         // 1. 调用Mapper查询数据
-        List<getMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+        List<GetMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
 
         // 2. 如果查询结果为空，返回空列表
         if (list == null || list.isEmpty()) {
@@ -163,7 +163,7 @@ public class FjServiceImpl implements FjService{
         }
 
         // 3. 遍历处理每条数据，将"全部"替换为空字符串
-        for (getMostHeightFjAreaVo vo : list) {
+        for (GetMostHeightFjAreaVo vo : list) {
 
             // 处理县区
             if ("全部".equals(vo.getCounty())) {

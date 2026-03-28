@@ -6,8 +6,10 @@ import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.fj.GetJgqjzbDto;
-import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
-import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
+import com.fjycxt.pojo.Vo.fj.GetLowChangeRateAreaVo;
+import com.fjycxt.pojo.Vo.fj.GetMostChangeRateAreaVo;
+import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.GetYearSpanVo;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -179,7 +181,27 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @param month
      * @return
      */
-    List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+    List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+
+    /**
+     * @description 获取每个月涨幅排名前20的地区
+     * @author 黄家力
+     * @date 2026/3/28 下午7:18
+     * @param year
+     * @param month
+     * @return List<getMostChangeRateAreaVo>
+     */
+    List<GetMostChangeRateAreaVo> getMostChangeRateFjArea(String year, String month);
+
+    /**
+     * @description 获取每个月涨幅下降排名前20的地区
+     * @author 黄家力
+     * @date 2026/3/28 下午7:18
+     * @param year
+     * @param month
+     * @return List<getLowChangeRateAreaVo>
+     */
+    List<GetLowChangeRateAreaVo> getLowChangeRateFjArea(String year, String month);
 
     /**
      * @description 获取所有年份
@@ -205,7 +227,7 @@ public interface FjMapper extends BaseMapper<FjDo> {
      * @date 2026/3/6 上午9:06
      * @return getYearSpanVo
      */
-    getYearSpanVo getYearSpan();
+    GetYearSpanVo getYearSpan();
 
     /**
      * 批量插入

@@ -171,7 +171,7 @@
     </select>
 
     <!-- 查询最高峰值的地区 -->
-    <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo">
+    <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo">
         SELECT
             *
         FROM fj
@@ -180,7 +180,7 @@
     </select>
 
     <!-- 查询年份跨度 -->
-    <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.fj.getYearSpanVo">
+    <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.fj.GetYearSpanVo">
         SELECT
             MIN(year) AS startYear,
             MAX(year) AS endYear,
@@ -251,5 +251,27 @@
         WHEN '50000到80000' THEN 7
         WHEN '80000以上' THEN 8
         END
+    </select>
+
+    <select id="getMostChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetMostChangeRateAreaVo">
+        SELECT
+            city,
+            county,
+            town,
+            change_rate
+        FROM fj
+        WHERE year = #{year} AND month = #{month}
+        ORDER BY change_rate DESC LIMIT 20
+    </select>
+
+    <select id="getLowChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetLowChangeRateAreaVo">
+        SELECT
+            city,
+            county,
+            town,
+            change_rate
+        FROM fj
+        WHERE year = #{year} AND month = #{month}
+        ORDER BY change_rate ASC LIMIT 20
     </select>
 </mapper>

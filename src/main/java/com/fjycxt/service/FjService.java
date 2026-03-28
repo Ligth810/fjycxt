@@ -6,7 +6,7 @@ import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
-import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
 import java.util.List;
 
 public interface FjService {
@@ -74,7 +74,7 @@ public interface FjService {
      * @param month
      * @return
      */
-    List<getMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
+    List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
 
     /**
      * @description 批量插入爬虫数据

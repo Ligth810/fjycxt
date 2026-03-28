@@ -13,9 +13,7 @@ import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
-import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
-import com.fjycxt.pojo.Vo.fj.getMostHeightFjAreaVo;
-import com.fjycxt.pojo.Vo.fj.getYearSpanVo;
+import com.fjycxt.pojo.Vo.fj.*;
 import com.fjycxt.service.FjService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -193,8 +191,30 @@ public class FjController {
             @Parameter(name = "year", description = "年",required = true),
             @Parameter(name = "month", description = "月",required = true),
     })
-    public Result<List<getMostHeightFjAreaVo>> getMostHeightFjArea(String year, String month) {
-        List<getMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+    public Result<List<GetMostHeightFjAreaVo>> getMostHeightFjArea(String year, String month) {
+        List<GetMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+        return Result.success(list);
+    }
+
+    @PostMapping("/getMostChangeRateArea")
+    @Operation(summary = "获取涨幅最高的地区")
+    @Parameters({
+            @Parameter(name = "year", description = "年",required = true),
+            @Parameter(name = "month", description = "月",required = true),
+    })
+    public Result<List<GetMostChangeRateAreaVo>> getMostChangeRateFjArea(String year, String month) {
+        List<GetMostChangeRateAreaVo> list = fjMapper.getMostChangeRateFjArea(year, month);
+        return Result.success(list);
+    }
+
+    @PostMapping("/getLowChangeRateTown")
+    @Operation(summary = "获取跌幅最高的地区")
+    @Parameters({
+            @Parameter(name = "year", description = "年",required = true),
+            @Parameter(name = "month", description = "月",required = true),
+    })
+    public Result<List<GetLowChangeRateAreaVo>> getLowChangeRateTown(String year, String month) {
+        List<GetLowChangeRateAreaVo> list = fjMapper.getLowChangeRateFjArea(year, month);
         return Result.success(list);
     }
 
@@ -212,8 +232,8 @@ public class FjController {
 
     @PostMapping("/getYearSpan")
     @Operation(summary = "获取年份跨度")
-    public Result<getYearSpanVo> getYearSpan() {
-        getYearSpanVo vo = fjMapper.getYearSpan();
+    public Result<GetYearSpanVo> getYearSpan() {
+        GetYearSpanVo vo = fjMapper.getYearSpan();
         return Result.success(vo);
     }
 
