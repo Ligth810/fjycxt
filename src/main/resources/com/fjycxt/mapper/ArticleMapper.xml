@@ -10,6 +10,7 @@
         where a.state = "已发布"
         <if test="dto.keyword != null and dto.keyword != ''">
             and (a.title like concat('%', #{dto.keyword}, '%')
+            or a.content like concat('%', #{dto.keyword}, '%')
             or a.username like concat('%', #{dto.keyword}, '%')
             or u.name like concat('%', #{dto.keyword}, '%'))  <!-- 如果需要搜索用户名 -->
         </if>
