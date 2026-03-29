@@ -5,11 +5,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.AddFjDto;
 import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
+import com.fjycxt.pojo.Dto.fj.GetFjdbDto;
 import com.fjycxt.pojo.Dto.fj.GetJgqjzbDto;
-import com.fjycxt.pojo.Vo.fj.GetLowChangeRateAreaVo;
-import com.fjycxt.pojo.Vo.fj.GetMostChangeRateAreaVo;
-import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
-import com.fjycxt.pojo.Vo.fj.GetYearSpanVo;
+import com.fjycxt.pojo.Vo.fj.*;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -245,4 +243,13 @@ public interface FjMapper extends BaseMapper<FjDo> {
      */
     @MapKey("priceRange")
     List<Map<String, Object>> getJgqjzb(GetJgqjzbDto dto);
+
+    /**
+     * @description 获取某一月房价Vo
+     * @author 黄家力
+     * @date 2026/3/29 下午2:01
+     * @param dto
+     * @return List<GetFjdbVo>
+     */
+    GetFjdbVo getFjdb(GetFjdbDto dto);
 }

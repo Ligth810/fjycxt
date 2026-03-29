@@ -274,4 +274,10 @@
         WHERE year = #{year} AND month = #{month}
         ORDER BY change_rate ASC LIMIT 20
     </select>
+
+    <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.fj.GetFjdbVo">
+        SELECT price
+        FROM fj
+        WHERE province=#{province} and city= #{city} and county= #{county} and town= #{town} and year= #{year} and month= #{month}
+    </select>
 </mapper>

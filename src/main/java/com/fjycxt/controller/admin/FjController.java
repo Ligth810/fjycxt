@@ -250,6 +250,13 @@ public class FjController {
         return Result.success(list);
     }
 
+    @PostMapping("/getFjdb")
+    @Operation(summary = "获取某一月房价Vo")
+    public Result<GetFjdbVo> getFjdb(@Validated @RequestBody GetFjdbDto dto) {
+        GetFjdbVo vo = fjMapper.getFjdb(dto);
+        return Result.success(vo);
+    }
+
     @PostMapping("/exportFjList")
     @Operation(summary = "导出房价数据")
     public void exportFjList(@Valid @RequestBody GetFjPageListDto dto) {
