@@ -22,6 +22,24 @@ public class AdminController {
     @Autowired
     private UserService userService;
 
+    @PostMapping("/deleteUserByAdmin")
+    @Operation(summary = "超级管理员删除用户")
+    @Parameters({
+            @Parameter(name = "id", description = "用户id")
+    })
+    public Result<String> deleteUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+        return userService.deleteUserByAdmin(id);
+    }
+
+    @PostMapping("/recoverUserByAdmin")
+    @Operation(summary = "超级管理员恢复用户")
+    @Parameters({
+            @Parameter(name = "id", description = "用户id")
+    })
+    public Result<String> recoverUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+        return userService.recoverUserByAdmin(id);
+    }
+
     @PostMapping("/deleteUser")
     @Operation(summary = "管理员删除用户")
     @Parameters({

@@ -31,4 +31,13 @@ public interface UserMapper extends BaseMapper<UserDo> {
      * @return GetUserListVo
      */
     IPage<GetUserListVo> getUserList(IPage<GetUserListVo> page, GetUserListDto dto);
+
+    /**
+     * @description 获取用户回收站列表
+     * @author 黄家力
+     * @date 2026/3/30 下午1:45
+     * @param dto
+     * @return GetUserListVo
+     */
+    IPage<GetUserListVo> getUserRecycleList(IPage<GetUserListVo> page, GetUserListDto dto);
 }

@@ -48,4 +48,6 @@ public class UserDo {
     private String userPic;
     @Schema(description = "生日")
     private String birthday;
+    @Schema(description = "删除状态")
+    private Long deleted;
 }

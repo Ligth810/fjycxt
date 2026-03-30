@@ -121,7 +121,8 @@ public class SmsServiceImpl implements SmsService {
 
         // 检查账号是否被禁用
         Long disable = user.getDisable();
-        if (disable != null && disable != 0) {
+        Long deleted = user.getDeleted();
+        if (disable != 0 || deleted != 0) {
             return Result.error("您的账号存在异常，请联系管理员!");
         }
 

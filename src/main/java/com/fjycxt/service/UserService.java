@@ -20,6 +20,15 @@ public interface UserService {
     IPage<GetUserListVo> getUserList(GetUserListDto dto);
 
     /**
+     * @description 获取用户回收站列表
+     * @author 黄家力
+     * @date 2026/3/30 下午1:45
+     * @param dto
+     * @return GetUserListVo
+     */
+    IPage<GetUserListVo> getUserRecycleList(GetUserListDto dto);
+
+    /**
      * @description 登录
      * @author 黄家力
      * @date 2025/12/28 下午8:55
@@ -72,11 +81,29 @@ public interface UserService {
     Result<String> updateUserInfo(UpdateInfoDto dto);
 
     /**
-     * @description 管理员删除用户
+     * @description 超级管理员删除用户
      * @author 黄家力
      * @date 2025/12/28 下午10:22
      * @param id
      * @return Result<String>
+     */
+    Result<String> deleteUserByAdmin(String id);
+
+    /**
+     * @description 超级管理员恢复用户
+     * @author 黄家力
+     * @date 2026/3/30 下午1:27
+     * @param  id
+     * @return Result<String>
+     */
+    Result<String> recoverUserByAdmin(String id);
+
+    /**
+     * @description 管理员删除用户
+     * @author 黄家力
+     * @date 2026/3/30 下午12:34
+     * @param  id
+     * @return  Result<String>
      */
     Result<String> deleteUser(String id);
 

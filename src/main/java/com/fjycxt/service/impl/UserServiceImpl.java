@@ -58,6 +58,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public IPage<GetUserListVo> getUserRecycleList(GetUserListDto dto) {
+        // 创建分页对象
+        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        // 获取分页数据
+        IPage<GetUserListVo> resultPage = userMapper.getUserRecycleList(page, dto);
+        return resultPage;
+    }
+
+    @Override
     public Result<String> passwordLogin(PasswordLoginDto dto) {
         // 1. 先检查是否被锁定
         String lockKey = "login:lock:" + dto.getUsername();
@@ -92,7 +101,8 @@ public class UserServiceImpl implements UserService {
             return Result.error("用户不存在");
         }
         Long disable = user.getDisable();
-        if (disable != 0) {
+        Long deleted = user.getDeleted();
+        if (disable != 0 || deleted != 0) {
             return Result.error("您的账号存在异常，请联系管理员!");
         }
         // 4. 验证密码
@@ -231,7 +241,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> deleteUser(String id) {
+    public Result<String> deleteUserByAdmin(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
@@ -243,9 +253,49 @@ public class UserServiceImpl implements UserService {
         // 创建日期格式化器，精确到毫秒
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
         String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.deleteById(id);
+        return Result.success("删除用户成功");
+    }
+
+    @Override
+    public Result<String> recoverUserByAdmin(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserDo user = userMapper.selectById(id);
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm != 3) {
+            return Result.error("您没有权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
+        user.setDeleted(0L);
+        userMapper.updateById(user);
+        return Result.success("恢复用户成功");
+    }
+
+    @Override
+    public Result<String> deleteUser(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserDo user = userMapper.selectById(id);
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm <=user.getUserTypeDm()) {
+            return Result.error("您没有权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
+        user.setDeleted(1L);
+        userMapper.updateById(user);
         return Result.success("删除用户成功");
     }
 
@@ -480,7 +530,7 @@ public class UserServiceImpl implements UserService {
         String AdminId= (String) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
-        if(admin.getUserTypeDm()!=3){
+        if(admin.getUserTypeDm()<= user.getUserTypeDm()){
             return Result.error("您没有权限");
         }
         user.setDisable(1L);
@@ -498,7 +548,7 @@ public class UserServiceImpl implements UserService {
         String AdminId= (String) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
-        if(admin.getUserTypeDm()!=3){
+        if(admin.getUserTypeDm()<= user.getUserTypeDm()){
             return Result.error("您没有权限");
         }
         user.setDisable(0L);

@@ -32,6 +32,13 @@ public class UserController {
         return Result.success(page);
     }
 
+    @PostMapping("/getUserRecycleList")
+    @Operation(summary = "获取用户回收站列表")
+    public Result<IPage<GetUserListVo>> getUserRecycleList(@Valid @RequestBody GetUserListDto dto) {
+        IPage<GetUserListVo> page = userService.getUserRecycleList(dto);
+        return Result.success(page);
+    }
+
     @PostMapping("/register")
     @Operation(summary = "用户注册")
     public Result<String> register(@Valid @RequestBody UserRegisterDto dto) {
