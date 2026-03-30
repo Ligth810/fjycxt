@@ -27,4 +27,6 @@ public class FjDo {
     private Integer price;
     @Schema(description = "涨幅")
     private Double changeRate ;
+    @Schema(description = "是否删除")
+    private Long deleted;
 }

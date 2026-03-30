@@ -1,6 +1,7 @@
 package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Do.FjDo;
 import com.fjycxt.pojo.Dto.fj.*;
@@ -30,6 +31,24 @@ public interface FjService {
     Result<String> deleteFj(String id);
 
     /**
+     * @description 彻底删除房价数据
+     * @author 黄家力
+     * @date 2026/3/30 下午2:29
+     * @param  id
+     * @return Result<String>
+     */
+    Result<String> CdDeleteFj(String id);
+
+    /**
+     * @description 恢复删除房价数据
+     * @author 黄家力
+     * @date 2026/3/30 下午2:31
+     * @param  id
+     * @return Result<String>
+     */
+    Result<String> recoverFj(String id);
+
+    /**
      * @description 修改房价数据
      * @author 黄家力
      * @date 2026/1/2 下午9:10
@@ -39,7 +58,7 @@ public interface FjService {
     Result<String> updateFj(UpdateFjDto dto);
 
     /**
-     * @description 查询房价数据
+     * @description 获取房价数据
      * @author 黄家力
      * @date 2026/1/2 下午9:27
      * @param dto
@@ -47,6 +66,15 @@ public interface FjService {
      */
     Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
 //    Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
+
+    /**
+     * @description 获取回收站数据
+     * @author 黄家力
+     * @date 2026/3/27 下午8:51
+     * @param dto
+     * @return FjDo
+     */
+    Page<FjDo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
      * @description 获取地区下拉

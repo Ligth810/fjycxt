@@ -5,7 +5,42 @@
 
     <select id="getFjPageList" resultType="com.fjycxt.pojo.Do.FjDo">
         SELECT * FROM fj
-        WHERE 1=1
+        WHERE 1=1 and deleted=0
+        <!-- 地区筛选条件 -->
+        <if test="dto.province != null and dto.province != ''">
+            AND province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND town = #{dto.town}
+        </if>
+        <!-- 时间范围筛选 -->
+        <if test="dto.startTime != null and dto.startTime != ''">
+            AND (
+            year * 100 + month >=
+            CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <if test="dto.endTime != null and dto.endTime != ''">
+            AND (
+            year * 100 + month &lt;=
+            CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <!-- 排序 -->
+        ORDER BY province, city, county, town, year DESC, month DESC
+    </select>
+
+    <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Do.FjDo">
+        SELECT * FROM fj
+        WHERE 1=1 and deleted=1
         <!-- 地区筛选条件 -->
         <if test="dto.province != null and dto.province != ''">
             AND province = #{dto.province}

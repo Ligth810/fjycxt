@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.mapper.UserTypeMapper;
@@ -84,8 +85,52 @@ public class FjServiceImpl implements FjService{
         String formattedTime = sdf.format(now);
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+"删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
+        fj.setDeleted(1L);
+        fjMapper.updateById(fj);
+        return Result.success("删除成功");
+    }
+
+    @Override
+    public Result<String> CdDeleteFj(String id) {
+        FjDo fj = fjMapper.selectById(id);
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId= (String) claims.get("id");
+        String adminUsername= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 3) {
+            return Result.error("您的权限不足，无法删除");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+"彻底删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
         fjMapper.deleteById(id);
         return Result.success("删除成功");
+    }
+
+    @Override
+    public Result<String> recoverFj(String id) {
+        FjDo fj = fjMapper.selectById(id);
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId= (String) claims.get("id");
+        String adminUsername= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 3) {
+            return Result.error("您的权限不足，无法删除");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
+        fj.setDeleted(0L);
+        fjMapper.updateById(fj);
+        return Result.success("恢复成功");
     }
 
     @Override
@@ -130,6 +175,12 @@ public class FjServiceImpl implements FjService{
 //        }
 //        return fjMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
 //    }
+
+    @Override
+    public Page<FjDo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto) {
+        Page<FjDo> page = new Page<>(pageDto.getPageNum(), pageDto.getPageSize());
+        return fjMapper.getFjRecyclePageList(page, dto);
+    }
 
     @Override
     public List<String> getDropdownData(String province, String city, String county) {

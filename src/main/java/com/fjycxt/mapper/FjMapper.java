@@ -47,6 +47,15 @@ public interface FjMapper extends BaseMapper<FjDo> {
     List<FjDo> getFjPageList(@Param("dto") GetFjPageListDto dto);
 
     /**
+     * @description 获取回收站数据
+     * @author 黄家力
+     * @date 2026/3/27 下午8:51
+     * @param dto
+     * @return FjDo
+     */
+    Page<FjDo> getFjRecyclePageList(Page<FjDo> page, GetFjPageListDto dto);
+
+    /**
      * @description 获取省
      * @author 黄家力
      * @date 2026/1/5 下午9:05

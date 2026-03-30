@@ -7,6 +7,7 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
+import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.mapper.FjMapper;
@@ -22,6 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -55,6 +57,24 @@ public class FjController {
         return fjService.deleteFj(id);
     }
 
+    @PostMapping("/CdDeleteFj")
+    @Operation(summary = "彻底删除房价数据")
+    @Parameters({
+            @Parameter(name = "id", description = "房价数据id"),
+    })
+    public Result<String> CdDeleteFj(@Valid @NotBlank(message = "id不能为空") String id) {
+        return fjService.CdDeleteFj(id);
+    }
+
+    @PostMapping("/recoverFj")
+    @Operation(summary = "恢复房价数据")
+    @Parameters({
+            @Parameter(name = "id", description = "房价数据id"),
+    })
+    public Result<String> recoverFj(@Valid @NotBlank(message = "id不能为空") String id) {
+        return fjService.recoverFj(id);
+    }
+
     @PostMapping("/updateFj")
     @Operation(summary = "修改房价数据")
     public Result<String> updateFj(@Valid @RequestBody UpdateFjDto dto) {
@@ -75,6 +95,14 @@ public class FjController {
 //        BeanUtils.copyProperties(dto,pageDto);
 //        return fjService.getFjPageList(pageDto, dto);
 //    }
+
+    @PostMapping("/getFjRecyclePageList")
+    @Operation(summary = "获取回收站房价数据列表")
+    public Result<Page<FjDo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
+        PageDto pageDto=new PageDto();
+        BeanUtils.copyProperties(dto,pageDto);
+        return Result.success(fjService.getFjRecyclePageList(pageDto, dto));
+    }
 
     @PostMapping("/getDropdownData")
     @Operation(summary = "获取地区下拉")
