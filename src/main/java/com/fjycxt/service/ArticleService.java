@@ -31,6 +31,24 @@ public interface ArticleService {
     Result<String> deleteArticle(String id);
 
     /**
+     * @description 恢复文章
+     * @author 黄家力
+     * @date 2026/3/31 下午1:40
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> recoverArticle(String id);
+
+    /**
+     * @description 彻底删除文章
+     * @author 黄家力
+     * @date 2026/3/31 下午1:42
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> cdDeleteArticle(String id);
+
+    /**
      * @description 修改文章
      * @author 黄家力
      * @date 2026/1/3 下午1:29
@@ -52,6 +70,15 @@ public interface ArticleService {
      * @description 获取个人文章列表
      * @author 黄家力
      * @date 2026/1/3 下午2:54
+     * @param dto
+     * @return vo
+     */
+    IPage<GetArticleUserPageListVO> getRecycleArticleUserPageList(GetArticleUserPageListDto dto);
+
+    /**
+     * @description 获取回收站个人文章列表
+     * @author 黄家力
+     * @date 2026/3/31 下午1:47
      * @param dto
      * @return vo
      */

@@ -87,11 +87,60 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
+        if (article.getState().equals("已发布")) {
+            return Result.error("不能删除已发布文章");
+        }
         Date now = new Date();
         // 创建日期格式化器，精确到毫秒
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
         String formattedTime = sdf.format(now);
         String logStr = "[" + formattedTime + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        article.setDeleted(1L);
+        articleMapper.updateById(article);
+        return Result.success("删除成功");
+    }
+
+    @Override
+    public Result<String> recoverArticle(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(id);
+        String userId = article.getUserId();
+        if (!userId.equals(nowId)) {
+            return Result.error("您没有删除权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        article.setDeleted(0L);
+        articleMapper.updateById(article);
+        return Result.success("恢复成功");
+    }
+
+    @Override
+    public Result<String> cdDeleteArticle(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId= (String) claims.get("id");
+        String username= (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        ArticleDo article = articleMapper.selectById(id);
+        String userId = article.getUserId();
+        if (!userId.equals(nowId)) {
+            return Result.error("您没有删除权限");
+        }
+        Date now = new Date();
+        // 创建日期格式化器，精确到毫秒
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+        String formattedTime = sdf.format(now);
+        String logStr = "[" + formattedTime + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.deleteById(id);
         return Result.success("删除成功");
@@ -133,6 +182,14 @@ public class ArticleServiceImpl implements ArticleService {
         String username= (String) claims.get("username");
         IPage<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return articleMapper.getArticleUserPageList(page,dto,username);
+    }
+
+    @Override
+    public IPage<GetArticleUserPageListVO> getRecycleArticleUserPageList(GetArticleUserPageListDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String username= (String) claims.get("username");
+        IPage<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        return articleMapper.getRecycleArticleUserPageList(page,dto,username);
     }
 
     @Override

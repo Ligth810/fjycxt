@@ -32,6 +32,15 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
     IPage<GetArticleUserPageListVO> getArticleUserPageList(IPage<GetArticleUserPageListVO> page,GetArticleUserPageListDto dto,String username);
 
     /**
+     * @description 获取回收站个人文章列表
+     * @author 黄家力
+     * @date 2026/3/31 下午1:44
+     * @param dto
+     * @return vo
+     */
+    IPage<GetArticleUserPageListVO> getRecycleArticleUserPageList(IPage<GetArticleUserPageListVO> page,GetArticleUserPageListDto dto,String username);
+
+    /**
      * @description 查询文章是否存在
      * @author 黄家力
      * @date 2026/1/3 下午3:01

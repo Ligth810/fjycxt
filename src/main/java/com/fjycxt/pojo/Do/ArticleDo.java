@@ -39,4 +39,7 @@ public class ArticleDo {
 
     @Schema(description = "发布时间")
     private Date uploadTime;
+
+    @Schema(description = "删除状态")
+    private Long deleted;
 }

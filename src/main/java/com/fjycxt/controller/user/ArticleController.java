@@ -47,6 +47,24 @@ public class ArticleController {
         return articleService.deleteArticle(id);
     }
 
+    @PostMapping("/recoverArticle")
+    @Operation(summary = "恢复文章")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id", required = true)
+    })
+    public Result<String> recoverArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        return articleService.recoverArticle(id);
+    }
+
+    @PostMapping("/cdDeleteArticle")
+    @Operation(summary = "彻底删除文章")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id", required = true)
+    })
+    public Result<String> cdDeleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        return articleService.cdDeleteArticle(id);
+    }
+
     @PostMapping("/updateArticle")
     @Operation(summary = "修改文章")
     public Result<String> updateArticle(@Valid @RequestBody UpdateArticleDto dto) {
@@ -64,6 +82,13 @@ public class ArticleController {
     @Operation(summary = "获取个人文章列表")
     public Result<IPage<GetArticleUserPageListVO>> getArticleUserPageList(@Valid @RequestBody GetArticleUserPageListDto dto) {
         IPage<GetArticleUserPageListVO> page = articleService.getArticleUserPageList(dto);
+        return Result.success(page);
+    }
+
+    @PostMapping("/getRecycleArticleUserPageList")
+    @Operation(summary = "获取回收站个人文章列表")
+    public Result<IPage<GetArticleUserPageListVO>> getRecycleArticleUserPageList(@Valid @RequestBody GetArticleUserPageListDto dto) {
+        IPage<GetArticleUserPageListVO> page = articleService.getRecycleArticleUserPageList(dto);
         return Result.success(page);
     }
 
