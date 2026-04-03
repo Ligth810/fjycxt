@@ -1,0 +1,33 @@
+package com.fjycxt.pojo.Do;
+
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@TableName("url")
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "url表")
+public class UrlDo {
+
+    @Schema(description = "主键id")
+    private String id;
+
+    @Schema(description = "省")
+    private String province;
+
+    @Schema(description = "市")
+    private String city;
+
+    @Schema(description = "县")
+    private String county;
+
+    @Schema(description = "乡")
+    private String town;
+
+    @Schema(description = "url")
+    private String url;
+}

@@ -6,9 +6,11 @@ import com.fjycxt.pojo.Do.LogDo;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
 import com.fjycxt.pojo.Vo.log.MostPopularAreaVO;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
+@Mapper
 public interface LogMapper extends BaseMapper<LogDo> {
     
     /**  
