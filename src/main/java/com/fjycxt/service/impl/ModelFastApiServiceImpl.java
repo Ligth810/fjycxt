@@ -87,6 +87,10 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     @Override
     public List<CrawlerVo> crawler(CrawlerDto dto) {
+        // 比较年份和月份是否有效
+        if (dto.getStart_year() > dto.getEnd_year() || (dto.getStart_year().equals(dto.getEnd_year()) && dto.getStart_month() > dto.getEnd_month())) {
+            throw new RuntimeException("开始年月不能大于结束年月");
+        }
         try {
             // 设置请求头
             HttpHeaders headers = new HttpHeaders();
