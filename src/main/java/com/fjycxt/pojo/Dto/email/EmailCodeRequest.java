@@ -5,9 +5,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.io.Serializable;
+
 @Data
 @Schema(description = "发送邮箱验证码请求参数")
-public class EmailCodeRequest {
+public class EmailCodeRequest implements Serializable {
+
+    private static final long serialVersionUID = -1L;
 
     @Schema(description = "接收邮箱地址")
     @NotBlank(message = "邮箱不能为空")

@@ -5,8 +5,12 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.mapper.ArticleMapper;
+import com.fjycxt.mapper.CommentMapper;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
+import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Do.CommentDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.user.*;
@@ -32,6 +36,12 @@ import java.util.concurrent.TimeUnit;
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
+
+    @Resource
+    private CommentMapper commentMapper;
+
+    @Resource
+    private ArticleMapper articleMapper;
 
     @Resource
     private LoginUtil loginUtil;
@@ -256,6 +266,8 @@ public class UserServiceImpl implements UserService {
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.deleteById(id);
+        commentMapper.delete(new QueryWrapper<CommentDo>().eq("userId",id));
+        articleMapper.delete(new QueryWrapper<ArticleDo>().eq("userId",id));
         return Result.success("删除用户成功");
     }
 

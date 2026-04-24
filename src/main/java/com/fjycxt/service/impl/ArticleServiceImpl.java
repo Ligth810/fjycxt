@@ -3,6 +3,7 @@ package com.fjycxt.service.impl;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.mapper.ArticleMapper;
+import com.fjycxt.mapper.CommentMapper;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.ArticleDo;
@@ -13,9 +14,11 @@ import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
+import com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo;
 import com.fjycxt.service.ArticleService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
@@ -25,12 +28,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 @Service
 @Transactional
 public class ArticleServiceImpl implements ArticleService {
+
+    @Resource
+    private CommentMapper commentMapper;
 
     @Resource
     private LogUtils logUtils;
@@ -204,6 +211,10 @@ public class ArticleServiceImpl implements ArticleService {
         }else {
             vo.setName("未知");
         }
+        if (article.getUploadTime() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            vo.setUploadTime(sdf.format(article.getUploadTime()));
+        }
         return vo;
     }
 
@@ -249,5 +260,43 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Integer getArticleTotal() {
         return articleMapper.getArticleTotal();
+    }
+
+    @Override
+    public GetArticleAndCommentVo getArticleAndComment(String articleId) {
+//        GetArticleAndCommentVo vo = new GetArticleAndCommentVo();
+//        ArticleDo article = articleMapper.selectById(articleId);
+//        // 查询用户
+//        UserDo user = userMapper.selectById(article.getUserId());
+//        GetArticleVo articleVo = new GetArticleVo();
+//        BeanUtils.copyProperties(article,articleVo);
+//        if (user.getName()!=null) {
+//            articleVo.setName(user.getName());
+//        }else {
+//            articleVo.setName("未知");
+//        }
+//        if (article.getUploadTime() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//            articleVo.setUploadTime(sdf.format(article.getUploadTime()));
+//        }
+//        List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
+//        vo.setArticle(articleVo);
+//        vo.setCommentList(commentList);
+//        return vo;
+        ArticleDo article = articleMapper.selectById(articleId);
+        UserDo user = userMapper.selectById(article.getUserId());
+        GetArticleVo articleVo = new GetArticleVo();
+        BeanUtils.copyProperties(article,articleVo);
+        if (user.getName()!=null) {
+            articleVo.setName(user.getName());
+        }else {
+            articleVo.setName("未知");
+        }
+        if (article.getUploadTime() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            articleVo.setUploadTime(sdf.format(article.getUploadTime()));
+        }
+        List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
+        return new GetArticleAndCommentVo(articleVo,commentList);
     }
 }

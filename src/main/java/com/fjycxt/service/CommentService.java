@@ -1,0 +1,25 @@
+package com.fjycxt.service;
+
+import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Dto.comment.AddCommentDto;
+
+public interface CommentService {
+
+    /**
+     * @description 添加评论
+     * @author 黄家力
+     * @date 2026/4/24 下午10:12
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> addComment(AddCommentDto dto);
+
+    /**
+     * @description 删除评论
+     * @author 黄家力
+     * @date 2026/4/24 下午10:15
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> deleteComment(String id);
+}

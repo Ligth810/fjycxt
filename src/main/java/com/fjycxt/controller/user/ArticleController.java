@@ -6,6 +6,7 @@ import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
@@ -124,5 +125,15 @@ public class ArticleController {
     @Operation(summary = "获取文章总数")
     public Integer getArticleTotal() {
         return articleService.getArticleTotal();
+    }
+
+    @PostMapping("/getArticleAndComment")
+    @Operation(summary = "获取文章详情及评论列表")
+    @Parameters({
+            @Parameter(name = "id", description = "文章id", required = true)
+    })
+    public Result<GetArticleAndCommentVo> getArticleAndComment(@Valid @NotBlank(message = "文章id不能为空") String id) {
+        GetArticleAndCommentVo vo = articleService.getArticleAndComment(id);
+        return Result.success(vo);
     }
 }

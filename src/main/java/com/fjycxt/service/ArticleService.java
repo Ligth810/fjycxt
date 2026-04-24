@@ -2,6 +2,7 @@ package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
 import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
@@ -117,4 +118,13 @@ public interface ArticleService {
      * @date 2026/1/3 下午3:35
      */
     Integer getArticleTotal();
+
+    /**
+     * @description 查找文章详情和评论列表
+     * @author 黄家力
+     * @date 2026/4/24 下午11:26
+     * @param articleId
+     * @return vo
+     */
+    GetArticleAndCommentVo getArticleAndComment(String articleId);
 }

@@ -12,7 +12,7 @@
             and (a.title like concat('%', #{dto.keyword}, '%')
             or a.content like concat('%', #{dto.keyword}, '%')
             or a.username like concat('%', #{dto.keyword}, '%')
-            or u.name like concat('%', #{dto.keyword}, '%'))  <!-- 如果需要搜索用户名 -->
+            or u.name like concat('%', #{dto.keyword}, '%'))
         </if>
         order by a.upload_time desc
     </select>
