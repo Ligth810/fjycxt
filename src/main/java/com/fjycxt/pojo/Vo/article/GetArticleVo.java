@@ -10,6 +10,9 @@ public class GetArticleVo implements Serializable {
 
     private static final long serialVersionUID = -1L;
 
+    @Schema(description = "文章id")
+    private String id;
+
     @Schema(description = "标题")
     private String title;
 
@@ -18,6 +21,9 @@ public class GetArticleVo implements Serializable {
 
     @Schema(description = "封面")
     private String coverImg;
+
+    @Schema(description = "作者id")
+    private String userId;
 
     @Schema(description = "作者")
     private String name;

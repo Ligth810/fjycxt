@@ -8,6 +8,7 @@
             u.name
         FROM Comment c
         LEFT JOIN user u ON c.user_id = u.id
+        WHERE c.article_id = #{articleId}
         order by c.upload_time desc
     </select>
 </mapper>
