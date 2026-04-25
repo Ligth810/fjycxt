@@ -49,7 +49,7 @@ public class CommentServiceImpl implements CommentService {
         ArticleDo article = articleMapper.selectById(comment.getArticleId());
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId = (String) claims.get("id");
-        if(!comment.getUserId().equals(userId) || !article.getUserId().equals(userId)){
+        if(!comment.getUserId().equals(userId) && !article.getUserId().equals(userId)){
             return Result.error("您没有权限删除该评论");
         }
         commentMapper.deleteById(id);
