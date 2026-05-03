@@ -31,6 +31,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/webjars/**")
                 .excludePathPatterns("/swagger-resources/**")
                 .excludePathPatterns("/actuator/**")
+                .excludePathPatterns("/deepseek/**")
                 .excludePathPatterns("/doc.html/**");
     }
 }
