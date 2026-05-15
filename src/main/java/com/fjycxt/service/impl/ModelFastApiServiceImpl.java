@@ -31,7 +31,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    private final String baseUrl = "http://localhost:8000";
+    private final String predictUrl = "http://localhost:8000";
 
     private final String crawlerUrl = "http://localhost:8001";
 
@@ -47,7 +47,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
             // 发送POST请求，接收数组响应
             ResponseEntity<PredictVo[]> response = restTemplate.postForEntity(
-                    baseUrl + "/predict",
+                    predictUrl + "/predict",
                     requestEntity,
                     PredictVo[].class
             );

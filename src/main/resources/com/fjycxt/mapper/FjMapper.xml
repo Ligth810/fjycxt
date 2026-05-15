@@ -211,7 +211,7 @@
             *
         FROM fj
         WHERE year = #{year} AND month = #{month}
-        ORDER BY price DESC LIMIT 20
+        ORDER BY price DESC LIMIT 10
     </select>
 
     <!-- 查询年份跨度 -->
@@ -296,7 +296,7 @@
             change_rate
         FROM fj
         WHERE year = #{year} AND month = #{month}
-        ORDER BY change_rate DESC LIMIT 20
+        ORDER BY change_rate DESC LIMIT 10
     </select>
 
     <select id="getLowChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetLowChangeRateAreaVo">
@@ -307,7 +307,7 @@
             change_rate
         FROM fj
         WHERE year = #{year} AND month = #{month}
-        ORDER BY change_rate ASC LIMIT 20
+        ORDER BY change_rate ASC LIMIT 10
     </select>
 
     <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.fj.GetFjdbVo">
