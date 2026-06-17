@@ -44,7 +44,7 @@ public class UserServiceImpl implements UserService {
     private ArticleMapper articleMapper;
 
     @Resource
-    private LoginUtil loginUtil;
+    private PasswordLoginUtil passwordLoginUtil;
 
     @Resource
     private LogUtils logUtils;
@@ -118,11 +118,11 @@ public class UserServiceImpl implements UserService {
         }
         // 4. 验证密码
         if (!BCrypt.checkpw(dto.getPassword(), user.getPassword())) {
-            return loginUtil.handleFailedLogin(dto.getUsername(), user);
+            return passwordLoginUtil.handleFailedLogin(dto.getUsername(), user);
         }
 
         // 5. 密码正确，清除错误计数
-        loginUtil.clearLoginFailureCount(dto.getUsername());
+        passwordLoginUtil.clearLoginFailureCount(dto.getUsername());
 
         // 6. 原有的登录成功逻辑
         Map<String, Object> claims = new HashMap<>();

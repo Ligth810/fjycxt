@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 @Component
-public class LoginUtil {
+public class PasswordLoginUtil {
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
