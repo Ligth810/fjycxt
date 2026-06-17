@@ -1,6 +1,8 @@
 package com.fjycxt.controller.user;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.common.mybatisplus.page.PageParam;
+import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.URL;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -28,14 +31,16 @@ public class UserController {
     @PostMapping("/getUserList")
     @Operation(summary = "获取用户列表")
     public Result<IPage<GetUserListVo>> getUserList(@Valid @RequestBody GetUserListDto dto) {
-        IPage<GetUserListVo> page = userService.getUserList(dto);
+        PageParam pageParam= BeanCopyUtils.copy(dto, new PageParam());
+        IPage<GetUserListVo> page = userService.getUserList(pageParam, dto);
         return Result.success(page);
     }
 
     @PostMapping("/getUserRecycleList")
     @Operation(summary = "获取用户回收站列表")
     public Result<IPage<GetUserListVo>> getUserRecycleList(@Valid @RequestBody GetUserListDto dto) {
-        IPage<GetUserListVo> page = userService.getUserRecycleList(dto);
+        PageParam pageParam= BeanCopyUtils.copy(dto, new PageParam());
+        IPage<GetUserListVo> page = userService.getUserRecycleList(pageParam, dto);
         return Result.success(page);
     }
 

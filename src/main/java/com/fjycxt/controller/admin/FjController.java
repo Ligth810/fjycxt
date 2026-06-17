@@ -81,27 +81,26 @@ public class FjController {
         return fjService.updateFj(dto);
     }
 
+//    @PostMapping("/getFjPageList")
+//    @Operation(summary = "获取房价数据列表")
+//    public Result<Page<FjDo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
+//        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
+//        Page<FjDo> page = fjService.getFjPageList(pageParam, dto);
+//        return Result.success(page);
+//    }
+
     @PostMapping("/getFjPageList")
     @Operation(summary = "获取房价数据列表")
     public Result<Page<FjDo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
-        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
-        Page<FjDo> page = fjService.getFjPageList(pageParam, dto);
-        return Result.success(page);
+        PageDto pageDto=new PageDto();
+        BeanUtils.copyProperties(dto,pageDto);
+        return Result.success(fjService.getFjPageList(pageDto, dto));
     }
-//    @PostMapping("/getFjPageList")
-//    @Operation(summary = "获取房价数据列表")
-//    public Page<FjDo> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
-//        PageDto pageDto=new PageDto();
-//        BeanUtils.copyProperties(dto,pageDto);
-//        return fjService.getFjPageList(pageDto, dto);
-//    }
 
     @PostMapping("/getFjRecyclePageList")
     @Operation(summary = "获取回收站房价数据列表")
     public Result<Page<FjDo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
-        PageDto pageDto=new PageDto();
-        BeanUtils.copyProperties(dto,pageDto);
-        return Result.success(fjService.getFjRecyclePageList(pageDto, dto));
+        return Result.success(fjService.getFjRecyclePageList(dto));
     }
 
     @PostMapping("/getDropdownData")

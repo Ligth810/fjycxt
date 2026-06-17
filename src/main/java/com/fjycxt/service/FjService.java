@@ -64,8 +64,8 @@ public interface FjService {
      * @param dto
      * @return IPage<FjDo>
      */
-    Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
-//    Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
+//    Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
+    Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
      * @description 获取回收站数据
@@ -74,7 +74,7 @@ public interface FjService {
      * @param dto
      * @return FjDo
      */
-    Page<FjDo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto);
+    Page<FjDo> getFjRecyclePageList(GetFjPageListDto dto);
 
     /**
      * @description 获取地区下拉
@@ -114,11 +114,11 @@ public interface FjService {
     Result<String> batchSaveCrawlerData(List<CrawlerDataDto> dto);
 
     /**
-     * @description
+     * @description 获取价格区间占比
      * @author 黄家力
      * @date 2026/3/26 下午11:31
-     * @param
-     * @return
+     * @param dto
+     * @return List<GetJgqjzbVo>
      */
     List<GetJgqjzbVo> getJgqjzb(GetJgqjzbDto dto);
 }

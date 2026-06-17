@@ -155,30 +155,31 @@ public class FjServiceImpl implements FjService{
         return Result.success("修改成功");
     }
 
-    @Override
-    public Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
-        if(pageParam == null){
-            List<FjDo> list=fjMapper.getFjPageList(dto);
-            Page<FjDo> page = new Page<>();
-            page.setRecords(list);
-            return page;
-        }
-        return fjMapper.getFjPageList(pageParam.build(), dto);
-    }
 //    @Override
-//    public Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
-//        if(pageDto == null){
+//    public Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
+//        if(pageParam == null){
 //            List<FjDo> list=fjMapper.getFjPageList(dto);
 //            Page<FjDo> page = new Page<>();
 //            page.setRecords(list);
 //            return page;
 //        }
-//        return fjMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
+//        return fjMapper.getFjPageList(pageParam.build(), dto);
 //    }
 
     @Override
-    public Page<FjDo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto) {
-        Page<FjDo> page = new Page<>(pageDto.getPageNum(), pageDto.getPageSize());
+    public Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
+        if(pageDto == null){
+            List<FjDo> list=fjMapper.getFjPageList(dto);
+            Page<FjDo> page = new Page<>();
+            page.setRecords(list);
+            return page;
+        }
+        return fjMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
+    }
+
+    @Override
+    public Page<FjDo> getFjRecyclePageList(GetFjPageListDto dto) {
+        Page<FjDo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return fjMapper.getFjRecyclePageList(page, dto);
     }
 

@@ -1,6 +1,7 @@
 package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
@@ -17,7 +18,7 @@ public interface UserService {
      * @param dto
      * @return vo
      */
-    IPage<GetUserListVo> getUserList(GetUserListDto dto);
+    IPage<GetUserListVo> getUserList(PageParam pageParam,GetUserListDto dto);
 
     /**
      * @description 获取用户回收站列表
@@ -26,7 +27,7 @@ public interface UserService {
      * @param dto
      * @return GetUserListVo
      */
-    IPage<GetUserListVo> getUserRecycleList(GetUserListDto dto);
+    IPage<GetUserListVo> getUserRecycleList(PageParam pageParam,GetUserListDto dto);
 
     /**
      * @description 登录
