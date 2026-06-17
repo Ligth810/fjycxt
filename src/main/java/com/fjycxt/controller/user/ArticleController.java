@@ -1,6 +1,8 @@
 package com.fjycxt.controller.user;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
 import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
@@ -29,6 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/article")
 @Tag(name = "文章管理")
 public class ArticleController {
+
+    @Autowired
+    private ArticleMapper articleMapper;
 
     @Autowired
     private ArticleService articleService;
@@ -75,8 +80,7 @@ public class ArticleController {
     @PostMapping("/getArticleTotalPageList")
     @Operation(summary = "获取文章列表")
     public Result<IPage<GetArticleTotalPageListVO>> getArticleTotalPageList(@Valid @RequestBody GetArticleTotalPageListDto dto) {
-        IPage<GetArticleTotalPageListVO> page = articleService.getArticleTotalPageList(dto);
-        return Result.success(page);
+        return Result.success(articleMapper.getArticleTotalPageList(new Page<>(dto.getPageNum(), dto.getPageSize()),dto));
     }
 
     @PostMapping("/getArticleUserPageList")
@@ -124,7 +128,7 @@ public class ArticleController {
     @PostMapping("/getArticleTotal")
     @Operation(summary = "获取文章总数")
     public Integer getArticleTotal() {
-        return articleService.getArticleTotal();
+        return articleMapper.getArticleTotal();
     }
 
     @PostMapping("/getArticleAndComment")

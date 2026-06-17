@@ -178,12 +178,6 @@ public class FjServiceImpl implements FjService{
     }
 
     @Override
-    public Page<FjDo> getFjRecyclePageList(GetFjPageListDto dto) {
-        Page<FjDo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return fjMapper.getFjRecyclePageList(page, dto);
-    }
-
-    @Override
     public List<String> getDropdownData(String province, String city, String county) {
         if (StringUtils.isBlank(province) && StringUtils.isBlank(city) && StringUtils.isBlank(county)) {
             return fjMapper.getProvinces();
@@ -199,21 +193,13 @@ public class FjServiceImpl implements FjService{
     }
 
     @Override
-    public FjDo getFjDetail(String id) {
-        FjDo fj = fjMapper.selectById(id);
-        return fj;
-    }
-
-    @Override
     public List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         // 1. 调用Mapper查询数据
         List<GetMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
-
         // 2. 如果查询结果为空，返回空列表
         if (list == null || list.isEmpty()) {
             return new ArrayList<>();
         }
-
         // 3. 遍历处理每条数据，将"全部"替换为空字符串
         for (GetMostHeightFjAreaVo vo : list) {
 

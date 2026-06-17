@@ -178,12 +178,6 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public IPage<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto) {
-        IPage<GetArticleTotalPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return articleMapper.getArticleTotalPageList(page,dto);
-    }
-
-    @Override
     public IPage<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
@@ -255,11 +249,6 @@ public class ArticleServiceImpl implements ArticleService {
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("取消发布成功");
-    }
-
-    @Override
-    public Integer getArticleTotal() {
-        return articleMapper.getArticleTotal();
     }
 
     @Override

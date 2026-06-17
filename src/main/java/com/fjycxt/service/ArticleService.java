@@ -59,15 +59,6 @@ public interface ArticleService {
     Result<String> updateArticle(UpdateArticleDto dto);
 
     /**
-     * @description 获取文章列表
-     * @author 黄家力
-     * @date 2026/1/3 下午1:29
-     * @param dto
-     * @return Result<IPage<GetArticleListVo>>
-     */
-    IPage<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto);
-
-    /**
      * @description 获取个人文章列表
      * @author 黄家力
      * @date 2026/1/3 下午2:54
@@ -111,13 +102,6 @@ public interface ArticleService {
      * @return  Result<String>
      */
     Result<String> cancelUploadArticle(String id);
-
-    /**
-     * @description 获取文章总数
-     * @author 黄家力
-     * @date 2026/1/3 下午3:35
-     */
-    Integer getArticleTotal();
 
     /**
      * @description 查找文章详情和评论列表

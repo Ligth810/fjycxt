@@ -100,7 +100,7 @@ public class FjController {
     @PostMapping("/getFjRecyclePageList")
     @Operation(summary = "获取回收站房价数据列表")
     public Result<Page<FjDo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
-        return Result.success(fjService.getFjRecyclePageList(dto));
+        return Result.success(fjMapper.getFjRecyclePageList(new Page<>(dto.getPageNum(), dto.getPageSize()), dto));
     }
 
     @PostMapping("/getDropdownData")
@@ -122,7 +122,7 @@ public class FjController {
             @Parameter(name = "id", description = "房价数据id"),
     })
     public Result<FjDo> getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
-        FjDo fjDo = fjService.getFjDetail(id);
+        FjDo fjDo = fjMapper.selectById(id);
         return Result.success(fjDo);
     }
 

@@ -68,15 +68,6 @@ public interface FjService {
     Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
-     * @description 获取回收站数据
-     * @author 黄家力
-     * @date 2026/3/27 下午8:51
-     * @param dto
-     * @return FjDo
-     */
-    Page<FjDo> getFjRecyclePageList(GetFjPageListDto dto);
-
-    /**
      * @description 获取地区下拉
      * @author 黄家力
      * @date 2026/1/5 下午9:04
@@ -84,15 +75,6 @@ public interface FjService {
      * @return List<String>
      */
     List<String> getDropdownData(String province, String city, String county);
-
-    /**
-     * @description 获取数据详情
-     * @author 黄家力
-     * @date 2026/3/2 上午9:54
-     * @param  id
-     * @return FjDo
-     */
-    FjDo getFjDetail(String id);
 
     /**
      * @description 获取每个月房价排名前20的地区
