@@ -4,6 +4,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fjycxt.common.utils.JwtUtil;
 import com.fjycxt.common.utils.LogUtils;
+import com.fjycxt.common.utils.PhoneLoginUtil;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
@@ -52,6 +53,9 @@ public class SmsServiceImpl implements SmsService {
 
     @Resource
     private AliyunSmsHelper aliyunSmsHelper;
+
+    @Resource
+    private PhoneLoginUtil phoneLoginUtil;
 
     // 统一使用相同的前缀风格
     private static final String PREFIX_VERIFICATION_CODE = "auth:verification:code:";      // 验证码存储
@@ -145,7 +149,7 @@ public class SmsServiceImpl implements SmsService {
         }
         if (!dto.getCode().equals(storedCode)) {
             // 验证码错误，处理失败计数
-            return handlePhoneLoginFailed(dto.getPhone(), user);
+            return phoneLoginUtil.handlePhoneLoginFailed(dto.getPhone(), user);
         }
         // 验证成功后删除验证码
         stringRedisTemplate.delete(key);
@@ -155,7 +159,7 @@ public class SmsServiceImpl implements SmsService {
         stringRedisTemplate.delete(frequencyKey);
 
         // 验证码正确，清除错误计数
-        clearPhoneLoginFailureCount(dto.getPhone());
+        phoneLoginUtil.clearPhoneLoginFailureCount(dto.getPhone());
 
         // 登录成功逻辑
         Map<String, Object> claims = new HashMap<>();
@@ -183,69 +187,6 @@ public class SmsServiceImpl implements SmsService {
         // 插入登录日志
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
         return Result.success("登录成功", jwtToken);
-    }
-
-    /**
-     * 处理手机号登录失败
-     */
-    private Result<String> handlePhoneLoginFailed(String phone, UserDo user) {
-        String failKey = "login:fail:phone:" + phone;
-        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
-
-        // 获取当前失败次数
-        String failCountStr = valueOperations.get(failKey);
-        int failCount = failCountStr == null ? 0 : Integer.parseInt(failCountStr);
-
-        // 失败次数加1
-        failCount++;
-        valueOperations.set(failKey, String.valueOf(failCount), 24, TimeUnit.HOURS);
-
-        // 如果失败次数达到5次，锁定账号
-        if (failCount >= 5) {
-            String lockKey = "login:lock:" + phone;
-            // 锁定15分钟
-            valueOperations.set(lockKey, "locked", 15, TimeUnit.MINUTES);
-            // 记录锁定日志（如果用户存在）
-            if (user != null) {
-                recordPhoneLockLog(user);
-            }
-            return Result.error("验证码错误次数过多，账号已被锁定15分钟");
-        }
-
-        // 返回剩余尝试次数
-        int remainingAttempts = 5 - failCount;
-        String errorMsg = "验证码错误或手机号未注册";
-        if (remainingAttempts > 0) {
-            errorMsg += "，剩余尝试次数：" + remainingAttempts + "次";
-        }
-        return Result.error(errorMsg);
-    }
-
-    /**
-     * 清除手机号登录失败计数
-     */
-    private void clearPhoneLoginFailureCount(String phone) {
-        String failKey = "login:fail:phone:" + phone;
-        stringRedisTemplate.delete(failKey);
-        // 同时清除锁定状态（如果存在）
-        String lockKey = "login:lock:" + phone;
-        stringRedisTemplate.delete(lockKey);
-    }
-
-    /**
-     * 记录手机号登录锁定日志
-     */
-    private void recordPhoneLockLog(UserDo user) {
-        try {
-            Date now = new Date();
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-            String formattedTime = sdf.format(now);
-            String logStr = "[" + formattedTime + "]" + user.getUsername() + "因验证码错误次数过多被锁定";
-            UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
-            logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
-        } catch (Exception e) {
-            log.error("记录锁定日志失败", e);
-        }
     }
 
     @Override
