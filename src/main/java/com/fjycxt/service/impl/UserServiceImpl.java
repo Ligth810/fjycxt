@@ -356,7 +356,9 @@ public class UserServiceImpl implements UserService {
     public void updateAvatar(String avatarUrl) {
         Map<String,Object> map = ThreadLocalUtil.get();
         String id = (String) map.get("id");
-        userMapper.updateAvatar(avatarUrl,id);
+        UserDo user = userMapper.selectById(id);
+        user.setUserPic(avatarUrl);
+        userMapper.updateById(user);
     }
 
     @Override
