@@ -219,7 +219,7 @@ public class FjController {
             @Parameter(name = "month", description = "月",required = true),
     })
     public Result<List<GetMostHeightFjAreaVo>> getMostHeightFjArea(String year, String month) {
-        List<GetMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+        List<GetMostHeightFjAreaVo> list = fjService.getMostHeightFjArea(year, month);
         return Result.success(list);
     }
 
