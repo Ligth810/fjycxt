@@ -5,6 +5,7 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fjycxt.common.enums.ResetPasswordEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -58,6 +59,9 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+
+    @Resource
+    private ResetPasswordConfig resetPasswordConfig;
 
     @Override
     public IPage<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
@@ -522,7 +526,8 @@ public class UserServiceImpl implements UserService {
         if (typeDmAdmin<2){
             return Result.error("您没有权限");
         }
-        String password = "##password2026";
+        String password = resetPasswordConfig.getContext();
+//        String password = ResetPasswordEnum.PASSWORD.getMsg();
         LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(UserDo::getUsername, username);
         UserDo user = userMapper.selectOne(lambdaQueryWrapper);
@@ -531,6 +536,7 @@ public class UserServiceImpl implements UserService {
         }
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
+//        user.setPassword(password);
         user.setUpdateTime(now);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
         String formattedTime = sdf.format(now);
