@@ -1,7 +1,8 @@
 package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.RandomUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fjycxt.common.utils.JwtUtil;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.PhoneLoginUtil;
@@ -116,9 +117,9 @@ public class SmsServiceImpl implements SmsService {
     public Result<String> login(PhoneLoginDto dto) {
 
         // 查询用户
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("phone", dto.getPhone());
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
+        lambdaQueryWrapper.eq(UserDo::getPhone, dto.getPhone());
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if (user == null){
             return Result.error("该手机号尚未绑定账号");
         }
@@ -220,9 +221,9 @@ public class SmsServiceImpl implements SmsService {
         stringRedisTemplate.delete(key);
 
         // 6. 检查该手机号是否已被其他账号绑定
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("phone", dto.getPhone());
-        UserDo existingUser = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getPhone, dto.getPhone());
+        UserDo existingUser = userMapper.selectOne(lambdaQueryWrapper);
         if (existingUser != null) {
             return Result.error("该手机号已被其他账号绑定");
         }
@@ -292,9 +293,9 @@ public class SmsServiceImpl implements SmsService {
     @Override
     public Result<String> phoneResetPassword(PhoneResetPasswordDto dto) {
         ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("phone", dto.getPhone());
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getPhone, dto.getPhone());
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if (user == null){
             return Result.error("该手机号尚未绑定账号");
         }

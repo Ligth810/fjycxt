@@ -2,8 +2,9 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
@@ -118,9 +119,9 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("邮箱或验证码不能为空");
         }
         // 查询用户
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("email", email);
-        UserDo user1 = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
+        lambdaQueryWrapper.eq(UserDo::getEmail, email);
+        UserDo user1 = userMapper.selectOne(lambdaQueryWrapper);
         if (user1 != null) {
             return Result.error("邮箱已与其他账号绑定");
         }
@@ -187,9 +188,9 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public Result<String> emailResetPassword(EmailResetPasswordDto dto) {
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("email", dto.getEmail());
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getEmail, dto.getEmail());
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if (user == null){
             return Result.error("该邮箱尚未绑定账号");
         }

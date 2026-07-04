@@ -2,8 +2,9 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -105,9 +106,9 @@ public class UserServiceImpl implements UserService {
         stringRedisTemplate.delete("captcha:" + dto.getCaptchaKey());
 
         // 3. 查询用户
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", dto.getUsername());
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
+        lambdaQueryWrapper.eq(UserDo::getUsername, dto.getUsername());
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if(user == null){
             return Result.error("用户不存在");
         }
@@ -186,7 +187,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("两次输入的密码不一致");
         }
         // 检查用户名是否已存在
-        UserDo user = userMapper.selectOne(new QueryWrapper<UserDo>().eq("username",dto.getUsername()));
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, dto.getUsername()));
         if (user != null) {
             return Result.error("用户名已存在");
         }
@@ -267,8 +268,8 @@ public class UserServiceImpl implements UserService {
         String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.deleteById(id);
-        commentMapper.delete(new QueryWrapper<CommentDo>().eq("userId",id));
-        articleMapper.delete(new QueryWrapper<ArticleDo>().eq("userId",id));
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
+        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, id));
         return Result.success("删除用户成功");
     }
 
@@ -326,9 +327,9 @@ public class UserServiceImpl implements UserService {
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         // 查询用户
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", username);
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getUsername, username);
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
 
         if (user == null) {
             return Result.error("用户不存在");
@@ -424,9 +425,9 @@ public class UserServiceImpl implements UserService {
         }
 
         // 检查用户是否存在
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", username);
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getUsername, username);
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if (user == null) {
             return Result.error("用户不存在");
         }
@@ -475,9 +476,9 @@ public class UserServiceImpl implements UserService {
             if (typeDmAdmin < 2) {
                 return Result.error("您没有权限");
             }
-            QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-            queryWrapper.eq("username", dto.getUsername());
-            UserDo user = userMapper.selectOne(queryWrapper);
+            LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+            lambdaQueryWrapper.eq(UserDo::getUsername, dto.getUsername());
+            UserDo user = userMapper.selectOne(lambdaQueryWrapper);
             if (user != null) {
                 return Result.error("用户已存在");
             }
@@ -522,9 +523,9 @@ public class UserServiceImpl implements UserService {
             return Result.error("您没有权限");
         }
         String password = "##password2026";
-        QueryWrapper<UserDo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", username);
-        UserDo user = userMapper.selectOne(queryWrapper);
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getUsername, username);
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if (user == null) {
             return Result.error("用户不存在");
         }
