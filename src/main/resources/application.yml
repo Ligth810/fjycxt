@@ -11,7 +11,7 @@ spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/bishe
+    url: jdbc:mysql://localhost:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
     password: root
     hikari:
@@ -109,7 +109,6 @@ deepseek:
 #  base-url: https://api.deepseek.com/v1
 #  model: deepseek-v4-pro
 #  chat-endpoint: /chat/completions
-
 
 password:
   context: "##password2026"
