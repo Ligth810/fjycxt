@@ -1,9 +1,9 @@
 package com.fjycxt.controller.deepseek;
 
+import com.fjycxt.common.deepseek.DeepSeekConfig;
 import com.fjycxt.pojo.Vo.deepseek.DeepSeekResponse;
 import com.fjycxt.service.AIService;
 import io.github.pigmesh.ai.deepseek.core.DeepSeekClient;
-import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionModel;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionRequest;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/deepseek")
@@ -23,6 +25,9 @@ public class ChatController {
 
     @Autowired
     private AIService aiService;
+
+    @Autowired
+    private DeepSeekConfig config;
 
     @PostMapping("/chatJson")
     @Operation(summary = "生成Json格式文本")
@@ -36,20 +41,26 @@ public class ChatController {
         return aiService.generateMarkdown(request);
     }
 
-    //必须使用官方API
     @PostMapping(value = "/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "生成流式对话")
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
         ChatCompletionRequest request = ChatCompletionRequest.builder()
-                // 模型选择，支持 DEEPSEEK_CHAT、DEEPSEEK_REASONER 等
-                .model(ChatCompletionModel.DEEPSEEK_REASONER)
-                .addAssistantMessage("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。")
-                .addUserMessage(prompt)
-                .maxTokens(1000)
+                .model("deepseek-v4-pro")
+                .addSystemMessage("你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。" +
+                        "【分析要求】\n" +
+                        "1. 请结合当前（2026年）中国房地产政策和经济形势\n" +
+                        "2. 参考历史价格波动规律，评估预测趋势是否合理\n" +
+                        "3. 判断预测涨幅是否符合市场预期\n" +
+                        "4. 给出风险提示和投资建议\n" +
+                        "5. 请根据分析结果，给出本次房价预测的准确率（单位：%）\n" +
+                        "6. 请用自然语言，分点清晰地阐述你的分析观点")
+                .addUserMessage(prompt.trim())
+                .maxTokens(config.getMaxTokens())
+                .temperature(config.getTemperature())
+                .stream(true)
                 .build();
-        return deepSeekClient.chatFluxCompletion(request);
+        return deepSeekClient.chatFluxCompletion(request)
+                .subscribeOn(Schedulers.boundedElastic())
+                .timeout(Duration.ofMinutes(10));
     }
-//    public Flux<ChatCompletionResponse> chat(String prompt) {
-//        return deepSeekClient.chatFluxCompletion(prompt);
-//    }
 }
