@@ -4,8 +4,12 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
+import com.fjycxt.common.tencentDW.TencentDWEnum;
+import com.fjycxt.common.tencentDW.TencentDWProperties;
 import com.fjycxt.mapper.FjMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.FjDo;
@@ -14,6 +18,7 @@ import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.TencentDWFWVo;
 import com.fjycxt.service.FjService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
@@ -21,6 +26,8 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
@@ -39,6 +46,15 @@ public class FjServiceImpl implements FjService{
 
     @Resource
     private UserTypeMapper userTypeMapper;
+
+    @Resource
+    private ObjectMapper objectMapper;
+
+    @Resource
+    private TencentDWProperties tencentDWProperties;
+
+    @Resource
+    private WebClient webClient;
 
     @Override
     public Result<String> addFj(AddFjDto dto) {
@@ -275,5 +291,42 @@ public class FjServiceImpl implements FjService{
             vo.setRatio(ratio);
             return vo;
         }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Result<TencentDWFWVo> getLocation() {
+        try {
+            // 构建请求URL
+            String url = UriComponentsBuilder.fromUriString(tencentDWProperties.getUrl())
+                    .queryParam("key", tencentDWProperties.getKey())
+                    .queryParam("output", "json")
+                    .build()
+                    .toUriString();
+
+            // 获取响应
+            String responseBody = webClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();  // 阻塞直到拿到结果
+
+            JsonNode rootNode = objectMapper.readTree(responseBody);
+            JsonNode resultNode = rootNode.path("result");
+
+            // 提取各节点
+            String ipNode = resultNode.get("ip").asText();
+            JsonNode adInfoNode = resultNode.path("ad_info");
+            JsonNode locationNode = resultNode.path("location");
+
+            // 方式1：先映射ad_info，再补充其他字段
+            TencentDWFWVo adInfo = objectMapper.treeToValue(adInfoNode, TencentDWFWVo.class);
+            adInfo.setIp(ipNode);
+            adInfo.setLat(locationNode.path("lat").asDouble());
+            adInfo.setLng(locationNode.path("lng").asDouble());
+            return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+        }
+        catch (Exception e) {
+            return Result.error(TencentDWEnum.IPDW_ERROR.getMsg());
+        }
     }
 }

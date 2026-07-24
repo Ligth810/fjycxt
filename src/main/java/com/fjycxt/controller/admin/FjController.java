@@ -307,4 +307,10 @@ public class FjController {
             Result.error("导出失败",e.getMessage());
         }
     }
+
+    @GetMapping("/ipdw")
+    @Operation(summary = "获取用户IP地址(统一格式)")
+    public Result<TencentDWFWVo> getIpLocationFW() {
+        return fjService.getLocation();
+    }
 }

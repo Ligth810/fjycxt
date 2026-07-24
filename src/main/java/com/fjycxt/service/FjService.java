@@ -8,6 +8,8 @@ import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.fj.TencentDWFWVo;
+
 import java.util.List;
 
 public interface FjService {
@@ -103,4 +105,12 @@ public interface FjService {
      * @return List<GetJgqjzbVo>
      */
     List<GetJgqjzbVo> getJgqjzb(GetJgqjzbDto dto);
+
+    /**
+     * @description 获取IP定位信息
+     * @author 黄家力
+     * @date 2026/7/21 22:38
+     * @return R<TencentDWFWVo>
+     */
+    Result<TencentDWFWVo> getLocation();
 }

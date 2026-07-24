@@ -98,18 +98,22 @@ aliyun:
   accessKeySecret: REMOVED_ACCESS_KEY_SECRET
 
 #魔塔社区api
-deepseek:
-  api-key: ms-e9ff31bc-53c0-4ded-9643-dc6eedf50a4b
-  base-url: https://api-inference.modelscope.cn/v1
-  model: deepseek-ai/DeepSeek-V4-Pro
-  chat-endpoint: /chat/completions
+#deepseek:
+#  api-key: ms-e9ff31bc-53c0-4ded-9643-dc6eedf50a4b
+#  base-url: https://api-inference.modelscope.cn/v1
+#  model: deepseek-ai/DeepSeek-V4-Pro
+#  chat-endpoint: /chat/completions
 
 #deepseek官方api
-#deepseek:
-#  api-key: sk-211b96b42bb74392a17c9d506aac4480
-#  base-url: https://api.deepseek.com/v1
-#  model: deepseek-v4-pro
-#  chat-endpoint: /chat/completions
+deepseek:
+  api-key: sk-211b96b42bb74392a17c9d506aac4480
+  base-url: https://api.deepseek.com/v1
+  model: deepseek-v4-pro
+  chat-endpoint: /chat/completions
 
 password:
   context: "##password2026"
+
+tencendw:
+  key: JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4
+  url: https://apis.map.qq.com/ws/location/v1/ip
