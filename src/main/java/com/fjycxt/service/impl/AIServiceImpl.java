@@ -7,6 +7,7 @@ import com.fjycxt.pojo.Vo.deepseek.DeepSeekResponse;
 import com.fjycxt.service.AIService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,7 +21,8 @@ public class AIServiceImpl implements AIService {
     private DeepSeekConfig config;
 
     @Resource
-    private WebClient webClient;
+    @Qualifier("deepseekWebClient")
+    private WebClient deepseekWebClient;
 
     @Override
     public DeepSeekResponse generateJson(String prompt) {
@@ -35,7 +37,7 @@ public class AIServiceImpl implements AIService {
                 .temperature(config.getTemperature())
                 .build();
         // 发送请求并返回完整响应
-        DeepSeekResponse response = webClient.post()
+        DeepSeekResponse response = deepseekWebClient.post()
                 .uri(config.getChatEndpoint())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + config.getApiKey())
                 .bodyValue(request)
@@ -58,7 +60,7 @@ public class AIServiceImpl implements AIService {
                 .temperature(config.getTemperature())
                 .build();
         // 发送请求并处理响应
-        return webClient.post()
+        return deepseekWebClient.post()
                 .uri(config.getChatEndpoint())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + config.getApiKey())
                 .bodyValue(request)
