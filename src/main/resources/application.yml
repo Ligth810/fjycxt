@@ -1,5 +1,9 @@
 server:
   port: 8083
+  netty:
+    connection-timeout: 30s
+    idle-timeout: 10m
+  shutdown: graceful
 
 spring:
   # 文件上传配置

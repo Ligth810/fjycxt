@@ -31,6 +31,7 @@ public class AIServiceImpl implements AIService {
                         DeepSeekRequest.Message.builder().role(AiEnum.SYSTEM.getMsg()).content("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。").build(),
                         DeepSeekRequest.Message.builder().role(AiEnum.USER.getMsg()).content(prompt).build()
                 ))
+                .maxTokens(8192)
                 .temperature(0.7)
                 .build();
         // 发送请求并返回完整响应
@@ -53,6 +54,7 @@ public class AIServiceImpl implements AIService {
                         DeepSeekRequest.Message.builder().role(AiEnum.SYSTEM.getMsg()).content("你是一个友好、专业的AI助手。请用简洁清晰的语言回答用户问题。").build(),
                         DeepSeekRequest.Message.builder().role(AiEnum.USER.getMsg()).content(prompt).build()
                 ))
+                .maxTokens(8192)
                 .temperature(0.7)
                 .build();
         // 发送请求并处理响应
