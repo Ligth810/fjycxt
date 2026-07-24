@@ -12,4 +12,6 @@ public class DeepSeekConfig {
     private String baseUrl;
     private String model;
     private String chatEndpoint;
+    private Integer maxTokens;
+    private Double temperature;
 }
