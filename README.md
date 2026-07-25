@@ -1,309 +1,297 @@
-# 毕业设计代码/算法留档说明
+# 基于XGBoost+DeepSeek的城市房价预测系统
 
-**姓名：** 黄家力  
-**学号：** 202206044106
-**毕业设计题目：** 基于XGBoost+DeepSeek的城市房价预测系统的设计与实现
+## 项目简介
 
----
+本项目是一个集成机器学习预测模型与大语言模型智能分析的城市房价管理系统。采用前后端分离架构，后端基于Spring Boot 3构建，集成XGBoost与ARIMA混合模型进行房价趋势预测，并通过DeepSeek大模型提供智能分析解读。系统支持省/市/县/镇四级行政区划的房价数据管理、多维度统计分析、用户权限分级管理、社区文章评论等完整功能。
 
-## 1. 项目功能说明（简要描述）
+## 核心功能
 
-本代码实现的功能：
+### 1. 房价数据管理
+- 房价数据的增删改查操作，支持逻辑删除与回收站机制
+- 省/市/县/镇四级下拉联动筛选
+- 分页列表查询，支持多条件组合过滤
+- 爬虫数据批量导入入库
+- 房价数据导出为CSV文件（EasyExcel）
+- 首页统计概览：数据总量、省市县镇数量统计
 
-1. **房价数据管理**：支持房价数据的增删改查、回收站恢复/彻底删除、分页列表查询、地区下拉联动筛选、数据批量导入（爬虫数据）、数据导出为CSV等功能。
-2. **房价预测分析**：集成Python FastAPI预测服务（XGBoost+ARIMA模型），支持根据地区信息预测未来1~24个月的房价走势；集成爬虫服务获取最新房价数据。
-3. **AI智能对话**：集成DeepSeek大模型，支持流式对话（SSE）、JSON格式响应、Markdown格式响应等AI交互功能。
-4. **用户与权限管理**：支持密码登录、短信验证码登录、用户注册/注销、JWT身份认证、管理员角色分级（超级管理员/系统管理员/普通用户）、用户禁用/恢复、密码重置等。
-5. **文章与评论系统**：支持文章发布/编辑/删除/回收站管理、评论功能。
-6. **日志记录**：记录用户操作日志（如预测操作），支持日志查询与管理。
-7. **短信与邮件服务**：集成阿里云短信服务、QQ邮箱SMTP邮件发送服务。
-8. **文件上传与存储**：集成阿里云OSS对象存储，支持文件上传与头像管理。
+### 2. 房价预测分析
+- 基于XGBoost + ARIMA混合模型的房价预测
+- 支持预测未来1~24个月的房价走势
+- Python FastAPI独立预测服务，通过HTTP接口调用
+- 爬虫服务实时采集最新房价数据
+- 预测期限下拉框动态配置
 
-**主要算法/技术栈：**
+### 3. AI智能对话分析
+- 集成DeepSeek-V4-Pro大模型
+- 支持流式对话（SSE Server-Sent Events）实时输出
+- 支持JSON格式结构化响应
+- 支持Markdown格式响应
+- 内置房地产分析师系统提示词，自动结合历史数据与政策进行分析
+- 自动评估预测准确率，给出风险提示与投资建议
 
-- 后端：Java 21 + Spring Boot 3.3.0 + MyBatis Plus 3.5.5 + MySQL + Redis + JWT
-- AI集成：DeepSeek大模型（魔塔社区API / 官方API）
-- 预测算法：Python FastAPI + XGBoost + ARIMA（独立部署，通过HTTP接口调用）
-- 数据采集：Python爬虫（FastAPI独立部署，通过HTTP接口调用）
-- API文档：Knife4j 4.4.0（OpenAPI 3）
-- 其他：阿里云OSS、阿里云短信、EasyExcel、Hutool、BCrypt/SM加密
+### 4. 统计分析可视化
+- 房价最高地区排行榜
+- 涨幅最高地区排行榜
+- 跌幅最高地区排行榜
+- 价格区间占比分布统计
+- 数据年份跨度查询
+- 腾讯地图IP定位服务集成
 
----
+### 5. 用户与权限管理
+- 三级角色体系：超级管理员、系统管理员、普通用户
+- 密码登录（含验证码）与短信验证码登录双模式
+- JWT Token身份认证，Redis存储令牌
+- 用户注册/注销/退出登录
+- 用户信息修改、密码修改、头像更新
+- 管理员功能：用户增删、禁用/恢复、角色分配、密码重置、登录失败次数清零
+- 用户回收站机制，支持删除后恢复
 
-## 2. 运行环境（必须精确填写版本）
+### 6. 文章与评论系统
+- 文章发布、编辑、删除、取消发布
+- 个人文章列表与全平台文章列表
+- 文章回收站管理（恢复/彻底删除）
+- 文章详情查看及评论列表联合查询
+- 评论发布与删除
 
-- **操作系统：** Windows 10 / Windows 11（推荐Windows 11 22H2及以上）
-- **编程环境：** Java JDK 21（必须使用JDK 21，Spring Boot 3.3要求）
-- **核心框架/库：**
-  - Spring Boot 3.3.0
-  - MyBatis Plus 3.5.5（mybatis-plus-spring-boot3-starter）
-  - MySQL Connector（mysql-connector-j，Spring Boot 3.3.0管理版本）
-  - Spring Data Redis（Spring Boot 3.3.0管理版本）
-  - DeepSeek Spring Boot Starter 1.4.3
-  - Knife4j 4.4.0（OpenAPI 3 Jakarta）
-  - 阿里云OSS SDK 3.17.4
-  - Hutool 5.8.38
-  - EasyExcel 3.3.4
-  - java-jwt 4.4.0（auth0）
-  - BCrypt 0.4 + Bouncy Castle 1.78.1
-  - Spring Boot WebFlux
-  - Spring Boot Freemarker + Thymeleaf
-  - javax.mail 1.6.2
-  - 阿里云短信SDK（dypnsapi20170525 2.0.0）
-- **数据库：** MySQL 8.0及以上
-- **缓存：** Redis 6.0及以上
-- **预测服务：** Python 3.9+，需独立启动FastAPI服务（端口8000用于预测，端口8001用于爬虫）
-- **构建工具：** Maven 3.8+
+### 7. 操作日志记录
+- 用户操作行为日志记录（如预测操作等）
+- 日志分页查询与管理
+- 热门区域统计分析
 
----
+### 8. 第三方服务集成
+- **阿里云OSS对象存储**：文件上传、用户头像存储
+- **阿里云短信服务**：短信验证码发送、手机号绑定/解绑/登录/重置密码
+- **QQ邮箱SMTP服务**：邮件验证码发送、邮箱密码重置
+- **腾讯地图API**：IP地址定位解析
 
-## 3. 环境安装方法
+## 技术架构
 
-### 3.1 Java后端环境
+### 后端技术栈
+| 分类 | 技术 | 版本 |
+|------|------|------|
+| 语言 | Java | 21 |
+| 核心框架 | Spring Boot | 3.5.7 |
+| ORM框架 | MyBatis Plus | 3.5.5 |
+| 数据库 | MySQL | 8.0+ |
+| 缓存中间件 | Redis | 6.0+ |
+| 身份认证 | JWT (auth0) | 4.4.0 |
+| 连接池 | HikariCP | Spring Boot内置 |
+| 参数校验 | Jakarta Validation | Spring Boot内置 |
+| AOP | Spring AOP | Spring Boot内置 |
+| 响应式 | Spring WebFlux | Spring Boot内置 |
+| 模板引擎 | Freemarker + Thymeleaf | Spring Boot内置 |
 
-1. 安装 JDK 21，配置 JAVA_HOME 环境变量
-2. 安装 Maven 3.8+，配置 MAVEN_HOME 环境变量
-3. 安装 MySQL 8.0+，创建数据库 `bishe`，导入数据库脚本
-4. 安装 Redis，默认端口6379
+### AI与预测技术
+| 分类 | 技术 | 说明 |
+|------|------|------|
+| 大语言模型 | DeepSeek-V4-Pro | 官方API / 魔塔社区API |
+| 预测模型 | XGBoost + ARIMA | 混合预测模型 |
+| Python服务框架 | FastAPI | 独立部署，端口8000（预测）/ 8001（爬虫） |
+| AI SDK | deepseek-spring-boot-starter | 1.4.3 |
 
+### 第三方服务与工具库
+| 分类 | 技术 | 版本 |
+|------|------|------|
+| 对象存储 | 阿里云OSS SDK | 3.17.4 |
+| 短信服务 | 阿里云短信SDK | 2.0.0 |
+| 邮件服务 | javax.mail | 1.6.2 |
+| API文档 | Knife4j + SpringDoc | 4.4.0 / 2.8.13 |
+| Excel处理 | EasyExcel | 3.3.4 |
+| 工具类库 | Hutool | 5.8.38 |
+| 密码加密 | BCrypt | 0.4 |
+| 国密加密 | Bouncy Castle (SM4) | 1.78.1 |
+
+## 项目结构
+
+```
+src/main/java/com/fjycxt/
+├── FjycxtApplication.java              # Spring Boot启动入口类
+├── controller/                         # 控制层（REST API接口定义）
+│   ├── admin/
+│   │   ├── AdminController.java        # 管理员接口：用户管理、角色分配、权限操作
+│   │   └── FjController.java           # 房价管理接口：数据CRUD、统计分析、导出
+│   ├── auth/
+│   │   ├── PasswordLoginController.java # 密码登录认证接口
+│   │   └── SmsLoginController.java     # 短信验证码登录接口
+│   ├── deepseek/
+│   │   └── ChatController.java         # DeepSeek AI对话接口（流式/JSON/Markdown）
+│   ├── model/
+│   │   └── ModelFastApiController.java # 房价预测与爬虫接口（FastAPI调用）
+│   └── user/
+│       ├── ArticleController.java      # 文章管理接口
+│       ├── CommentController.java      # 评论管理接口
+│       ├── EmailController.java        # 邮件发送接口
+│       ├── FileUploadController.java   # 文件上传接口（阿里云OSS）
+│       ├── LogController.java          # 操作日志管理接口
+│       ├── SmsController.java          # 短信验证码接口
+│       ├── UrlController.java          # URL配置接口
+│       └── UserController.java         # 用户信息管理接口
+├── service/                            # 业务逻辑层
+│   ├── AIService.java                  # AI对话服务接口
+│   ├── ArticleService.java             # 文章业务接口
+│   ├── CommentService.java             # 评论业务接口
+│   ├── EmailService.java               # 邮件服务接口
+│   ├── FjService.java                  # 房价管理业务接口
+│   ├── LogService.java                 # 日志服务接口
+│   ├── ModelFastApiService.java        # FastAPI预测服务接口
+│   ├── SmsService.java                 # 短信服务接口
+│   ├── UserService.java                # 用户业务接口
+│   └── impl/                           # 服务实现类
+├── mapper/                             # 数据访问层（MyBatis Plus Mapper）
+│   ├── ArticleMapper.java
+│   ├── CommentMapper.java
+│   ├── FjMapper.java                   # 含大量自定义统计SQL
+│   ├── LogMapper.java
+│   ├── UrlMapper.java
+│   ├── UserMapper.java
+│   └── UserTypeMapper.java
+├── pojo/                               # 数据模型层
+│   ├── Do/                             # 数据库实体对象（Database Object）
+│   ├── Dto/                            # 数据传输对象（请求入参）
+│   └── Vo/                             # 视图对象（响应出参）
+├── common/                             # 公共组件与工具
+│   ├── deepseek/                       # DeepSeek配置类
+│   ├── domain/Result.java              # 统一响应结果封装
+│   ├── email/                          # 邮件配置与工具类
+│   ├── enums/                          # 枚举定义
+│   ├── file/                           # 文件处理工具类
+│   ├── knife4j/                        # Knife4j API文档配置
+│   ├── mybatisplus/                    # MyBatis Plus配置与分页工具
+│   ├── python/                         # Python脚本调用配置
+│   ├── sms/                            # 阿里云短信配置与工具
+│   ├── tencentDW/                      # 腾讯地图配置与枚举
+│   └── utils/                          # 通用工具类（JWT、加密、OSS等）
+└── system/                             # 系统级配置
+    ├── config/WebConfig.java           # Spring MVC配置（CORS、拦截器注册等）
+    ├── exception/GlobalExceptionHandler.java # 全局异常处理器
+    └── interceptor/LoginInterceptor.java     # JWT登录鉴权拦截器
+
+src/main/resources/
+├── application.yml                     # 主配置文件（数据库/Redis/邮件/AI/第三方密钥）
+└── mapper/                             # MyBatis XML映射文件
+    ├── ArticleMapper.xml
+    ├── CommentMapper.xml
+    ├── FjMapper.xml                    # 含复杂统计查询SQL
+    ├── LogMapper.xml
+    ├── UrlMapper.xml
+    ├── UserMapper.xml
+    └── UserTypeMapper.xml
+```
+
+## 数据库设计（核心表）
+
+| 表名 | 说明 | 核心字段 |
+|------|------|----------|
+| fj | 房价数据表 | id, province(省), city(市), county(县), town(镇), year, month, price, changeRate(涨幅), deleted(逻辑删除) |
+| user | 用户表 | id, username, password, phone, email, avatar, userType(角色), deleted, disabled(禁用) |
+| user_type | 用户类型表 | id, typeName(超级管理员/系统管理员/普通用户) |
+| article | 文章表 | id, title, content, authorId, publishTime, status(发布状态), deleted |
+| comment | 评论表 | id, articleId, userId, content, createTime |
+| log | 操作日志表 | id, userId, operation, ip, location, createTime |
+| url | URL配置表 | 系统URL配置管理 |
+
+## 快速开始
+
+### 环境要求
+- JDK 21+（Spring Boot 3.x强制要求）
+- Maven 3.8+
+- MySQL 8.0+
+- Redis 6.0+
+- Python 3.9+（预测与爬虫服务，可选独立部署）
+
+### 1. 基础设施准备
 ```bash
-# Maven依赖安装（在项目根目录执行）
-mvn clean install -DskipTests
+# 启动MySQL并创建数据库
+CREATE DATABASE bishe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+# 导入数据库表结构与初始数据（需准备SQL脚本）
+
+# 启动Redis（默认端口6379）
+redis-server
 ```
 
-### 3.2 Python预测服务环境
+### 2. 配置修改
+编辑 `src/main/resources/application.yml`，根据实际环境修改以下配置：
+- 数据库连接：`spring.datasource.url/username/password`
+- Redis连接：`spring.data.redis.host/port`
+- 阿里云OSS：`aliyun.accessKeyId/accessKeySecret`
+- 阿里云短信：同上（与OSS共用AccessKey）
+- 邮箱配置：`spring.mail.username/password（授权码）`
+- DeepSeek API：`deepseek.api-key`
+- 腾讯地图Key：`tencendw.key`
+- Python脚本路径：`python.script-path`（改为本地实际路径）
 
+### 3. Python预测服务（可选，房价预测功能必需）
 ```bash
-# 进入预测服务目录，安装Python依赖
-pip install -r requirements.txt
-# 启动预测服务
-python main.py
-```
-
-### 3.3 配置文件修改
-
-修改 `src/main/resources/application.yml` 中以下配置项（按实际环境调整）：
-
-- MySQL连接地址、用户名、密码
-- Redis连接地址
-- 阿里云OSS AccessKeyId/AccessKeySecret
-- 阿里云短信 AccessKeyId/AccessKeySecret
-- DeepSeek API Key
-- 邮箱SMTP配置（授权码）
-- Python预测服务地址（如需修改默认 localhost:8000/8001）
-
----
-
-## 4. 项目文件结构说明
-
-```
-src/main/
-├── java/com/fjycxt/
-│   ├── FjycxtApplication.java              # 主启动类，Spring Boot入口
-│   ├── controller/                         # 控制器层，定义REST API接口
-│   │   ├── admin/
-│   │   │   ├── AdminController.java        # 管理员接口：用户增删、角色管理、禁用/恢复
-│   │   │   └── FjController.java           # 房价管理接口：数据CRUD、导出、统计分析
-│   │   ├── auth/
-│   │   │   ├── PasswordLoginController.java # 密码登录接口：登录、验证码
-│   │   │   └── SmsLoginController.java     # 短信登录接口
-│   │   ├── deepseek/
-│   │   │   └── ChatController.java         # DeepSeek AI对话接口：流式/JSON/Markdown
-│   │   ├── model/
-│   │   │   ├── ModelController.java        # 房价预测接口（Python进程调用）
-│   │   │   └── ModelFastApiController.java # 房价预测接口（FastAPI HTTP调用）
-│   │   └── user/
-│   │       ├── ArticleController.java      # 文章管理接口
-│   │       ├── CommentController.java      # 评论管理接口
-│   │       ├── EmailController.java        # 邮件发送接口
-│   │       ├── FileUploadController.java   # 文件上传接口（阿里云OSS）
-│   │       ├── LogController.java          # 日志管理接口
-│   │       ├── SmsController.java          # 短信验证码接口
-│   │       ├── UrlController.java          # URL配置接口
-│   │       └── UserController.java         # 用户管理接口：注册/登录/信息修改
-│   ├── mapper/                             # MyBatis Plus Mapper接口，数据库操作
-│   │   ├── ArticleMapper.java              # 文章数据Mapper
-│   │   ├── CommentMapper.java              # 评论数据Mapper
-│   │   ├── FjMapper.java                   # 房价数据Mapper（含统计SQL）
-│   │   ├── LogMapper.java                  # 日志数据Mapper
-│   │   ├── UrlMapper.java                  # URL配置Mapper
-│   │   ├── UserMapper.java                 # 用户数据Mapper
-│   │   └── UserTypeMapper.java             # 用户类型Mapper
-│   ├── pojo/                               # 数据模型层
-│   │   ├── Do/                             # 数据库实体对象（Database Object）
-│   │   │   ├── ArticleDo.java              # 文章实体
-│   │   │   ├── CommentDo.java              # 评论实体
-│   │   │   ├── FjDo.java                   # 房价数据实体
-│   │   │   ├── LogDo.java                  # 日志实体
-│   │   │   ├── UrlDo.java                  # URL配置实体
-│   │   │   ├── UserDo.java                 # 用户实体
-│   │   │   └── UserTypeDo.java             # 用户类型实体
-│   │   ├── Dto/                            # 数据传输对象（请求参数）
-│   │   │   ├── article/                    # 文章相关DTO
-│   │   │   ├── comment/                    # 评论相关DTO
-│   │   │   ├── deepseek/                   # AI对话DTO
-│   │   │   ├── fj/                         # 房价相关DTO
-│   │   │   ├── log/                        # 日志相关DTO
-│   │   │   ├── model/                      # 预测相关DTO（PredictDto, CrawlerDto）
-│   │   │   ├── sms/                        # 短信相关DTO
-│   │   │   ├── url/                        # URL相关DTO
-│   │   │   └── user/                       # 用户相关DTO（登录、注册、修改等）
-│   │   └── Vo/                             # 视图对象（响应数据）
-│   │       ├── article/                    # 文章相关VO
-│   │       ├── comment/                    # 评论相关VO
-│   │       ├── deepseek/                   # AI对话响应VO
-│   │       ├── fj/                         # 房价相关VO（统计、排行榜等）
-│   │       ├── log/                        # 日志相关VO
-│   │       ├── model/                      # 预测结果VO（PredictVo, CrawlerVo）
-│   │       ├── url/                        # URL相关VO
-│   │       └── user/                       # 用户相关VO
-│   ├── service/                            # 业务逻辑层
-│   │   ├── AIService.java                  # AI对话服务接口
-│   │   ├── ArticleService.java             # 文章服务接口
-│   │   ├── CommentService.java             # 评论服务接口
-│   │   ├── EmailService.java               # 邮件服务接口
-│   │   ├── FjService.java                  # 房价管理服务接口
-│   │   ├── LogService.java                 # 日志服务接口
-│   │   ├── ModelFastApiService.java        # FastAPI预测服务接口
-│   │   ├── ModelService.java               # Python进程预测服务接口
-│   │   ├── SmsService.java                 # 短信服务接口
-│   │   ├── UserService.java                # 用户服务接口
-│   │   └── impl/                           # 服务实现类
-│   │       ├── AIServiceImpl.java          # DeepSeek AI对话实现
-│   │       ├── ArticleServiceImpl.java     # 文章业务实现
-│   │       ├── CommentServiceImpl.java     # 评论业务实现
-│   │       ├── ModelFastApiServiceImpl.java # FastAPI HTTP调用预测实现
-│   │       └── ... 其他7个服务实现类
-│   ├── common/                             # 公共组件
-│   │   ├── deepseek/                       # DeepSeek配置（DeepSeekConfig, WebClientConfig）
-│   │   ├── domain/Result.java              # 统一响应封装类
-│   │   ├── email/                          # 邮件发送配置与工具
-│   │   ├── enums/AiEnum.java               # AI枚举定义
-│   │   ├── file/                           # 文件工具类（FileUtils, MimeTypeUtils, ServletUtils）
-│   │   ├── knife4j/SwaggerConfig.java      # Knife4j API文档配置
-│   │   ├── mybatisplus/                    # MyBatis Plus配置与分页工具
-│   │   ├── python/PythonConfig.java        # Python脚本调用配置
-│   │   ├── sms/                            # 阿里云短信配置与工具
-│   │   └── utils/                          # 通用工具类（AESUtil, AliOssUtil, JwtUtil, Sm4Util等）
-│   └── system/                             # 系统级配置
-│       ├── config/                         # Spring配置类
-│       ├── exception/                      # 全局异常处理
-│       └── interceptor/                    # JWT拦截器（登录鉴权）
-└── resources/
-├── application.yml                          # Spring Boot主配置文件（数据库、Redis、邮件、AI等配置）
-├── com/fjycxt/mapper/                       # MyBatis XML映射文件
-│   ├── ArticleMapper.xml                    # 文章SQL映射
-│   ├── CommentMapper.xml                    # 评论SQL映射
-│   ├── FjMapper.xml                         # 房价数据SQL映射（含统计查询）
-│   ├── LogMapper.xml                        # 日志SQL映射
-│   ├── UrlMapper.xml                        # URL配置SQL映射
-│   ├── UserMapper.xml                       # 用户SQL映射
-│   └── UserTypeMapper.xml                   # 用户类型SQL映射
-└── static/favicon.ico                       # 网站图标
-```
-
----
-
-## 5. 运行步骤
-
-### 步骤1：准备基础设施
-
-1. 安装并启动 MySQL 8.0+，创建数据库 `bishe`，导入初始数据脚本
-2. 安装并启动 Redis（默认端口6379）
-
-### 步骤2：配置项目
-
-修改 `src/main/resources/application.yml` 中的配置：
-- 数据库连接信息（host、port、username、password）
-- Redis连接信息
-- 各第三方服务密钥（阿里云OSS、阿里云短信、DeepSeek API Key、邮箱授权码等）
-- Python预测脚本路径（`python.script-path`）
-
-### 步骤3：启动Python预测服务（如需房价预测功能）
-
-```bash
-# 进入Python预测服务目录
+# 进入Python服务目录
 cd XGBoostAndARIMA
+
 # 安装依赖
 pip install -r requirements.txt
+
 # 启动预测服务（端口8000）
 python -m uvicorn main:app --host 0.0.0.0 --port 8000
-# 启动爬虫服务（端口8001）
+
+# 启动爬虫服务（端口8001，另开终端）
 python -m uvicorn crawler:app --host 0.0.0.0 --port 8001
 ```
 
-### 步骤4：编译并启动Java后端
-
+### 4. 编译启动后端
 ```bash
-# 在项目根目录执行
+# 项目根目录执行
 mvn clean install -DskipTests
+
+# 方式一：Maven直接运行
 mvn spring-boot:run
-```
 
-**主运行命令（直接复制即可执行）：**
-
-```bash
-mvn spring-boot:run
-```
-
-或打包后运行：
-
-```bash
+# 方式二：打包后运行
 mvn clean package -DskipTests
 java -jar target/fjycxt-0.0.1-SNAPSHOT.jar
 ```
 
----
+### 5. 验证启动
+- 后端服务端口：**8083**
+- API文档地址（Knife4j）：http://localhost:8083/doc.html
+- 启动成功标志：控制台输出 `Started FjycxtApplication in X.XXs` 与 `启动成功`
 
-## 6. 输入与输出说明
+## 核心API速览
 
-- **输入文件：** 无需额外输入文件，系统通过 MySQL 数据库存储所有数据，通过 HTTP API 接口接收请求参数
-- **输出结果：**
-  - 启动成功后，后端服务监听端口 `8083`
-  - API文档访问地址：`http://localhost:8083/doc.html`（Knife4j界面）
-  - 各功能模块通过RESTful API返回JSON格式数据
-  - 房价数据导出功能生成CSV文件下载
-- **成功运行标志：**
-  - 控制台输出 `Started FjycxtApplication in X.XXs` 类日志
-  - 访问 `http://localhost:8083/doc.html` 可正常显示API文档界面
-  - 调用 `/passwordLogin/login` 等接口可正常返回JSON响应
+| 模块 | 接口路径 | 方法 | 说明 |
+|------|----------|------|------|
+| **密码登录** | /passwordLogin/login | POST | 密码登录获取Token |
+| **短信登录** | /smsLogin/login | POST | 短信验证码登录 |
+| **用户注册** | /user/register | POST | 新用户注册 |
+| **房价列表** | /fj/getFjPageList | POST | 分页查询房价数据 |
+| **添加房价** | /fj/addFj | POST | 新增房价数据 |
+| **数据导出** | /fj/exportFjList | POST | 导出房价CSV |
+| **房价预测** | /predictFastApi/predictFastApi | POST | XGBoost+ARIMA预测 |
+| **爬虫采集** | /predictFastApi/crawler | POST | 爬虫获取最新数据 |
+| **AI流式对话** | /deepseek/chatStream | POST | SSE流式输出分析 |
+| **AI JSON响应** | /deepseek/chatJson | POST | JSON格式AI回答 |
+| **文章列表** | /article/getArticleTotalPageList | POST | 全平台文章分页 |
+| **发布文章** | /article/uploadArticle | POST | 文章发布上线 |
+| **添加评论** | /comment/addComment | POST | 发表文章评论 |
+| **用户列表** | /user/getUserList | POST | 用户分页列表 |
+| **禁用用户** | /admin/disableUser | POST | 管理员禁用账号 |
+| **日志查询** | /log/getLogPageList | POST | 操作日志分页 |
+| **IP定位** | /fj/ipdw | GET | 腾讯地图IP定位 |
 
----
+## 安全机制
+- **密码加密**：BCrypt强哈希加密存储用户密码
+- **国密加密**：SM4对称加密支持敏感数据保护
+- **JWT鉴权**：基于Token的无状态身份认证，Redis存储实现主动失效
+- **登录保护**：登录失败次数限制，管理员可手动清零
+- **逻辑删除**：核心业务表均支持逻辑删除与回收站恢复
+- **分级权限**：三级角色隔离，管理员操作独立接口
+- **参数校验**：Jakarta Validation全局入参校验
+- **全局异常**：统一异常捕获，敏感信息脱敏返回
 
-## 7. 注意事项与常见问题
+## 毕业设计信息
 
-1. **JDK版本必须为21**：Spring Boot 3.3.0最低要求JDK 17，本项目使用JDK 21特性，请确保 JAVA_HOME 配置正确。
-2. **数据库必须预先创建**：MySQL需手动创建 `bishe` 数据库，并导入初始表结构和数据。
-3. **Redis必须启动**：项目使用Redis存储JWT令牌和短信验证码，Redis未启动将导致登录和短信功能不可用。
-4. **Python预测服务独立部署**：房价预测和爬虫功能依赖独立运行的FastAPI服务（端口8000和8001），若未启动Python服务，预测和爬虫接口将报错，但其他功能不受影响。
-5. **第三方API密钥配置**：阿里云OSS、阿里云短信、DeepSeek AI、邮箱SMTP等服务均需配置有效密钥/授权码，密钥失效将导致对应功能不可用。
-6. **application.yml中存在硬编码路径**：`python.script-path` 配置项为绝对路径（如 `D:/HJL/...`），需根据实际Python脚本位置修改为本地路径。
-7. **可能报错及解决方法：**
-   - `Port 8083 already in use`：端口被占用，修改 application.yml 中 server.port 或关闭占用进程
-   - `Communications link failure`：MySQL连接失败，检查数据库是否启动、连接配置是否正确
-   - `Unable to connect to Redis`：Redis未启动或连接配置错误
-   - `预测服务调用失败`：FastAPI服务未启动，需先启动Python预测服务
-   - `ModuleNotFoundError`：Maven依赖缺失，执行 `mvn clean install`
+- **作者**：黄家力
+- **学号**：202206044106
+- **毕业设计题目**：基于XGBoost+DeepSeek的城市房价预测系统的设计与实现
+- **项目性质**：本科毕业设计真实成果，可独立复现运行
 
----
+## 许可证
 
-## 8. 本人承诺
-
-本人承诺提交的代码/算法为本人毕业设计真实成果，可独立复现、可正常运行，所有内容真实有效，若因代码残缺、文档缺失、填写虚假信息导致无法审查，后果自负。
-
-**签名：** 黄家力 
-**日期：** 2026年6月13日
-
----
-
-## 快速自查清单
-
-- [x] 文件夹命名符合规范（姓名_学号_毕业设计_代码留档）
-- [x] 源代码完整、无缺失，所有依赖文件一并提交
-- [ ] 代码中无绝对路径，全部使用相对路径（**注意：application.yml中python.script-path为绝对路径，需修改**）
-- [x] 主运行文件命名清晰，关键代码有中文注释
-- [x] 说明文档（README.md）全部填写完整，无空缺
-- [x] 提供了环境安装命令，可直接复制执行
-- [x] 提供了可直接复制的主运行命令
-- [ ] 提供了测试数据/最小样本，确保可复现（**需补充数据库初始化脚本**）
-- [ ] 自己本地重新运行过一次，确认无报错、可正常输出结果
+详见项目根目录 LICENSE 文件。
