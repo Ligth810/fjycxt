@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.fjycxt.common.enums.MailEnum;
+import com.fjycxt.common.utils.MailUtil;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
@@ -20,10 +20,9 @@ import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.mindrot.jbcrypt.BCrypt;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -42,7 +41,7 @@ public class EmailServiceImpl implements EmailService {
     private LogUtils logUtils;
 
     @Resource
-    private RedisTemplate<String, String> redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Result<String> sendVerificationCode(EmailCodeRequest request) {
@@ -50,29 +49,29 @@ public class EmailServiceImpl implements EmailService {
             String email = request.getEmail();
             String businessType = StrUtil.isNotBlank(request.getBusinessType()) ? request.getBusinessType() : EmailBusinessType.DEFAULT;
             // 检查发送频率 - 如果需要保留，可以基于邮箱限制
-            if (checkSendFrequency(email)) {
+            String lockKey = MailUtil.buildFrequencyKey(email);
+            if (stringRedisTemplate.hasKey(lockKey)) {
                 return Result.error("发送过于频繁，请稍后再试");
             }
             // 生成验证码
             String code = RandomUtil.randomNumbers(6);
             // 构建邮件内容
-            String emailContent = buildEmailContent(code, businessType);
-            String emailSubject = buildEmailSubject(businessType);
+            String emailContent = MailUtil.buildEmailContent(code, businessType);
+            String emailSubject = MailUtil.buildEmailSubject(businessType);
             // 发送邮件
             String messageId = MailUtils.sendHtml(email, emailSubject, emailContent);
             if (StrUtil.isNotBlank(messageId)) {
                 // 保存验证码到Redis
-                String redisKey = buildKey(email);
-                redisTemplate.opsForValue().set(redisKey, code, 5, TimeUnit.MINUTES);
+                String redisKey = MailUtil.buildKey(email);
+                stringRedisTemplate.opsForValue().set(redisKey, code, 5, TimeUnit.MINUTES);
                 // 设置发送频率限制
-                String lockKey = buildFrequencyKey(email);
-                redisTemplate.opsForValue().set(lockKey, "1", 1, TimeUnit.MINUTES);
+                stringRedisTemplate.opsForValue().set(MailUtil.buildFrequencyKey(email), "1", 1, TimeUnit.MINUTES);
                 return Result.success("验证码发送成功");
             } else {
                 return Result.error("验证码发送失败");
             }
         } catch (Exception e) {
-            return Result.error("系统异常，请稍后重试");
+            return Result.error("系统异常，请稍后重试", e.getMessage());
         }
     }
 
@@ -81,8 +80,8 @@ public class EmailServiceImpl implements EmailService {
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }
-        String redisKey = buildKey(email);
-        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        String redisKey = MailUtil.buildKey(email);
+        String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
             return Result.error("验证码已过期或不存在");
         }
@@ -90,14 +89,14 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("验证码不正确");
         }
         // 验证成功后删除验证码（防止重复使用）
-        redisTemplate.delete(redisKey);
+        stringRedisTemplate.delete(redisKey);
         return Result.success("验证成功");
     }
 
     @Override
     public boolean checkCodeExists(String email, String businessType) {
-        String redisKey = buildKey(email);
-        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        String redisKey = MailUtil.buildKey(email);
+        String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         return StrUtil.isNotBlank(storedCode);
     }
 
@@ -117,8 +116,8 @@ public class EmailServiceImpl implements EmailService {
         if (user1 != null) {
             return Result.error("邮箱已与其他账号绑定");
         }
-        String redisKey = buildKey(email);
-        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        String redisKey = MailUtil.buildKey(email);
+        String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
             return Result.error("验证码已过期或不存在");
         }
@@ -132,7 +131,7 @@ public class EmailServiceImpl implements EmailService {
         user.setUpdateTime(now);
         userMapper.updateById(user);
         // 验证成功后删除验证码（防止重复使用）
-        redisTemplate.delete(redisKey);
+        stringRedisTemplate.delete(redisKey);
         String logStr = "[" + now + "]" + userType.getTypeName()+username  + "修改了邮箱信息";
         logUtils.insertLog(id,username,logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("修改邮箱成功");
@@ -149,8 +148,8 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("邮箱或验证码不能为空");
         }
 
-        String redisKey = buildKey(email);
-        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        String redisKey = MailUtil.buildKey(email);
+        String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
             return Result.error("验证码已过期或不存在");
         }
@@ -159,15 +158,13 @@ public class EmailServiceImpl implements EmailService {
         }
 
         Date now = new Date();
-
-        // 使用 UpdateWrapper
         LambdaUpdateWrapper<UserDo> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(UserDo::getId, id).set(UserDo::getEmail, null).set(UserDo::getUpdateTime, now);
         userMapper.update(null, updateWrapper);
         UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
 
         // 验证成功后删除验证码
-        redisTemplate.delete(redisKey);
+        stringRedisTemplate.delete(redisKey);
         String logStr = "[" + now + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
         logUtils.insertLog(id, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("解绑邮箱成功");
@@ -181,8 +178,8 @@ public class EmailServiceImpl implements EmailService {
         if (user == null){
             return Result.error("该邮箱尚未绑定账号");
         }
-        String redisKey = buildKey(dto.getEmail());
-        String storedCode = redisTemplate.opsForValue().get(redisKey);
+        String redisKey = MailUtil.buildKey(dto.getEmail());
+        String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
             return Result.error("验证码已过期或不存在");
         }
@@ -196,124 +193,9 @@ public class EmailServiceImpl implements EmailService {
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
         userMapper.updateById(user);
-        redisTemplate.delete(redisKey);
+        stringRedisTemplate.delete(redisKey);
         String logStr = "[" + now + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
-    }
-
-    // ==================== 私有方法 ====================
-
-    /**
-     * 构建Redis Key
-     * @param email 邮箱
-     * @return Redis key
-     */
-    private String buildKey(String email) {
-        return MailEnum.REDIS_KEY_PREFIX.getMsg() + email;
-    }
-
-    /**
-     * 构建频率限制的Redis Key
-     * @param email 邮箱
-     * @return Redis key
-     */
-    private String buildFrequencyKey(String email) {
-        return MailEnum.REDIS_KEY_PREFIX.getMsg() + "lock:" + email;
-    }
-
-    /**
-     * 构建邮件主题
-     */
-    private String buildEmailSubject(String businessType) {
-        switch (businessType) {
-            case EmailBusinessType.USER_REGISTER:
-                return "账号注册验证码";
-            case EmailBusinessType.RESET_PASSWORD:
-                return "密码重置验证码";
-            case EmailBusinessType.USER_LOGIN:
-                return "登录验证码";
-            case EmailBusinessType.CHANGE_EMAIL:
-                return "修改邮箱验证码";
-            case EmailBusinessType.BIND_EMAIL:
-                return "绑定邮箱验证码";
-            case EmailBusinessType.UNBIND_EMAIL:
-                return "解绑邮箱验证码";
-            case EmailBusinessType.PAYMENT_VERIFY:
-                return "支付验证码";
-            case EmailBusinessType.IDENTITY_VERIFY:
-                return "身份验证码";
-            case EmailBusinessType.SECURITY_OPERATION:
-                return "安全操作验证码";
-            case EmailBusinessType.TEST:
-                return "测试验证码";
-            default:
-                return "邮箱验证码";
-        }
-    }
-
-    /**
-     * 获取操作描述
-     */
-    private String getOperationDescription(String businessType) {
-        switch (businessType) {
-            case EmailBusinessType.USER_REGISTER:
-                return "账号注册";
-            case EmailBusinessType.RESET_PASSWORD:
-                return "密码重置";
-            case EmailBusinessType.USER_LOGIN:
-                return "登录验证";
-            case EmailBusinessType.CHANGE_EMAIL:
-                return "修改邮箱";
-            case EmailBusinessType.BIND_EMAIL:
-                return "绑定邮箱";
-            case EmailBusinessType.UNBIND_EMAIL:
-                return "解绑邮箱";
-            case EmailBusinessType.PAYMENT_VERIFY:
-                return "支付验证";
-            case EmailBusinessType.IDENTITY_VERIFY:
-                return "身份验证";
-            case EmailBusinessType.SECURITY_OPERATION:
-                return "安全操作";
-            case EmailBusinessType.TEST:
-                return "测试";
-            default:
-                return "邮箱验证";
-        }
-    }
-
-    /**
-     * 构建邮件内容
-     */
-    private String buildEmailContent(String code, String businessType) {
-        String operation = getOperationDescription(businessType);
-
-        String emailTemplate = """
-            <h2 style="margin: 5px 0px; ">
-                <font color="#333333" style="line-height: 20px; ">
-                    <font style="line-height: 22px; " size="4">
-                        尊敬的用户：</font>
-                </font>
-            </h2>
-            <p>您好！感谢您使用房价预测系统，您正在进行%s操作，验证码为：<font color="#ff8c00">%s</font>，有效期5分钟，请尽快填写验证码完成操作！</p><br>
-            <div style="width:100%%;margin:0 auto;">
-                <div style="padding:10px 10px 0;border-top:1px solid #ccc;color:#747474;margin-bottom:20px;line-height:1.3em;font-size:12px;">
-                    <p>房价预测系统</p>
-                    <p>联系我们：15078314216</p>
-                    <br>
-                    <p>此为系统邮件，请勿回复</p>
-                </div>
-            </div>
-        """;
-        return String.format(emailTemplate, operation, code, operation.toLowerCase(), code);
-    }
-
-    /**
-     * 检查发送频率
-     */
-    private boolean checkSendFrequency(String email) {
-        String lockKey = buildFrequencyKey(email);
-        Boolean hasKey = redisTemplate.hasKey(lockKey);
-        return hasKey != null && hasKey;
     }
 }
