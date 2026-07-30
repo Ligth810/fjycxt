@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.common.utils.MailUtil;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
@@ -130,7 +131,7 @@ public class EmailServiceImpl implements EmailService {
         userMapper.updateById(user);
         // 验证成功后删除验证码（防止重复使用）
         stringRedisTemplate.delete(redisKey);
-        String logStr = "[" + now + "]" + userType.getTypeName()+username  + "修改了邮箱信息";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userType.getTypeName()+username  + "修改了邮箱信息";
         logUtils.insertLog(id,username,logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("修改邮箱成功");
     }
@@ -163,7 +164,7 @@ public class EmailServiceImpl implements EmailService {
 
         // 验证成功后删除验证码
         stringRedisTemplate.delete(redisKey);
-        String logStr = "[" + now + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
         logUtils.insertLog(id, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("解绑邮箱成功");
     }
@@ -192,7 +193,7 @@ public class EmailServiceImpl implements EmailService {
         user.setUpdateTime(now);
         userMapper.updateById(user);
         stringRedisTemplate.delete(redisKey);
-        String logStr = "[" + now + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
     }

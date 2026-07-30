@@ -3,10 +3,7 @@ package com.fjycxt.service.impl;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.fjycxt.common.utils.JwtUtil;
-import com.fjycxt.common.utils.LogUtils;
-import com.fjycxt.common.utils.PhoneLoginUtil;
-import com.fjycxt.common.utils.ThreadLocalUtil;
+import com.fjycxt.common.utils.*;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserDo;
@@ -180,7 +177,7 @@ public class SmsServiceImpl implements SmsService {
         user.setLastLoginTime(now);
         userMapper.updateById(user);
 
-        String logStr = "[" + now + "]" + user.getUsername() + "使用手机号登录系统";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + user.getUsername() + "使用手机号登录系统";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
         return Result.success("登录成功", jwtToken);
     }
@@ -229,7 +226,7 @@ public class SmsServiceImpl implements SmsService {
         currentUser.setUpdateTime(now);
         userMapper.updateById(currentUser);
 
-        String logStr = "[" + now + "]" + currentUser.getUsername() + "绑定了手机号";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + currentUser.getUsername() + "绑定了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号绑定成功");
     }
@@ -273,7 +270,7 @@ public class SmsServiceImpl implements SmsService {
         userMapper.updateById(currentUser);
 
         // 7. 记录操作日志
-        String logStr = "[" + new Date() + "]" + currentUser.getUsername() + "解绑了手机号";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + currentUser.getUsername() + "解绑了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号解绑成功");
     }
@@ -305,7 +302,7 @@ public class SmsServiceImpl implements SmsService {
         user.setUpdateTime(now);
         userMapper.updateById(user);
         stringRedisTemplate.delete(key);
-        String logStr = "[" + new Date() + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
     }

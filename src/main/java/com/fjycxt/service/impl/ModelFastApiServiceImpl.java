@@ -1,5 +1,6 @@
 package com.fjycxt.service.impl;
 
+import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
@@ -130,7 +131,9 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+username  + "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+dto.getMonths()+"个月的"+"房价走势";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
+                "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+
+                dto.getMonths()+"个月的"+"房价走势";
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict");
     }
 }

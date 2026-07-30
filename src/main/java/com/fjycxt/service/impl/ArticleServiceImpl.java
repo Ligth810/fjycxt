@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
 import com.fjycxt.mapper.UserMapper;
@@ -71,7 +72,7 @@ public class ArticleServiceImpl implements ArticleService {
         article.setCreateTime(new Date());
         article.setUpdateTime(new Date());
         article.setId(UUID.randomUUID().toString());
-        String logStr = "[" + new Date() + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.insert(article);
         return Result.success("添加成功");
@@ -92,7 +93,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (article.getState().equals("已发布")) {
             return Result.error("不能删除已发布文章");
         }
-        String logStr = "[" + new Date() + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         article.setDeleted(1L);
         articleMapper.updateById(article);
@@ -111,7 +112,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
-        String logStr = "[" + new Date() + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         article.setDeleted(0L);
         articleMapper.updateById(article);
@@ -130,7 +131,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
-        String logStr = "[" + new Date() + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.deleteById(id);
         return Result.success("删除成功");
@@ -150,7 +151,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
         BeanUtils.copyProperties(dto, article);
         article.setUpdateTime(new Date());
-        String logStr = "[" + new Date() + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("修改成功");
@@ -201,7 +202,7 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDo article = articleMapper.selectById(id);
         article.setState("已发布");
         article.setUploadTime(new Date());
-        String logStr = "[" + new Date() + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("发布成功");
@@ -216,7 +217,7 @@ public class ArticleServiceImpl implements ArticleService {
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         ArticleDo article = articleMapper.selectById(id);
         article.setState("草稿");
-        String logStr = "[" + new Date() + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("取消发布成功");

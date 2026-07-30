@@ -70,8 +70,7 @@ public class UserServiceImpl implements UserService {
 //        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         IPage<GetUserListVo> page = pageParam.build();
         // 获取分页数据
-        IPage<GetUserListVo> resultPage = userMapper.getUserList(page, dto);
-        return resultPage;
+        return userMapper.getUserList(page, dto);
     }
 
     @Override
@@ -79,8 +78,7 @@ public class UserServiceImpl implements UserService {
         // 创建分页对象
 //        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         // 获取分页数据
-        IPage<GetUserListVo> resultPage = userMapper.getUserRecycleList(pageParam.build(), dto);
-        return resultPage;
+        return userMapper.getUserRecycleList(pageParam.build(), dto);
     }
 
     @Override
@@ -142,7 +140,7 @@ public class UserServiceImpl implements UserService {
         valueOperations.set(jwtToken, jwtToken, 12, TimeUnit.HOURS);
 
         // 更新最后登录时间
-        String logStr = "[" + new Date() + "]" + dto.getUsername() + "登录系统";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + dto.getUsername() + "登录系统";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login");
         return Result.success("登录成功",jwtToken);
     }
@@ -201,7 +199,7 @@ public class UserServiceImpl implements UserService {
         user.setCreateTime(now);
         user.setUpdateTime(now);
         user.setUserTypeDm(userTypeDm);
-        String logStr = "[" + now + "]" + dto.getUsername() + "完成用户注册";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + dto.getUsername() + "完成用户注册";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
         userMapper.insert(user);
         return Result.success("注册成功");
@@ -253,7 +251,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.deleteById(id);
         commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
@@ -270,7 +268,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         user.setDeleted(0L);
         userMapper.updateById(user);
@@ -286,7 +284,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm <=user.getUserTypeDm()) {
             return Result.error("您没有权限");
         }
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         user.setDeleted(1L);
         userMapper.updateById(user);
@@ -322,7 +320,7 @@ public class UserServiceImpl implements UserService {
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
-        String logStr = "[" + now + "]" +"用户"+claims.get("username") + "修改密码";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" +"用户"+claims.get("username") + "修改密码";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
         userMapper.updateById(user);
         // 密码修改成功后，使当前token失效
@@ -354,7 +352,7 @@ public class UserServiceImpl implements UserService {
         UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
         logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("设置成功");
@@ -375,7 +373,7 @@ public class UserServiceImpl implements UserService {
         UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
-        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
         logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("撤销成功");
@@ -418,7 +416,7 @@ public class UserServiceImpl implements UserService {
 
             // 记录操作日志
             String logStr = String.format("[%s]管理员 %s 重置了用户 %s 的登录失败次数（用户名和手机号）",
-                    new Date(), adminUsername, username);
+                    DateUtils.formatDateTime(new Date()), adminUsername, username);
             logUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
             return Result.success("已成功重置用户 " + username + " 的登录失败次数");
         } catch (Exception e) {
@@ -462,7 +460,7 @@ public class UserServiceImpl implements UserService {
             user.setUpdateTime(now);
             user.setUserTypeDm(userTypeDm);
             user.setUserTypeName(userTypeUser.getTypeName());
-            String logStr = "[" + now + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
             logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
             userMapper.insert(user);
             return Result.success("添加用户成功");
@@ -494,7 +492,7 @@ public class UserServiceImpl implements UserService {
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
         user.setUpdateTime(now);
-        String logStr = "[" + now + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
         logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("重置用户密码成功");
@@ -510,7 +508,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("您没有权限");
         }
         user.setDisable(1L);
-        String logStr = "[" + new Date() + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("禁用用户成功");
@@ -526,7 +524,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("您没有权限");
         }
         user.setDisable(0L);
-        String logStr = "[" + new Date() + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("取消禁用用户成功");
