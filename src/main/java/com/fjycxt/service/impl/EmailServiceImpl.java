@@ -21,6 +21,7 @@ import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
@@ -41,38 +42,35 @@ public class EmailServiceImpl implements EmailService {
     private LogUtils logUtils;
 
     @Resource
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+
+    @Resource
     private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Result<String> sendVerificationCode(EmailCodeRequest request) {
-        try {
-            String email = request.getEmail();
-            String businessType = StrUtil.isNotBlank(request.getBusinessType()) ? request.getBusinessType() : EmailBusinessType.DEFAULT;
-            // 检查发送频率 - 如果需要保留，可以基于邮箱限制
-            String lockKey = MailUtil.buildFrequencyKey(email);
-            if (stringRedisTemplate.hasKey(lockKey)) {
-                return Result.error("发送过于频繁，请稍后再试");
-            }
-            // 生成验证码
+        String email = request.getEmail();
+        String businessType = StrUtil.isNotBlank(request.getBusinessType()) ? request.getBusinessType() : EmailBusinessType.DEFAULT;
+        // 检查发送频率 - 如果需要保留，可以基于邮箱限制
+        String lockKey = MailUtil.buildFrequencyKey(email);
+        if (stringRedisTemplate.hasKey(lockKey)) {
+            return Result.error("发送过于频繁，请稍后再试");
+        }
+        // 生成验证码
+        threadPoolTaskExecutor.submit(() -> {
             String code = RandomUtil.randomNumbers(6);
             // 构建邮件内容
             String emailContent = MailUtil.buildEmailContent(code, businessType);
             String emailSubject = MailUtil.buildEmailSubject(businessType);
             // 发送邮件
-            String messageId = MailUtils.sendHtml(email, emailSubject, emailContent);
-            if (StrUtil.isNotBlank(messageId)) {
-                // 保存验证码到Redis
-                String redisKey = MailUtil.buildKey(email);
-                stringRedisTemplate.opsForValue().set(redisKey, code, 5, TimeUnit.MINUTES);
-                // 设置发送频率限制
-                stringRedisTemplate.opsForValue().set(MailUtil.buildFrequencyKey(email), "1", 1, TimeUnit.MINUTES);
-                return Result.success("验证码发送成功");
-            } else {
-                return Result.error("验证码发送失败");
-            }
-        } catch (Exception e) {
-            return Result.error("系统异常，请稍后重试", e.getMessage());
-        }
+            MailUtils.sendHtml(email, emailSubject, emailContent);
+            // 保存验证码到Redis
+            String redisKey = MailUtil.buildKey(email);
+            stringRedisTemplate.opsForValue().set(redisKey, code, 5, TimeUnit.MINUTES);
+            // 设置发送频率限制
+            stringRedisTemplate.opsForValue().set(MailUtil.buildFrequencyKey(email), "1", 1, TimeUnit.MINUTES);
+        });
+        return Result.success("验证码已发送");
     }
 
     @Override
