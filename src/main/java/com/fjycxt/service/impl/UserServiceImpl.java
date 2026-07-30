@@ -5,7 +5,6 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.fjycxt.common.enums.ResetPasswordEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -33,6 +32,7 @@ import org.springframework.util.StringUtils;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -130,7 +130,7 @@ public class UserServiceImpl implements UserService {
         passwordLoginUtil.clearLoginFailureCount(dto.getUsername());
 
         // 6. 原有的登录成功逻辑
-        Map<String, Object> claims = new HashMap<>();
+        Map<String, Object> claims = new ConcurrentHashMap<>();
         claims.put("id", user.getId());
         claims.put("userTypeDm", user.getUserTypeDm());
         claims.put("username", user.getUsername());
@@ -141,16 +141,7 @@ public class UserServiceImpl implements UserService {
         valueOperations.set(jwtToken, jwtToken, 12, TimeUnit.HOURS);
 
         // 更新最后登录时间
-        Date now = new Date();
-        user.setLastLoginTime(now);
-        userMapper.updateById(user);
-
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + dto.getUsername() + "登录系统";
-
-        // 插入登录日志
+        String logStr = "[" + new Date() + "]" + dto.getUsername() + "登录系统";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login");
         return Result.success("登录成功",jwtToken);
     }
@@ -209,11 +200,7 @@ public class UserServiceImpl implements UserService {
         user.setCreateTime(now);
         user.setUpdateTime(now);
         user.setUserTypeDm(userTypeDm);
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + dto.getUsername() + "完成用户注册";
-        // 插入日志记录
+        String logStr = "[" + now + "]" + dto.getUsername() + "完成用户注册";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
         userMapper.insert(user);
         return Result.success("注册成功");
@@ -265,11 +252,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.deleteById(id);
         commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
@@ -286,11 +269,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         user.setDeleted(0L);
         userMapper.updateById(user);
@@ -306,11 +285,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm <=user.getUserTypeDm()) {
             return Result.error("您没有权限");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
         user.setDeleted(1L);
         userMapper.updateById(user);
@@ -346,10 +321,7 @@ public class UserServiceImpl implements UserService {
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" +"用户"+claims.get("username") + "修改密码";
+        String logStr = "[" + now + "]" +"用户"+claims.get("username") + "修改密码";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
         userMapper.updateById(user);
         // 密码修改成功后，使当前token失效
@@ -381,11 +353,7 @@ public class UserServiceImpl implements UserService {
         UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
         logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("设置成功");
@@ -406,11 +374,7 @@ public class UserServiceImpl implements UserService {
         UserTypeDo userType= userTypeMapper.selectById(userTypeDm);
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
         logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("撤销成功");
@@ -452,15 +416,9 @@ public class UserServiceImpl implements UserService {
             }
 
             // 记录操作日志
-            Date now = new Date();
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-            String formattedTime = sdf.format(now);
             String logStr = String.format("[%s]管理员 %s 重置了用户 %s 的登录失败次数（用户名和手机号）",
-                    formattedTime, adminUsername, username);
-
-            logUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(),
-                    userType.getTypeName(), "system");
-
+                    new Date(), adminUsername, username);
+            logUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
             return Result.success("已成功重置用户 " + username + " 的登录失败次数");
         } catch (Exception e) {
             return Result.error("重置用户登录失败次数失败");
@@ -503,9 +461,7 @@ public class UserServiceImpl implements UserService {
             user.setUpdateTime(now);
             user.setUserTypeDm(userTypeDm);
             user.setUserTypeName(userTypeUser.getTypeName());
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-            String formattedTime = sdf.format(now);
-            String logStr = "[" + formattedTime + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
+            String logStr = "[" + now + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
             logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
             userMapper.insert(user);
             return Result.success("添加用户成功");
@@ -536,11 +492,8 @@ public class UserServiceImpl implements UserService {
         }
         Date now = new Date();
         user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
-//        user.setPassword(password);
         user.setUpdateTime(now);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
+        String logStr = "[" + now + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
         logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("重置用户密码成功");
@@ -556,9 +509,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("您没有权限");
         }
         user.setDisable(1L);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(new Date());
-        String logStr = "[" + formattedTime + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
+        String logStr = "[" + new Date() + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("禁用用户成功");
@@ -574,9 +525,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("您没有权限");
         }
         user.setDisable(0L);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(new Date());
-        String logStr = "[" + formattedTime + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
+        String logStr = "[" + new Date() + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("取消禁用用户成功");

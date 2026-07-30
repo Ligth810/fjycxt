@@ -71,12 +71,7 @@ public class ArticleServiceImpl implements ArticleService {
         article.setCreateTime(new Date());
         article.setUpdateTime(new Date());
         article.setId(UUID.randomUUID().toString());
-
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.insert(article);
         return Result.success("添加成功");
@@ -97,11 +92,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (article.getState().equals("已发布")) {
             return Result.error("不能删除已发布文章");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         article.setDeleted(1L);
         articleMapper.updateById(article);
@@ -120,11 +111,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         article.setDeleted(0L);
         articleMapper.updateById(article);
@@ -143,11 +130,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.deleteById(id);
         return Result.success("删除成功");
@@ -167,11 +150,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
         BeanUtils.copyProperties(dto, article);
         article.setUpdateTime(new Date());
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("修改成功");
@@ -222,11 +201,7 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDo article = articleMapper.selectById(id);
         article.setState("已发布");
         article.setUploadTime(new Date());
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("发布成功");
@@ -241,11 +216,7 @@ public class ArticleServiceImpl implements ArticleService {
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         ArticleDo article = articleMapper.selectById(id);
         article.setState("草稿");
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + new Date() + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("取消发布成功");

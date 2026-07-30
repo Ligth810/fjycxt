@@ -125,16 +125,12 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
     }
 
     private void logInsert(PredictDto dto){
-        Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id= (String) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
-        String logStr = "[" + formattedTime + "]" + userTypeAdmin.getTypeName()+username  + "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+dto.getMonths()+"个月的"+"房价走势";
+        String logStr = "[" + new Date() + "]" + userTypeAdmin.getTypeName()+username  + "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+dto.getMonths()+"个月的"+"房价走势";
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict");
     }
 }

@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fjycxt.common.enums.MailEnum;
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.common.email.constant.EmailBusinessType;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;
@@ -43,15 +44,6 @@ public class EmailServiceImpl implements EmailService {
     @Resource
     private RedisTemplate<String, String> redisTemplate;
 
-    // 验证码有效期（分钟）
-    private static final long CODE_EXPIRE_MINUTES = 5;
-
-    // Redis key 前缀
-    private static final String REDIS_KEY_PREFIX = "email:code:";
-
-    // 发送频率限制（秒）- 如果需要保留频率限制，可以考虑基于IP或邮箱
-    private static final long SEND_INTERVAL_SECONDS = 60;
-
     @Override
     public Result<String> sendVerificationCode(EmailCodeRequest request) {
         try {
@@ -71,10 +63,10 @@ public class EmailServiceImpl implements EmailService {
             if (StrUtil.isNotBlank(messageId)) {
                 // 保存验证码到Redis
                 String redisKey = buildKey(email);
-                redisTemplate.opsForValue().set(redisKey, code, CODE_EXPIRE_MINUTES, TimeUnit.MINUTES);
+                redisTemplate.opsForValue().set(redisKey, code, 5, TimeUnit.MINUTES);
                 // 设置发送频率限制
                 String lockKey = buildFrequencyKey(email);
-                redisTemplate.opsForValue().set(lockKey, "1", SEND_INTERVAL_SECONDS, TimeUnit.SECONDS);
+                redisTemplate.opsForValue().set(lockKey, "1", 1, TimeUnit.MINUTES);
                 return Result.success("验证码发送成功");
             } else {
                 return Result.error("验证码发送失败");
@@ -134,9 +126,6 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("验证码不正确");
         }
         Date now = new Date();
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
         UserDo user = userMapper.selectById(id);
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         user.setEmail(email);
@@ -144,7 +133,7 @@ public class EmailServiceImpl implements EmailService {
         userMapper.updateById(user);
         // 验证成功后删除验证码（防止重复使用）
         redisTemplate.delete(redisKey);
-        String logStr = "[" + formattedTime + "]" + userType.getTypeName()+username  + "修改了邮箱信息";
+        String logStr = "[" + now + "]" + userType.getTypeName()+username  + "修改了邮箱信息";
         logUtils.insertLog(id,username,logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("修改邮箱成功");
     }
@@ -170,8 +159,6 @@ public class EmailServiceImpl implements EmailService {
         }
 
         Date now = new Date();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
 
         // 使用 UpdateWrapper
         LambdaUpdateWrapper<UserDo> updateWrapper = new LambdaUpdateWrapper<>();
@@ -181,7 +168,7 @@ public class EmailServiceImpl implements EmailService {
 
         // 验证成功后删除验证码
         redisTemplate.delete(redisKey);
-        String logStr = "[" + formattedTime + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
+        String logStr = "[" + now + "]" + userType.getTypeName() + username + "解绑了邮箱信息";
         logUtils.insertLog(id, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system");
         return Result.success("解绑邮箱成功");
     }
@@ -209,10 +196,8 @@ public class EmailServiceImpl implements EmailService {
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
         userMapper.updateById(user);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
         redisTemplate.delete(redisKey);
-        String logStr = "[" + formattedTime + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
+        String logStr = "[" + now + "]" + user.getUserTypeName() + user.getUsername() + "通过邮箱重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
     }
@@ -225,7 +210,7 @@ public class EmailServiceImpl implements EmailService {
      * @return Redis key
      */
     private String buildKey(String email) {
-        return REDIS_KEY_PREFIX + email;
+        return MailEnum.REDIS_KEY_PREFIX.getMsg() + email;
     }
 
     /**
@@ -234,7 +219,7 @@ public class EmailServiceImpl implements EmailService {
      * @return Redis key
      */
     private String buildFrequencyKey(String email) {
-        return REDIS_KEY_PREFIX + "lock:" + email;
+        return MailEnum.REDIS_KEY_PREFIX.getMsg() + "lock:" + email;
     }
 
     /**

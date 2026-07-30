@@ -180,12 +180,7 @@ public class SmsServiceImpl implements SmsService {
         user.setLastLoginTime(now);
         userMapper.updateById(user);
 
-        // 创建日期格式化器，精确到毫秒
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + user.getUsername() + "使用手机号登录系统";
-
-        // 插入登录日志
+        String logStr = "[" + now + "]" + user.getUsername() + "使用手机号登录系统";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
         return Result.success("登录成功", jwtToken);
     }
@@ -234,11 +229,7 @@ public class SmsServiceImpl implements SmsService {
         currentUser.setUpdateTime(now);
         userMapper.updateById(currentUser);
 
-        // 8. 记录操作日志
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + currentUser.getUsername() + "绑定了手机号";
-
+        String logStr = "[" + now + "]" + currentUser.getUsername() + "绑定了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号绑定成功");
     }
@@ -282,10 +273,7 @@ public class SmsServiceImpl implements SmsService {
         userMapper.updateById(currentUser);
 
         // 7. 记录操作日志
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
-        String logStr = "[" + formattedTime + "]" + currentUser.getUsername() + "解绑了手机号";
-
+        String logStr = "[" + new Date() + "]" + currentUser.getUsername() + "解绑了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号解绑成功");
     }
@@ -316,10 +304,8 @@ public class SmsServiceImpl implements SmsService {
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
         userMapper.updateById(user);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-        String formattedTime = sdf.format(now);
         stringRedisTemplate.delete(key);
-        String logStr = "[" + formattedTime + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
+        String logStr = "[" + new Date() + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
     }
