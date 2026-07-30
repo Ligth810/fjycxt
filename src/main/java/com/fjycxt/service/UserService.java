@@ -5,6 +5,7 @@ import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -187,4 +188,13 @@ public interface UserService {
      * @return Result<String>
      */
     Result<String> cancelDisableUser(String id);
+
+    /**
+     * @description 根据用户名获取用户信息
+     * @author 黄家力
+     * @date 2026/7/31 00:48
+     * @param username
+     * @return Result<UserInfoByUsernameVo>
+     */
+    Result<UserInfoByUsernameVo> getUserInfoByUsername(String username);
 }

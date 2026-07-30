@@ -6,6 +6,7 @@ import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
 import com.fjycxt.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.constraints.URL;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,5 +86,14 @@ public class UserController {
     public Result updateAvatar(@RequestParam @URL String avatarUrl){
         userService.updateAvatar(avatarUrl);
         return Result.success("更新用户头像成功");
+    }
+
+    @PostMapping("/getUserInfoByUsername")
+    @Operation(summary = "根据用户名获取用户信息")
+    @Parameters({
+            @Parameter(name = "username", description = "用户名")
+    })
+    public Result<UserInfoByUsernameVo> getUserInfoByUsername(String username) {
+        return userService.getUserInfoByUsername(username);
     }
 }

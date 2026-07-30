@@ -17,6 +17,7 @@ import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
+import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
 import com.fjycxt.service.UserService;
 import com.fjycxt.common.utils.*;
@@ -110,7 +111,7 @@ public class UserServiceImpl implements UserService {
         stringRedisTemplate.delete("captcha:" + dto.getCaptchaKey());
 
         // 3. 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(UserDo::getUsername, dto.getUsername());
         UserDo user = userMapper.selectOne(lambdaQueryWrapper);
         if(user == null){
@@ -529,5 +530,13 @@ public class UserServiceImpl implements UserService {
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system");
         userMapper.updateById(user);
         return Result.success("取消禁用用户成功");
+    }
+
+    @Override
+    public Result<UserInfoByUsernameVo> getUserInfoByUsername(String username) {
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
+        UserInfoByUsernameVo userInfoByUsernameVo = new UserInfoByUsernameVo();
+        BeanUtils.copyProperties(user, userInfoByUsernameVo);
+        return Result.success(userInfoByUsernameVo);
     }
 }
