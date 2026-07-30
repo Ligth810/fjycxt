@@ -150,7 +150,7 @@ public class UserServiceImpl implements UserService {
     public void getLineCaptchaStream(HttpServletResponse response) {
         try {
             // 生成验证码
-            LineCaptcha lineCaptcha = CaptchaUtil.createLineCaptcha(200, 100);
+            LineCaptcha lineCaptcha = CaptchaUtil.createLineCaptcha(200, 100,4,20);
             String code = lineCaptcha.getCode();
             String captchaKey = "captcha_" + UUID.randomUUID();
 
