@@ -140,7 +140,10 @@ public class UserServiceImpl implements UserService {
         valueOperations.set(jwtToken, jwtToken, 12, TimeUnit.HOURS);
 
         // 更新最后登录时间
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + dto.getUsername() + "登录系统";
+        Date now = new Date();
+        user.setLastLoginTime(now);
+        userMapper.updateById(user);
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + dto.getUsername() + "登录系统";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login");
         return Result.success("登录成功",jwtToken);
     }

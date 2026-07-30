@@ -177,7 +177,7 @@ public class SmsServiceImpl implements SmsService {
         user.setLastLoginTime(now);
         userMapper.updateById(user);
 
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + user.getUsername() + "使用手机号登录系统";
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + user.getUsername() + "使用手机号登录系统";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
         return Result.success("登录成功", jwtToken);
     }
@@ -226,7 +226,7 @@ public class SmsServiceImpl implements SmsService {
         currentUser.setUpdateTime(now);
         userMapper.updateById(currentUser);
 
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + currentUser.getUsername() + "绑定了手机号";
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + currentUser.getUsername() + "绑定了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号绑定成功");
     }
@@ -270,7 +270,7 @@ public class SmsServiceImpl implements SmsService {
         userMapper.updateById(currentUser);
 
         // 7. 记录操作日志
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + currentUser.getUsername() + "解绑了手机号";
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + currentUser.getUsername() + "解绑了手机号";
         logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system");
         return Result.success("手机号解绑成功");
     }
@@ -302,7 +302,7 @@ public class SmsServiceImpl implements SmsService {
         user.setUpdateTime(now);
         userMapper.updateById(user);
         stringRedisTemplate.delete(key);
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system");
         return Result.success("重置密码成功");
     }

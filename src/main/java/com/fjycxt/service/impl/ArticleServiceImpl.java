@@ -65,14 +65,15 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("文章已存在");
         }
         ArticleDo article = new ArticleDo();
+        Date now = new Date();
         BeanUtils.copyProperties(dto, article);
         article.setUserId(id);
         article.setState("草稿");
         article.setUsername(username);
-        article.setCreateTime(new Date());
-        article.setUpdateTime(new Date());
+        article.setCreateTime(now);
+        article.setUpdateTime(now);
         article.setId(UUID.randomUUID().toString());
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.insert(article);
         return Result.success("添加成功");
@@ -150,8 +151,9 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("您没有修改权限");
         }
         BeanUtils.copyProperties(dto, article);
-        article.setUpdateTime(new Date());
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
+        Date now = new Date();
+        article.setUpdateTime(now);
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("修改成功");
@@ -201,8 +203,9 @@ public class ArticleServiceImpl implements ArticleService {
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
         ArticleDo article = articleMapper.selectById(id);
         article.setState("已发布");
-        article.setUploadTime(new Date());
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
+        Date now = new Date();
+        article.setUploadTime(now);
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
         articleMapper.updateById(article);
         return Result.success("发布成功");
