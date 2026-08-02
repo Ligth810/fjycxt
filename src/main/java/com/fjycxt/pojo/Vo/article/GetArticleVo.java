@@ -13,6 +13,9 @@ public class GetArticleVo implements Serializable {
     @Schema(description = "文章id")
     private String id;
 
+    @Schema(description = "用户名")
+    private String username;
+
     @Schema(description = "标题")
     private String title;
 

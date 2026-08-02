@@ -5,7 +5,8 @@
     <select id="selectCommentListByArticleId" resultType="com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo">
         SELECT
             c.*,
-            u.name
+            u.name,
+            u.username
         FROM Comment c
         LEFT JOIN user u ON c.user_id = u.id
         WHERE c.article_id = #{articleId}

@@ -20,6 +20,9 @@ public class GetCommentListByArticleIdVo implements Serializable {
     @Schema(description = "评论人id")
     private String userId;
 
-    @Schema(description = "评论人")
+    @Schema(description = "评论人昵称")
     private String name;
+
+    @Schema(description = "评论人用户名")
+    private String username;
 }

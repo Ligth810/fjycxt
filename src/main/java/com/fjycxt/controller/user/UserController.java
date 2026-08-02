@@ -93,7 +93,7 @@ public class UserController {
     @Parameters({
             @Parameter(name = "username", description = "用户名")
     })
-    public Result<UserInfoByUsernameVo> getUserInfoByUsername(String username) {
+    public Result<UserInfoByUsernameVo> getUserInfoByUsername(@Valid @NotBlank(message = "用户名不能为空") String username) {
         return userService.getUserInfoByUsername(username);
     }
 }
