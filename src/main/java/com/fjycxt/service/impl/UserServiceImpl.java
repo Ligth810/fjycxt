@@ -554,9 +554,13 @@ public class UserServiceImpl implements UserService {
         Map<String, Object> claims;
         claims = JwtUtil.parseToken(cleanToken);
         String username = (String) claims.get("username");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
         if (user == null) {
             return Result.error("用户不存在");
+        }
+        if (typeDmAdmin == 3) {
+            return Result.error("您是超级管理员，不能注销账号！");
         }
         if (!BCrypt.checkpw(password, user.getPassword())) {
             return Result.error("密码错误");
@@ -586,9 +590,13 @@ public class UserServiceImpl implements UserService {
         Map<String, Object> claims;
         claims = JwtUtil.parseToken(cleanToken);
         String username = (String) claims.get("username");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
         if (user == null) {
             return Result.error("用户不存在");
+        }
+        if (typeDmAdmin == 3) {
+            return Result.error("您是超级管理员，不能注销账号！");
         }
         String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + phone;
         ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
