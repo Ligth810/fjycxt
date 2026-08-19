@@ -19,7 +19,7 @@ public class UpdatePasswordDto implements Serializable {
 
     @Schema(description = "新密码")
     @NotBlank(message = "新密码不能为空")
-    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含字母、数字和特殊字符(@$!%*?&)")
+    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含大写字母、小写字母、数字和特殊字符(@$!%*?&)")
     private String newPassword;
 
     @Schema(description = "确认密码")

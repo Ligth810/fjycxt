@@ -1,6 +1,7 @@
 package com.fjycxt.pojo.Dto.sms;
 
 
+import com.fjycxt.common.utils.RegexConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -14,11 +15,12 @@ public class BindPhoneDto implements Serializable {
     private static final long serialVersionUID = -1L;
 
     @NotBlank(message = "手机号不能为空")
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
+    @Pattern(regexp = RegexConstants.PHONE, message = "手机号格式不正确")
     @Schema(description = "phone")
     private String phone;
 
     @Schema(description = "验证码")
     @NotBlank(message = "验证码不能为空")
+    @Pattern(regexp = RegexConstants.PHONE_CODE, message = "验证码格式错误")
     private String code;
 }

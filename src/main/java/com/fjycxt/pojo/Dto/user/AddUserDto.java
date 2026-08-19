@@ -24,7 +24,7 @@ public class AddUserDto implements Serializable {
     @NotBlank(message = "密码不能为空")
     @Size(min = 8, message = "密码长度不能少于8位")
     @Size(max = 20, message = "密码长度不能超过20位")
-    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含字母、数字和特殊字符(@$!%*?&)")
+    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含大写字母、小写字母、数字和特殊字符(@$!%*?&)")
     private String password;
 
     @Schema(description = "性别")
