@@ -68,8 +68,7 @@ public class UserController {
     @PostMapping("/updateInfo")
     @Operation(summary = "更新用户信息")
     public Result<String> updateInfo(@Valid @RequestBody UpdateInfoDto dto) {
-        userService.updateUserInfo(dto);
-        return Result.success("更新用户信息成功");
+        return userService.updateUserInfo(dto);
     }
 
     @PostMapping("/updatePassword")
@@ -95,5 +94,30 @@ public class UserController {
     })
     public Result<UserInfoByUsernameVo> getUserInfoByUsername(@Valid @NotBlank(message = "用户名不能为空") String username) {
         return userService.getUserInfoByUsername(username);
+    }
+
+    @PostMapping("/deleteByPassword")
+    @Operation(summary = "密码注销账号")
+    @Parameters({
+            @Parameter(name = "password", description = "密码"),
+            @Parameter(name = "code", description = "验证码")
+    })
+    public Result<String> deleteUser(@Valid @NotBlank(message = "请输入密码") String password,
+                                    @Valid @NotBlank(message = "请输入验证码") String captcha,
+                                    String captchaKey,
+                                    @RequestHeader("Authorization") String token) {
+        return userService.deleteByPassword(password, captcha, captchaKey, token);
+    }
+
+    @PostMapping("/deleteByPhone")
+    @Operation(summary = "手机注销账号")
+    @Parameters({
+            @Parameter(name = "phone", description = "手机号"),
+            @Parameter(name = "code", description = "验证码")
+    })
+    public Result<String> deleteUserByPhone(@Valid @NotBlank(message = "请输入手机号") String phone,
+                                           @Valid @NotBlank(message = "请输入验证码") String captcha,
+                                           @RequestHeader("Authorization") String token) {
+        return userService.deleteByPhone(phone, captcha, token);
     }
 }

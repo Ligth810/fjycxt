@@ -197,4 +197,22 @@ public interface UserService {
      * @return Result<UserInfoByUsernameVo>
      */
     Result<UserInfoByUsernameVo> getUserInfoByUsername(String username);
+
+    /**
+     * @description 密码注销账号
+     * @author 黄家力
+     * @date 2026/8/19 14:37
+     * @param password, captcha, captchaKey, token
+     * @return Result<String>
+     */
+    Result<String> deleteByPassword(String password, String captcha, String captchaKey, String token);
+
+    /**
+     * @description 短信注销账号
+     * @author 黄家力
+     * @date 2026/8/19 14:37
+     * @param code, token
+     * @return Result<String>
+     */
+    Result<String> deleteByPhone(String phone, String code, String token);
 }

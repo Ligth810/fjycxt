@@ -4,6 +4,7 @@ import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.fjycxt.common.enums.SmsEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -26,6 +27,7 @@ import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -62,6 +64,9 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private ResetPasswordConfig resetPasswordConfig;
+
+    @Resource
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
     public IPage<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
@@ -253,11 +258,13 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
-        userMapper.deleteById(id);
-        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
-        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, id));
+        threadPoolTaskExecutor.execute(() -> {
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
+            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system");
+            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
+            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, id));
+            userMapper.deleteById(id);
+        });
         return Result.success("删除用户成功");
     }
 
@@ -538,5 +545,69 @@ public class UserServiceImpl implements UserService {
         UserInfoByUsernameVo userInfoByUsernameVo = new UserInfoByUsernameVo();
         BeanUtils.copyProperties(user, userInfoByUsernameVo);
         return Result.success(userInfoByUsernameVo);
+    }
+
+    @Override
+    public Result<String> deleteByPassword(String password, String captcha, String captchaKey, String token) {
+        // 从token中解析用户名
+        String cleanToken = token.replace("Bearer ", "").trim();
+        Map<String, Object> claims;
+        claims = JwtUtil.parseToken(cleanToken);
+        String username = (String) claims.get("username");
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        if (!BCrypt.checkpw(password, user.getPassword())) {
+            return Result.error("密码错误");
+        }
+        String storedCaptcha = stringRedisTemplate.opsForValue().get("captcha:" + captchaKey);
+        if (storedCaptcha == null) {
+            return Result.error("验证码已过期");
+        }
+        if (!captcha.equalsIgnoreCase(storedCaptcha)) {
+            return Result.error("验证码错误");
+        }
+        stringRedisTemplate.delete("captcha:" + captchaKey);
+        threadPoolTaskExecutor.execute(() -> {
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
+            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system");
+            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
+            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
+            userMapper.deleteById(user.getId());
+        });
+        return Result.success("注销账户成功");
+    }
+
+    @Override
+    public Result<String> deleteByPhone(String phone, String code, String token) {
+        // 从token中解析用户名
+        String cleanToken = token.replace("Bearer ", "").trim();
+        Map<String, Object> claims;
+        claims = JwtUtil.parseToken(cleanToken);
+        String username = (String) claims.get("username");
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + phone;
+        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
+        String storedCode = valueOperations.get(key);
+        if (storedCode == null) {
+            return Result.error("验证码已过期");
+        }
+        if (!code.equals(storedCode)) {
+            // 验证码错误，处理失败计数
+            return Result.error("验证码错误");
+        }
+        stringRedisTemplate.delete(key);
+        threadPoolTaskExecutor.execute(() -> {
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
+            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system");
+            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
+            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
+            userMapper.deleteById(user.getId());
+        });
+        return Result.success("注销账户成功");
     }
 }
