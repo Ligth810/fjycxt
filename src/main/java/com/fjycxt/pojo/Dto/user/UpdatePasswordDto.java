@@ -1,5 +1,6 @@
 package com.fjycxt.pojo.Dto.user;
 
+import com.fjycxt.common.utils.RegexConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -18,7 +19,7 @@ public class UpdatePasswordDto implements Serializable {
 
     @Schema(description = "新密码")
     @NotBlank(message = "新密码不能为空")
-    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$", message = "新密码必须包含字母、数字和特殊字符(@$!%*?&)，且长度不少于8位")
+    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含字母、数字和特殊字符(@$!%*?&)")
     private String newPassword;
 
     @Schema(description = "确认密码")
