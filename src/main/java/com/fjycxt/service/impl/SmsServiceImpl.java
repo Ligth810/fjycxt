@@ -3,6 +3,7 @@ package com.fjycxt.service.impl;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fjycxt.common.enums.SmsEnum;
 import com.fjycxt.common.utils.*;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
@@ -55,14 +56,10 @@ public class SmsServiceImpl implements SmsService {
     @Resource
     private PhoneLoginUtil phoneLoginUtil;
 
-    // 统一使用相同的前缀风格
-    private static final String PREFIX_VERIFICATION_CODE = "auth:verification:code:";      // 验证码存储
-    private static final String PREFIX_VERIFICATION_CODE_FREQUENCY = "auth:verification:freq:"; // 频率限制
-
     @Override
     public Result<String> sendCode(String phone) {
         // 1. 检查是否频繁发送（1分钟内）
-        String frequencyKey = PREFIX_VERIFICATION_CODE_FREQUENCY + phone; // 用于频率限制的key
+        String frequencyKey = SmsEnum.PREFIX_VERIFICATION_CODE_FREQUENCY.getMsg() + phone; // 用于频率限制的key
         boolean isFrequent = Boolean.TRUE.equals(stringRedisTemplate.hasKey(frequencyKey));
         if (isFrequent) {
             // 获取剩余时间
@@ -74,7 +71,7 @@ public class SmsServiceImpl implements SmsService {
         String verificationCode = RandomUtil.randomNumbers(6);
 
         // 3. 删除该手机号之前的所有验证码记录
-        String codeKey = PREFIX_VERIFICATION_CODE + phone;
+        String codeKey = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + phone;
         stringRedisTemplate.delete(codeKey);
 //        try {
 //            // 3. 同步发送短信
@@ -140,7 +137,7 @@ public class SmsServiceImpl implements SmsService {
         }
 
         // 从Redis获取验证码
-        String key = PREFIX_VERIFICATION_CODE + dto.getPhone();
+        String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + dto.getPhone();
         String storedCode = valueOperations.get(key);
         if (storedCode == null) {
             return Result.error("验证码已过期");
@@ -153,7 +150,7 @@ public class SmsServiceImpl implements SmsService {
         stringRedisTemplate.delete(key);
 
         // 删除频率限制的key
-        String frequencyKey = PREFIX_VERIFICATION_CODE_FREQUENCY + dto.getPhone();
+        String frequencyKey = SmsEnum.PREFIX_VERIFICATION_CODE_FREQUENCY.getMsg() + dto.getPhone();
         stringRedisTemplate.delete(frequencyKey);
 
         // 验证码正确，清除错误计数
@@ -198,7 +195,7 @@ public class SmsServiceImpl implements SmsService {
         }
 
         // 4. 从Redis获取验证码并验证
-        String key = PREFIX_VERIFICATION_CODE + dto.getPhone();
+        String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + dto.getPhone();
         String storedCode = valueOperations.get(key);
         if (storedCode == null) {
             return Result.error("验证码已过期，请重新获取");
@@ -249,7 +246,7 @@ public class SmsServiceImpl implements SmsService {
         }
 
         // 4. 从Redis获取验证码并验证
-        String key = PREFIX_VERIFICATION_CODE + currentUser.getPhone();
+        String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + currentUser.getPhone();
         String storedCode = valueOperations.get(key);
         if (storedCode == null) {
             return Result.error("验证码已过期，请重新获取");
@@ -284,7 +281,7 @@ public class SmsServiceImpl implements SmsService {
         if (user == null){
             return Result.error("该手机号尚未绑定账号");
         }
-        String key = PREFIX_VERIFICATION_CODE + dto.getPhone();
+        String key = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + dto.getPhone();
         String storedCode = valueOperations.get(key);
         if (storedCode == null) {
             return Result.error("验证码已过期，请重新获取");
