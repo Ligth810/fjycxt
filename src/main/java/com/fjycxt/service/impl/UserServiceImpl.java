@@ -307,9 +307,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("两次输入的新密码不一致");
         }
         // 从token中解析用户名
-        String cleanToken = token.replace("Bearer ", "").trim();
-        Map<String, Object> claims;
-        claims = JwtUtil.parseToken(cleanToken);
+        Map<String,Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
@@ -333,7 +331,7 @@ public class UserServiceImpl implements UserService {
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system");
         userMapper.updateById(user);
         // 密码修改成功后，使当前token失效
-        stringRedisTemplate.delete(cleanToken);
+        stringRedisTemplate.delete(token);
         return Result.success("密码修改成功，请重新登录");
     }
 
@@ -550,9 +548,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> deleteByPassword(String password, String captcha, String captchaKey, String token) {
         // 从token中解析用户名
-        String cleanToken = token.replace("Bearer ", "").trim();
-        Map<String, Object> claims;
-        claims = JwtUtil.parseToken(cleanToken);
+        Map<String, Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
         Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
@@ -586,9 +582,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> deleteByPhone(String phone, String code, String token) {
         // 从token中解析用户名
-        String cleanToken = token.replace("Bearer ", "").trim();
-        Map<String, Object> claims;
-        claims = JwtUtil.parseToken(cleanToken);
+        Map<String, Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
         Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
