@@ -3,7 +3,7 @@
 <mapper namespace="com.fjycxt.mapper.LogMapper">
 
     <select id="getLogPageList" resultType="com.fjycxt.pojo.Vo.log.GetLogPageListVo">
-        select * from log
+        select * from event_log
         where 1=1
         <if test="username != null and username != ''">
             <choose>
@@ -36,7 +36,7 @@
                         SUBSTRING_INDEX(event, '[', -1),
                         ']', 1
                 ) AS full_region
-            FROM log
+            FROM event_log
             WHERE type = 'predict'
               AND event LIKE '%预测了%'
               AND event LIKE '%[%]%'
