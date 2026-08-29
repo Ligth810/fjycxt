@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.Date;
 
 @Data
-@TableName("log")
+@TableName("event_log")
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "系统日志表")
