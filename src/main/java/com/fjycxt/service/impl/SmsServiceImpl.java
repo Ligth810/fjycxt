@@ -73,21 +73,6 @@ public class SmsServiceImpl implements SmsService {
         // 3. 删除该手机号之前的所有验证码记录
         String codeKey = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + phone;
         stringRedisTemplate.delete(codeKey);
-//        try {
-//            // 3. 同步发送短信
-//            String signName = "速通互联验证码";
-//            String templateCode = "100001";
-//            String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);
-//
-//            // 调用短信接口，这里假设sendMessage返回boolean或抛出异常
-//            aliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
-//
-//            // 4. 发送成功存Redis
-//            stringRedisTemplate.opsForValue().set(key, verificationCode, 3, TimeUnit.MINUTES);
-//            return R.ok("验证码发送成功");
-//        } catch (Exception e) {
-//            return R.checkFail("短信发送失败，请稍后重试");
-//        }
         // 4. 异步发送短信
         threadPoolTaskExecutor.submit(() -> {
             String signName = "速通互联验证码";
