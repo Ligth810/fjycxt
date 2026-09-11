@@ -2,7 +2,7 @@ package com.fjycxt.service;
 
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
-import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.CrawlerVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import java.util.List;

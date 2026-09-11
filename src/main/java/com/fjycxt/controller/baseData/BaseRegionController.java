@@ -2,7 +2,7 @@ package com.fjycxt.controller.baseData;
 
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.mapper.BaseRegionMapper;
-import com.fjycxt.pojo.Dto.url.GetUrlDto;
+import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
 import com.fjycxt.service.BaseRegionService;
 import io.swagger.v3.oas.annotations.Operation;

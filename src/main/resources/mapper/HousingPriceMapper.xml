@@ -74,7 +74,7 @@
     </select>
 
     <!-- 查询最高峰值的地区 -->
-    <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo">
+    <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetMostHeightFjAreaVo">
         SELECT
             *
         FROM housing_price
@@ -83,7 +83,7 @@
     </select>
 
     <!-- 查询年份跨度 -->
-    <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.fj.GetYearSpanVo">
+    <select id="getYearSpan" resultType="com.fjycxt.pojo.Vo.housingPrice.GetYearSpanVo">
         SELECT
             MIN(year) AS startYear,
             MAX(year) AS endYear,
@@ -156,7 +156,7 @@
         END
     </select>
 
-    <select id="getMostChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetMostChangeRateAreaVo">
+    <select id="getMostChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetMostChangeRateAreaVo">
         SELECT
             city,
             county,
@@ -167,7 +167,7 @@
         ORDER BY change_rate DESC LIMIT 10
     </select>
 
-    <select id="getLowChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetLowChangeRateAreaVo">
+    <select id="getLowChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLowChangeRateAreaVo">
         SELECT
             city,
             county,
@@ -178,7 +178,7 @@
         ORDER BY change_rate ASC LIMIT 10
     </select>
 
-    <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.fj.GetFjdbVo">
+    <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjdbVo">
         SELECT price
         FROM housing_price
         WHERE province=#{province} and city= #{city} and county= #{county} and town= #{town} and year= #{year} and month= #{month}

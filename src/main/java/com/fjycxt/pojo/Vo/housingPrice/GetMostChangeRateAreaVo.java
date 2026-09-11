@@ -1,13 +1,12 @@
-package com.fjycxt.pojo.Vo.fj;
+package com.fjycxt.pojo.Vo.housingPrice;
 
+import java.io.Serializable;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.io.Serializable;
-
 @Data
 @Schema(description = "获取涨幅最高的地区Vo")
-public class GetLowChangeRateAreaVo implements Serializable {
+public class GetMostChangeRateAreaVo implements Serializable {
 
     private static final long serialVersionUID = -1L;
 

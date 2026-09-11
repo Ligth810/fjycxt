@@ -1,4 +1,4 @@
-package com.fjycxt.pojo.Vo.fj;
+package com.fjycxt.pojo.Vo.housingPrice;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;

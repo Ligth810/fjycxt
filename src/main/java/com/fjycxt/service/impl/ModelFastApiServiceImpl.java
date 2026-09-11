@@ -6,7 +6,7 @@ import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
-import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.CrawlerVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;

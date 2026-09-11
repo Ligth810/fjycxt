@@ -3,7 +3,7 @@ package com.fjycxt.controller.model;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.common.domain.Result;
-import com.fjycxt.pojo.Vo.fj.GetMonthsXlVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.CrawlerVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;

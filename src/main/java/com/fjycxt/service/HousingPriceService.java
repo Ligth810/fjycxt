@@ -3,11 +3,11 @@ package com.fjycxt.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.pojo.Do.HousingPriceDo;
-import com.fjycxt.pojo.Dto.fj.*;
+import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
-import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
-import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
-import com.fjycxt.pojo.Vo.fj.TencentDWFWVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetJgqjzbVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetMostHeightFjAreaVo;
+import com.fjycxt.pojo.Vo.housingPrice.TencentDWFWVo;
 
 import java.util.List;
 

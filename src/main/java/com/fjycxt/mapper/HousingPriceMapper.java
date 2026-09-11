@@ -3,11 +3,11 @@ package com.fjycxt.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.HousingPriceDo;
-import com.fjycxt.pojo.Dto.fj.AddFjDto;
-import com.fjycxt.pojo.Dto.fj.GetFjPageListDto;
-import com.fjycxt.pojo.Dto.fj.GetFjdbDto;
-import com.fjycxt.pojo.Dto.fj.GetJgqjzbDto;
-import com.fjycxt.pojo.Vo.fj.*;
+import com.fjycxt.pojo.Dto.housingPrice.AddFjDto;
+import com.fjycxt.pojo.Dto.housingPrice.GetFjPageListDto;
+import com.fjycxt.pojo.Dto.housingPrice.GetFjdbDto;
+import com.fjycxt.pojo.Dto.housingPrice.GetJgqjzbDto;
+import com.fjycxt.pojo.Vo.housingPrice.*;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -23,7 +23,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/1/2 下午8:51
      * @param dto
-     * @return FjDo
+     * @return HousingPriceDo
      */
     @Select("select * from housing_price where province=#{province} and city=#{city} and county=#{county} and town=#{town} and year=#{year} and month=#{month}")
     HousingPriceDo getFj(AddFjDto dto);
@@ -33,7 +33,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/1/2 下午8:51
      * @param dto
-     * @return FjDo
+     * @return HousingPriceDo
      */
     Page<HousingPriceDo> getFjPageList(Page<HousingPriceDo> page, GetFjPageListDto dto);
 
@@ -42,7 +42,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/3/27 下午8:51
      * @param dto
-     * @return FjDo
+     * @return HousingPriceDo
      */
     List<HousingPriceDo> getFjPageList(@Param("dto") GetFjPageListDto dto);
 
@@ -51,7 +51,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/3/27 下午8:51
      * @param dto
-     * @return FjDo
+     * @return HousingPriceDo
      */
     Page<HousingPriceDo> getFjRecyclePageList(Page<HousingPriceDo> page, GetFjPageListDto dto);
 
@@ -70,7 +70,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @date 2026/3/5 上午9:56
      * @param year
      * @param month
-     * @return
+     * @return List<GetMostHeightFjAreaVo>
      */
     List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month);
 
@@ -80,7 +80,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @date 2026/3/28 下午7:18
      * @param year
      * @param month
-     * @return List<getMostChangeRateAreaVo>
+     * @return List<GetMostChangeRateAreaVo>
      */
     List<GetMostChangeRateAreaVo> getMostChangeRateFjArea(String year, String month);
 
@@ -90,7 +90,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @date 2026/3/28 下午7:18
      * @param year
      * @param month
-     * @return List<getLowChangeRateAreaVo>
+     * @return List<GetLowChangeRateAreaVo>
      */
     List<GetLowChangeRateAreaVo> getLowChangeRateFjArea(String year, String month);
 
@@ -116,7 +116,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @description 获取年份跨度
      * @author 黄家力
      * @date 2026/3/6 上午9:06
-     * @return getYearSpanVo
+     * @return GetYearSpanVo
      */
     GetYearSpanVo getYearSpan();
 

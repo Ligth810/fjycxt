@@ -1,4 +1,4 @@
-package com.fjycxt.pojo.Dto.fj;
+package com.fjycxt.pojo.Dto.housingPrice;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

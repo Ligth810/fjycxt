@@ -2,7 +2,7 @@ package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.fjycxt.pojo.Do.BaseRegionDo;
-import com.fjycxt.pojo.Dto.url.GetUrlDto;
+import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
