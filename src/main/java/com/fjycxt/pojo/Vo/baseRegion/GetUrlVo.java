@@ -1,4 +1,4 @@
-package com.fjycxt.pojo.Vo.url;
+package com.fjycxt.pojo.Vo.baseRegion;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

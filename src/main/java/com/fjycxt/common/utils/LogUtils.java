@@ -1,5 +1,6 @@
 package com.fjycxt.common.utils;
 
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.mapper.LogMapper;
 import com.fjycxt.pojo.Do.LogDo;
 import jakarta.annotation.Resource;
@@ -20,7 +21,7 @@ public class LogUtils {
      * @param userTypeName 用户类型名称
      * @param type 日志类型
      */
-    public void insertLog(String id,String username,String event, Long userTypeDm, String userTypeName, String type) {
+    public void insertLog(String id,String username,String event, Long userTypeDm, String userTypeName, String type,String rate) {
         // 创建日志对象
         LogDo logDo = new LogDo();
         logDo.setId(UUID.randomUUID().toString());
@@ -32,6 +33,11 @@ public class LogUtils {
         logDo.setEvent(event);
         // 设置type，如果为空则默认为"system"
         logDo.setType(type != null && !type.trim().isEmpty() ? type : "system");
+        if (rate != null && !rate.trim().isEmpty()) {
+            logDo.setRate(rate);
+        } else {
+            logDo.setRate(LogRateEnum.INFO.getRate());
+        }
         // 插入日志
         logMapper.insert(logDo);
     }

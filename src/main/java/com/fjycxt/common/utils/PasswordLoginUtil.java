@@ -1,5 +1,6 @@
 package com.fjycxt.common.utils;
 
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
@@ -84,7 +85,7 @@ public class PasswordLoginUtil {
             String formattedTime = sdf.format(now);
             String logStr = "[" + formattedTime + "]" + username + "因密码错误次数过多被锁定";
             UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
-            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(), "login");
+            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.ERROR.getRate());
         } catch (Exception e) {
             e.printStackTrace();
         }

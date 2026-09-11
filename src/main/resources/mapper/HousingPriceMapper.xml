@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.fjycxt.mapper.FjMapper">
+<mapper namespace="com.fjycxt.mapper.HousingPriceMapper">
 
 
-    <select id="getFjPageList" resultType="com.fjycxt.pojo.Do.FjDo">
-        SELECT * FROM fj
+    <select id="getFjPageList" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
+        SELECT * FROM housing_price
         WHERE 1=1 and deleted=0
         <!-- 地区筛选条件 -->
         <if test="dto.province != null and dto.province != ''">
@@ -38,8 +38,8 @@
         ORDER BY province, city, county, town, year DESC, month DESC
     </select>
 
-    <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Do.FjDo">
-        SELECT * FROM fj
+    <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
+        SELECT * FROM housing_price
         WHERE 1=1 and deleted=1
         <!-- 地区筛选条件 -->
         <if test="dto.province != null and dto.province != ''">
@@ -73,143 +73,11 @@
         ORDER BY province, city, county, town, year DESC, month DESC
     </select>
 
-    <!-- 查询省份下拉 -->
-    <select id="getProvinces" resultType="java.lang.String">
-        SELECT DISTINCT province FROM fj ORDER BY province
-    </select>
-
-    <!-- 查询城市下拉 -->
-    <select id="getCities" resultType="java.lang.String">
-        SELECT DISTINCT city FROM fj
-        WHERE province = #{province}
-        ORDER BY city
-    </select>
-
-    <!-- 查询区县下拉 -->
-    <select id="getCounties" resultType="java.lang.String">
-        SELECT DISTINCT county FROM fj
-        WHERE province = #{province} AND city = #{city}
-        ORDER BY
-            CASE
-                WHEN county = '全部' THEN 0
-                ELSE 1
-                END,
-            county
-    </select>
-
-    <!-- 查询乡镇下拉 -->
-    <select id="getTowns" resultType="java.lang.String">
-        SELECT DISTINCT town FROM fj
-        WHERE province = #{province}
-          AND city = #{city}
-          AND county = #{county}
-        ORDER BY
-            CASE
-                WHEN town = '全部' THEN 0
-                ELSE 1
-                END,
-            town
-    </select>
-
-    <!-- 查询城市总数 -->
-    <select id="getCityTotal" resultType="java.lang.Integer">
-        select count(distinct city)
-        from fj
-        where 1=1
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
-    </select>
-
-    <!-- 查询区县总数 -->
-    <select id="getCountyTotal" resultType="java.lang.Integer">
-        select count(distinct county)
-        from fj
-        where 1=1
-        AND county != '全部'
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
-        <if test="city != null and city != ''">
-            AND city = #{city}
-        </if>
-    </select>
-
-    <!-- 查询乡镇总数 -->
-    <select id="getTownTotal" resultType="java.lang.Integer">
-        select count(distinct town)
-        from fj
-        where 1=1
-        AND town != '全部'
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
-        <if test="city != null and city != ''">
-            AND city = #{city}
-        </if>
-        <if test="county != null and county != ''">
-            AND county = #{county}
-        </if>
-    </select>
-
-    <!-- 查询所有城市名称 -->
-    <select id="getAllCities" resultType="java.lang.String">
-        SELECT city
-        FROM (
-            SELECT DISTINCT city, province
-            FROM fj
-            WHERE 1=1
-            <if test="province != null and province != ''">
-                AND province = #{province}
-            </if>
-        ) AS distinct_cities
-        ORDER BY province
-    </select>
-
-    <!-- 查询所有区县名称 -->
-    <select id="getAllCounties" resultType="java.lang.String">
-        SELECT county
-        FROM (
-        SELECT DISTINCT county, province, city
-            FROM fj
-            WHERE 1=1
-            AND county != '全部'
-            <if test="province != null and province != ''">
-                AND province = #{province}
-            </if>
-            <if test="city != null and city != ''">
-                AND city = #{city}
-            </if>
-        ) AS distinct_counties
-        ORDER BY province, city
-    </select>
-
-    <!-- 查询所有乡镇名称 -->
-    <select id="getAllTowns" resultType="java.lang.String">
-        SELECT town
-        FROM (
-        SELECT DISTINCT town, province, city, county
-        FROM fj
-        WHERE 1=1
-        AND town != '全部'
-        <if test="province != null and province != ''">
-            AND province = #{province}
-        </if>
-        <if test="city != null and city != ''">
-            AND city = #{city}
-        </if>
-        <if test="county != null and county != ''">
-            AND county = #{county}
-        </if>
-        ) AS distinct_towns
-        ORDER BY province, city, county
-    </select>
-
     <!-- 查询最高峰值的地区 -->
     <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo">
         SELECT
             *
-        FROM fj
+        FROM housing_price
         WHERE year = #{year} AND month = #{month}
         ORDER BY price DESC LIMIT 10
     </select>
@@ -220,7 +88,7 @@
             MIN(year) AS startYear,
             MAX(year) AS endYear,
             MAX(year) - MIN(year) AS span
-        FROM fj
+        FROM housing_price
     </select>
 
     <insert id="batchSaveCrawlerData">
@@ -263,7 +131,7 @@
         ELSE '80000以上'
         END AS price_range,
         COUNT(*) AS count_num
-        FROM fj
+        FROM housing_price
         <where>
             <if test="province != null and province != ''">
                 AND province = #{province}
@@ -294,7 +162,7 @@
             county,
             town,
             change_rate
-        FROM fj
+        FROM housing_price
         WHERE year = #{year} AND month = #{month}
         ORDER BY change_rate DESC LIMIT 10
     </select>
@@ -305,14 +173,14 @@
             county,
             town,
             change_rate
-        FROM fj
+        FROM housing_price
         WHERE year = #{year} AND month = #{month}
         ORDER BY change_rate ASC LIMIT 10
     </select>
 
     <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.fj.GetFjdbVo">
         SELECT price
-        FROM fj
+        FROM housing_price
         WHERE province=#{province} and city= #{city} and county= #{county} and town= #{town} and year= #{year} and month= #{month}
     </select>
 </mapper>

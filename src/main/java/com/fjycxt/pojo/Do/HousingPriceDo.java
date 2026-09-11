@@ -7,11 +7,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@TableName("fj")
+@TableName("housing_price")
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "房价表")
-public class FjDo {
+public class HousingPriceDo {
 
     @Schema(description = "id")
     private String id;

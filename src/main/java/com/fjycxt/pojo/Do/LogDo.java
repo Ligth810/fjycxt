@@ -37,4 +37,7 @@ public class LogDo {
 
     @Schema(description = "日志类型")
     private String type;
+
+    @Schema(description = "级别")
+    private String rate;
 }

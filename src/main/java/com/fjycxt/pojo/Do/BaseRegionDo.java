@@ -7,11 +7,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@TableName("url")
+@TableName("base_region")
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "url表")
-public class UrlDo {
+@Schema(description = "区域表")
+public class BaseRegionDo {
 
     @Schema(description = "主键id")
     private String id;

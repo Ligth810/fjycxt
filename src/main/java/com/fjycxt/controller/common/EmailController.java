@@ -1,4 +1,4 @@
-package com.fjycxt.controller.user;
+package com.fjycxt.controller.common;
 
 import com.fjycxt.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.pojo.Dto.email.EmailResetPasswordDto;

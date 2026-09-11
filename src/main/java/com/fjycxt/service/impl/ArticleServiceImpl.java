@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -11,12 +12,10 @@ import com.fjycxt.pojo.Do.ArticleDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
-import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
-import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
 import com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo;
@@ -74,7 +73,7 @@ public class ArticleServiceImpl implements ArticleService {
         article.setUpdateTime(now);
         article.setId(UUID.randomUUID().toString());
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         articleMapper.insert(article);
         return Result.success("添加成功");
     }
@@ -95,7 +94,7 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("不能删除已发布文章");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "删除文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
         article.setDeleted(1L);
         articleMapper.updateById(article);
         return Result.success("删除成功");
@@ -114,7 +113,7 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("您没有删除权限");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
         article.setDeleted(0L);
         articleMapper.updateById(article);
         return Result.success("恢复成功");
@@ -133,7 +132,7 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("您没有删除权限");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
         articleMapper.deleteById(id);
         return Result.success("删除成功");
     }
@@ -154,7 +153,7 @@ public class ArticleServiceImpl implements ArticleService {
         Date now = new Date();
         article.setUpdateTime(now);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "修改文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         articleMapper.updateById(article);
         return Result.success("修改成功");
     }
@@ -206,7 +205,7 @@ public class ArticleServiceImpl implements ArticleService {
         Date now = new Date();
         article.setUploadTime(now);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "发布文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         articleMapper.updateById(article);
         return Result.success("发布成功");
     }
@@ -221,7 +220,7 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDo article = articleMapper.selectById(id);
         article.setState("草稿");
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "取消发布文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system");
+        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         articleMapper.updateById(article);
         return Result.success("取消发布成功");
     }

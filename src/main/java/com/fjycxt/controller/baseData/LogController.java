@@ -1,4 +1,4 @@
-package com.fjycxt.controller.user;
+package com.fjycxt.controller.baseData;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.mapper.LogMapper;

@@ -36,6 +36,6 @@ public interface LogMapper extends BaseMapper<LogDo> {
      * @date 2026/3/5 上午9:48
      * @return Integer
      */
-    @Select("SELECT COUNT(*) FROM log WHERE type = 'predict'")
+    @Select("SELECT COUNT(*) FROM event_log WHERE type = 'predict'")
     Integer getPredictCount();
 }

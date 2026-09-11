@@ -1,4 +1,4 @@
-package com.fjycxt.controller.user;
+package com.fjycxt.controller.article;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

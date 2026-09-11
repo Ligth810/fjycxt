@@ -2,25 +2,24 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.mybatisplus.page.PageDto;
-import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.tencentDW.TencentDWEnum;
 import com.fjycxt.common.tencentDW.TencentDWProperties;
 import com.fjycxt.common.utils.DateUtils;
-import com.fjycxt.mapper.FjMapper;
+import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.mapper.UserTypeMapper;
-import com.fjycxt.pojo.Do.FjDo;
+import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.fj.GetMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.fj.TencentDWFWVo;
-import com.fjycxt.service.FjService;
+import com.fjycxt.service.HousingPriceService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
@@ -31,19 +30,18 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class FjServiceImpl implements FjService{
+public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Resource
     private LogUtils logUtils;
 
     @Resource
-    private FjMapper fjMapper;
+    private HousingPriceMapper housingPriceMapper;
 
     @Resource
     private UserTypeMapper userTypeMapper;
@@ -67,23 +65,23 @@ public class FjServiceImpl implements FjService{
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法添加");
         }
-        FjDo fjOne = fjMapper.getFj(dto);
+        HousingPriceDo fjOne = housingPriceMapper.getFj(dto);
         if (fjOne != null) {
             return Result.error("该地区本月份已有数据");
         }
         String uuid = UUID.randomUUID().toString();
-        FjDo fj=new FjDo();
+        HousingPriceDo fj=new HousingPriceDo();
         fj.setId(uuid);
         BeanUtils.copyProperties(dto, fj);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+username  + "添加"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"-"+dto.getYear()+"年"+dto.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
-        fjMapper.insert(fj);
+        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        housingPriceMapper.insert(fj);
         return Result.success("添加成功");
     }
 
     @Override
     public Result<String> deleteFj(String id) {
-        FjDo fj = fjMapper.selectById(id);
+        HousingPriceDo fj = housingPriceMapper.selectById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -93,15 +91,15 @@ public class FjServiceImpl implements FjService{
             return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         fj.setDeleted(1L);
-        fjMapper.updateById(fj);
+        housingPriceMapper.updateById(fj);
         return Result.success("删除成功");
     }
 
     @Override
     public Result<String> CdDeleteFj(String id) {
-        FjDo fj = fjMapper.selectById(id);
+        HousingPriceDo fj = housingPriceMapper.selectById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -111,14 +109,14 @@ public class FjServiceImpl implements FjService{
             return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"彻底删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
-        fjMapper.deleteById(id);
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        housingPriceMapper.deleteById(id);
         return Result.success("删除成功");
     }
 
     @Override
     public Result<String> recoverFj(String id) {
-        FjDo fj = fjMapper.selectById(id);
+        HousingPriceDo fj = housingPriceMapper.selectById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -128,9 +126,9 @@ public class FjServiceImpl implements FjService{
             return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         fj.setDeleted(0L);
-        fjMapper.updateById(fj);
+        housingPriceMapper.updateById(fj);
         return Result.success("恢复成功");
     }
 
@@ -144,11 +142,11 @@ public class FjServiceImpl implements FjService{
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法修改");
         }
-        FjDo fj = fjMapper.selectById(dto.getId());
+        HousingPriceDo fj = housingPriceMapper.selectById(dto.getId());
         BeanUtils.copyProperties(dto, fj);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"修改"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system");
-        fjMapper.updateById(fj);
+        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        housingPriceMapper.updateById(fj);
         return Result.success("修改成功");
     }
 
@@ -164,35 +162,20 @@ public class FjServiceImpl implements FjService{
 //    }
 
     @Override
-    public Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
+    public Page<HousingPriceDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
         if(pageDto == null){
-            List<FjDo> list=fjMapper.getFjPageList(dto);
-            Page<FjDo> page = new Page<>();
+            List<HousingPriceDo> list= housingPriceMapper.getFjPageList(dto);
+            Page<HousingPriceDo> page = new Page<>();
             page.setRecords(list);
             return page;
         }
-        return fjMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
-    }
-
-    @Override
-    public List<String> getDropdownData(String province, String city, String county) {
-        if (StringUtils.isBlank(province) && StringUtils.isBlank(city) && StringUtils.isBlank(county)) {
-            return fjMapper.getProvinces();
-        } else if (StringUtils.isNotBlank(province) && StringUtils.isBlank(city) && StringUtils.isBlank(county)) {
-            return fjMapper.getCities(province);
-        } else if (StringUtils.isNotBlank(province) && StringUtils.isNotBlank(city) && StringUtils.isBlank(county)) {
-            return fjMapper.getCounties(province, city);
-        } else if (StringUtils.isNotBlank(province) && StringUtils.isNotBlank(city) && StringUtils.isNotBlank(county)) {
-            return fjMapper.getTowns(province, city, county);
-        } else {
-            throw new IllegalArgumentException("请按照省、市、县的顺序选择");
-        }
+        return housingPriceMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
     }
 
     @Override
     public List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         // 1. 调用Mapper查询数据
-        List<GetMostHeightFjAreaVo> list = fjMapper.getMostHeightFjArea(year, month);
+        List<GetMostHeightFjAreaVo> list = housingPriceMapper.getMostHeightFjArea(year, month);
         // 2. 如果查询结果为空，返回空列表
         if (list == null || list.isEmpty()) {
             return new ArrayList<>();
@@ -217,15 +200,15 @@ public class FjServiceImpl implements FjService{
         if (CollectionUtils.isEmpty(dto)) {
             return Result.error("批量保存数据为空");
         }
-        List<FjDo> fjDataList = dto.stream()
+        List<HousingPriceDo> fjDataList = dto.stream()
                 .map(this::convertToFjData)
                 .collect(Collectors.toList());
-        fjMapper.batchSaveCrawlerData(fjDataList);
+        housingPriceMapper.batchSaveCrawlerData(fjDataList);
         return Result.success("批量保存成功");
     }
 
-    private FjDo convertToFjData(CrawlerDataDto dto) {
-        FjDo fjData = new FjDo();
+    private HousingPriceDo convertToFjData(CrawlerDataDto dto) {
+        HousingPriceDo fjData = new HousingPriceDo();
         // 在Service层生成ID
         fjData.setId(IdUtil.fastSimpleUUID()); // 使用hutool生成32位UUID
         fjData.setProvince(dto.getProvince());
@@ -242,7 +225,7 @@ public class FjServiceImpl implements FjService{
     @Override
     public List<GetJgqjzbVo> getJgqjzb(GetJgqjzbDto dto) {
         // 1. 查询各价格区间的房源数量
-        List<Map<String, Object>> countList = fjMapper.getJgqjzb(dto);
+        List<Map<String, Object>> countList = housingPriceMapper.getJgqjzb(dto);
 
         // 2. 计算总房源数
         int totalCount = countList.stream()

@@ -1,4 +1,4 @@
-package com.fjycxt.controller.user;
+package com.fjycxt.controller.common;
 
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.AliOssUtil;

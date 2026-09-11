@@ -1,4 +1,4 @@
-package com.fjycxt.controller.user;
+package com.fjycxt.controller.article;
 
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Dto.comment.AddCommentDto;

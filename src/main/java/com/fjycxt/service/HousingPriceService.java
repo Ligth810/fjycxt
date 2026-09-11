@@ -2,8 +2,7 @@ package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.mybatisplus.page.PageDto;
-import com.fjycxt.common.mybatisplus.page.PageParam;
-import com.fjycxt.pojo.Do.FjDo;
+import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Dto.fj.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.fj.GetJgqjzbVo;
@@ -12,7 +11,7 @@ import com.fjycxt.pojo.Vo.fj.TencentDWFWVo;
 
 import java.util.List;
 
-public interface FjService {
+public interface HousingPriceService {
 
     /**
      * @description 添加房价数据
@@ -67,16 +66,7 @@ public interface FjService {
      * @return IPage<FjDo>
      */
 //    Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
-    Page<FjDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
-
-    /**
-     * @description 获取地区下拉
-     * @author 黄家力
-     * @date 2026/1/5 下午9:04
-     * @param  province, city, county
-     * @return List<String>
-     */
-    List<String> getDropdownData(String province, String city, String county);
+    Page<HousingPriceDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
      * @description 获取每个月房价排名前20的地区

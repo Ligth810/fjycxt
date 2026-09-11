@@ -23,30 +23,6 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public GroupedOpenApi commonApi() {
-        return GroupedOpenApi.builder()
-                .group("Auth")
-                .packagesToScan("com.fjycxt.controller.auth")
-                .build();
-    }
-
-    @Bean
-    public GroupedOpenApi userApi() {
-        return GroupedOpenApi.builder()
-                .group("model-Prediction")
-                .packagesToScan("com.fjycxt.controller.model")
-                .build();
-    }
-
-    @Bean
-    public GroupedOpenApi articleApi() {
-        return GroupedOpenApi.builder()
-                .group("user")
-                .packagesToScan("com.fjycxt.controller.user")
-                .build();
-    }
-
-    @Bean
     public GroupedOpenApi adminApi() {
         return GroupedOpenApi.builder()
                 .group("admin")
@@ -55,10 +31,58 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi articleApi() {
+        return GroupedOpenApi.builder()
+                .group("article")
+                .packagesToScan("com.fjycxt.controller.article")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi authApi() {
+        return GroupedOpenApi.builder()
+                .group("Auth")
+                .packagesToScan("com.fjycxt.controller.auth")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi baseDataApi() {
+        return GroupedOpenApi.builder()
+                .group("baseData")
+                .packagesToScan("com.fjycxt.controller.baseData")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi commonApi() {
+        return GroupedOpenApi.builder()
+                .group("common")
+                .packagesToScan("com.fjycxt.controller.common")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi chatApi() {
         return GroupedOpenApi.builder()
                 .group("DeepSeek")
                 .packagesToScan("com.fjycxt.controller.deepseek")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi predictionApi() {
+        return GroupedOpenApi.builder()
+                .group("prediction")
+                .packagesToScan("com.fjycxt.controller.model")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi userApi() {
+        return GroupedOpenApi.builder()
+                .group("user")
+                .packagesToScan("com.fjycxt.controller.user")
                 .build();
     }
 }

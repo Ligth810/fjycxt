@@ -1,5 +1,6 @@
 package com.fjycxt.service.impl;
 
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserTypeDo;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 @Service
@@ -134,6 +134,6 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                 "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+
                 dto.getMonths()+"个月的"+"房价走势";
-        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict");
+        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
     }
 }
