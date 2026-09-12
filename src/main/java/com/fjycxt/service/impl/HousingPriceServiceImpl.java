@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -147,6 +148,63 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         fjdo.setDeleted(0L);
         housingPriceMapper.updateById(fjdo);
         return Result.success("恢复成功");
+    }
+
+    @Override
+    public Result<String> deleteFjByIds(List<String> ids) {
+        // 当前登录管理员 + 权限校验
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId = (String) claims.get("id");
+        String adminUsername = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 3) {
+            return Result.error("您的权限不足，无法删除");
+        }
+        // 批量逻辑删除（deleted = 1）
+        housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 1L));
+        // 记录日志
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "删除" + "[" + ids + "]" + "房价";
+        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("删除成功，共删除 " + ids.size() + " 条房价数据");
+    }
+
+    @Override
+    public Result<String> cdDeleteFjByIds(List<String> ids) {
+        // 当前登录管理员 + 权限校验
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId = (String) claims.get("id");
+        String adminUsername = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 3) {
+            return Result.error("您的权限不足，无法删除");
+        }
+        // 批量物理删除
+        housingPriceMapper.deleteBatchIds(ids);
+        // 记录日志
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "彻底删除" + "[" + ids + "]" + "房价";
+        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("删除成功，共彻底删除 " + ids.size() + " 条房价数据");
+    }
+
+    @Override
+    public Result<String> recoverFjByIds(List<String> ids) {
+        // 当前登录管理员 + 权限校验
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String adminId = (String) claims.get("id");
+        String adminUsername = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm < 3) {
+            return Result.error("您的权限不足，无法删除");
+        }
+        // 批量恢复（deleted = 0）
+        housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 0L));
+        // 记录日志
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "恢复房价" + "[" + ids + "]" + "房价";
+        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("恢复成功，共恢复 " + ids.size() + " 条房价数据");
     }
 
     @Override

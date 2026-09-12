@@ -109,7 +109,6 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> deleteArticleByIds(List<String> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -177,7 +176,6 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> recoverArticleByIds(List<String> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -238,7 +236,6 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> cdDeleteArticleByIds(List<String> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();

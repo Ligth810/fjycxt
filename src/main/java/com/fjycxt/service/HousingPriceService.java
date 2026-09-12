@@ -51,6 +51,33 @@ public interface HousingPriceService {
     Result<String> recoverFj(String id);
 
     /**
+     * @description 批量删除房价数据
+     * @author 黄家力
+     * @date 2026/1/2 下午8:53
+     * @param ids 房价数据id集合
+     * @return Result<String>
+     */
+    Result<String> deleteFjByIds(List<String> ids);
+
+    /**
+     * @description 批量彻底删除房价数据
+     * @author 黄家力
+     * @date 2026/3/30 下午2:29
+     * @param ids 房价数据id集合
+     * @return Result<String>
+     */
+    Result<String> cdDeleteFjByIds(List<String> ids);
+
+    /**
+     * @description 批量恢复房价数据
+     * @author 黄家力
+     * @date 2026/3/30 下午2:31
+     * @param ids 房价数据id集合
+     * @return Result<String>
+     */
+    Result<String> recoverFjByIds(List<String> ids);
+
+    /**
      * @description 修改房价数据
      * @author 黄家力
      * @date 2026/1/2 下午9:10

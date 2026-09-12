@@ -173,7 +173,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> deleteRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -195,7 +194,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> recoverRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -217,7 +215,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<String> cddeleteRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();

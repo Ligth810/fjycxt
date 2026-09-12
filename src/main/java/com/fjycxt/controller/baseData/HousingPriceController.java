@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -71,6 +72,24 @@ public class HousingPriceController {
     })
     public Result<String> recoverFj(@Valid @NotBlank(message = "id不能为空") String id) {
         return housingPriceService.recoverFj(id);
+    }
+
+    @PostMapping("/deleteFjByIds")
+    @Operation(summary = "批量删除房价数据")
+    public Result<String> deleteFjByIds(@RequestBody @NotEmpty(message = "房价数据id不能为空") List<String> ids) {
+        return housingPriceService.deleteFjByIds(ids);
+    }
+
+    @PostMapping("/cdDeleteFjByIds")
+    @Operation(summary = "批量彻底删除房价数据")
+    public Result<String> cdDeleteFjByIds(@RequestBody @NotEmpty(message = "房价数据id不能为空") List<String> ids) {
+        return housingPriceService.cdDeleteFjByIds(ids);
+    }
+
+    @PostMapping("/recoverFjByIds")
+    @Operation(summary = "批量恢复房价数据")
+    public Result<String> recoverFjByIds(@RequestBody @NotEmpty(message = "房价数据id不能为空") List<String> ids) {
+        return housingPriceService.recoverFjByIds(ids);
     }
 
     @PostMapping("/updateFj")
