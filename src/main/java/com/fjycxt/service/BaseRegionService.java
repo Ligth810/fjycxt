@@ -48,4 +48,31 @@ public interface BaseRegionService {
      * @return Result<String>
      */
     Result<String> updateRegionById(UpdateRegionByIdDto dto);
+
+    /**
+     * @description 删除区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> deleteRegionById(String id);
+
+    /**
+     * @description 恢复区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param id
+     * @return Result<String>
+     */
+    Result<String> recoverRegionById(String id);
+
+    /**
+     * @description 彻底删除区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param id
+      * @return Result<String>
+     */
+    Result<String> cddeleteRegionById(String id);
 }

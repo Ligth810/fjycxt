@@ -30,4 +30,7 @@ public class BaseRegionDo {
 
     @Schema(description = "url")
     private String url;
+
+    @Schema(description = "是否删除")
+    private Long deleted;
 }

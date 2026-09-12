@@ -11,13 +11,14 @@ import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import com.fjycxt.mapper.BaseRegionMapper;
+import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.pojo.Do.BaseRegionDo;
+import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
-import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
@@ -38,6 +39,9 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Resource
     private BaseRegionMapper baseRegionMapper;
+
+    @Resource
+    private HousingPriceMapper housingPriceMapper;
 
     @Override
     public List<String> getDropdownData(String province, String city, String county) {
@@ -98,5 +102,54 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "修改了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("修改成功");
+    }
+
+    @Override
+    public Result<String> deleteRegionById(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
+        baseRegionDo.setDeleted(1L);
+        List<HousingPriceDo> housingPriceDoList = housingPriceMapper.selectList(new LambdaQueryWrapper<HousingPriceDo>().eq(HousingPriceDo::getRegionId, id));
+        housingPriceDoList.forEach(housingPriceDo -> {
+            housingPriceDo.setDeleted(1L);
+            housingPriceMapper.updateById(housingPriceDo);
+        });
+        baseRegionMapper.updateById(baseRegionDo);
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        return Result.success("删除成功");
+    }
+
+    @Override
+    public Result<String> recoverRegionById(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
+        baseRegionDo.setDeleted(0L);
+        List<HousingPriceDo> housingPriceDoList = housingPriceMapper.selectList(new LambdaQueryWrapper<HousingPriceDo>().eq(HousingPriceDo::getRegionId, id));
+        housingPriceDoList.forEach(housingPriceDo -> {
+            housingPriceDo.setDeleted(0L);
+            housingPriceMapper.updateById(housingPriceDo);
+        });
+        baseRegionMapper.updateById(baseRegionDo);
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "恢复了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        return Result.success("恢复成功");
+    }
+
+    @Override
+    public Result<String> cddeleteRegionById(String id) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
+        baseRegionMapper.updateById(baseRegionDo);
+        housingPriceMapper.delete(new LambdaQueryWrapper<HousingPriceDo>().eq(HousingPriceDo::getRegionId, id));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "彻底删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        return Result.success("永久删除成功");
     }
 }

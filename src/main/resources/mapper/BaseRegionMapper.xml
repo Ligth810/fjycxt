@@ -14,14 +14,14 @@
     <!-- 查询城市下拉 -->
     <select id="getCities" resultType="java.lang.String">
         SELECT DISTINCT city FROM base_region
-        WHERE province = #{province}
+        WHERE deleted = 0 AND province = #{province}
         ORDER BY city
     </select>
 
     <!-- 查询区县下拉 -->
     <select id="getCounties" resultType="java.lang.String">
         SELECT DISTINCT county FROM base_region
-        WHERE province = #{province} AND city = #{city}
+        WHERE deleted = 0 AND province = #{province} AND city = #{city}
         ORDER BY
             CASE
                 WHEN county = '全部' THEN 0
@@ -33,7 +33,8 @@
     <!-- 查询乡镇下拉 -->
     <select id="getTowns" resultType="java.lang.String">
         SELECT DISTINCT town FROM base_region
-        WHERE province = #{province}
+        WHERE deleted = 0
+          AND province = #{province}
           AND city = #{city}
           AND county = #{county}
         ORDER BY
@@ -48,7 +49,7 @@
     <select id="getCityTotal" resultType="java.lang.Integer">
         select count(distinct city)
         from base_region
-        where 1=1
+        where deleted = 0 and 1=1
         <if test="province != null and province != ''">
             AND province = #{province}
         </if>
@@ -58,7 +59,7 @@
     <select id="getCountyTotal" resultType="java.lang.Integer">
         select count(distinct county)
         from base_region
-        where 1=1
+        where deleted = 0 and 1=1
         AND county != '全部'
         <if test="province != null and province != ''">
             AND province = #{province}
@@ -72,7 +73,7 @@
     <select id="getTownTotal" resultType="java.lang.Integer">
         select count(distinct town)
         from base_region
-        where 1=1
+        where deleted = 0 and 1=1
         AND town != '全部'
         <if test="province != null and province != ''">
             AND province = #{province}
@@ -91,7 +92,7 @@
         FROM (
         SELECT DISTINCT city, province
         FROM base_region
-        WHERE 1=1
+        WHERE deleted = 0 and 1=1
         <if test="province != null and province != ''">
             AND province = #{province}
         </if>
@@ -105,7 +106,7 @@
         FROM (
         SELECT DISTINCT county, province, city
         FROM base_region
-        WHERE 1=1
+        WHERE deleted = 0 and 1=1
         AND county != '全部'
         <if test="province != null and province != ''">
             AND province = #{province}
@@ -123,7 +124,7 @@
         FROM (
         SELECT DISTINCT town, province, city, county
         FROM base_region
-        WHERE 1=1
+        WHERE deleted = 0 and 1=1
         AND town != '全部'
         <if test="province != null and province != ''">
             AND province = #{province}
@@ -142,7 +143,7 @@
         select
             *
         from base_region
-        where 1=1
+        where deleted = 0 and 1=1
         <if test="dto.province != null and dto.province != ''">
             AND province = #{dto.province}
         </if>

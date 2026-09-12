@@ -193,4 +193,31 @@ public class BaseRegionController {
     public Result<String> updateRegionById(@Valid @RequestBody UpdateRegionByIdDto dto) {
         return baseRegionService.updateRegionById(dto);
     }
+
+    @PostMapping("/deleteRegionById")
+    @Operation(summary = "根据id删除区域")
+    @Parameters({
+            @Parameter(name = "id", description = "id",required = true),
+    })
+    public Result<String> deleteRegionById(@Valid @NotBlank(message = "id不能为空") String id) {
+        return baseRegionService.deleteRegionById(id);
+    }
+
+    @PostMapping("/recoverRegionById")
+    @Operation(summary = "根据id恢复区域")
+    @Parameters({
+            @Parameter(name = "id", description = "id",required = true),
+    })
+    public Result<String> recoverRegionById(@Valid @NotBlank(message = "id不能为空") String id) {
+        return baseRegionService.recoverRegionById(id);
+    }
+
+    @PostMapping("/cddeleteRegionById")
+    @Operation(summary = "根据id永久删除区域")
+    @Parameters({
+            @Parameter(name = "id", description = "id",required = true),
+    })
+    public Result<String> cddeleteRegionById(@Valid @NotBlank(message = "id不能为空") String id) {
+        return baseRegionService.cddeleteRegionById(id);
+    }
 }

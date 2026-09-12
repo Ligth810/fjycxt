@@ -99,7 +99,7 @@
             h.price
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
-        WHERE h.year = #{year} AND h.month = #{month}
+        WHERE h.deleted = 0 AND h.year = #{year} AND h.month = #{month}
         ORDER BY h.price DESC LIMIT 10
     </select>
 
@@ -149,6 +149,7 @@
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
         <where>
+            AND h.deleted = 0
             <if test="province != null and province != ''">
                 AND r.province = #{province}
             </if>
@@ -180,7 +181,7 @@
             h.change_rate
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
-        WHERE h.year = #{year} AND h.month = #{month}
+        WHERE h.deleted = 0 AND h.year = #{year} AND h.month = #{month}
         ORDER BY h.change_rate DESC LIMIT 10
     </select>
 
@@ -192,7 +193,7 @@
             h.change_rate
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
-        WHERE h.year = #{year} AND h.month = #{month}
+        WHERE h.deleted = 0 AND h.year = #{year} AND h.month = #{month}
         ORDER BY h.change_rate ASC LIMIT 10
     </select>
 
