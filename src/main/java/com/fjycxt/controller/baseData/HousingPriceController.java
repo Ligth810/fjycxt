@@ -55,13 +55,13 @@ public class HousingPriceController {
         return housingPriceService.deleteFj(id);
     }
 
-    @PostMapping("/CdDeleteFj")
+    @PostMapping("/cdDeleteFj")
     @Operation(summary = "彻底删除房价数据")
     @Parameters({
             @Parameter(name = "id", description = "房价数据id"),
     })
-    public Result<String> CdDeleteFj(@Valid @NotBlank(message = "id不能为空") String id) {
-        return housingPriceService.CdDeleteFj(id);
+    public Result<String> cdDeleteFj(@Valid @NotBlank(message = "id不能为空") String id) {
+        return housingPriceService.cdDeleteFj(id);
     }
 
     @PostMapping("/recoverFj")
@@ -89,7 +89,7 @@ public class HousingPriceController {
 
     @PostMapping("/getFjPageList")
     @Operation(summary = "获取房价数据列表")
-    public Result<Page<HousingPriceDo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
+    public Result<Page<GetFjxqByIdVo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
         PageDto pageDto=new PageDto();
         BeanUtils.copyProperties(dto,pageDto);
         return Result.success(housingPriceService.getFjPageList(pageDto, dto));
@@ -97,7 +97,7 @@ public class HousingPriceController {
 
     @PostMapping("/getFjRecyclePageList")
     @Operation(summary = "获取回收站房价数据列表")
-    public Result<Page<HousingPriceDo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
+    public Result<Page<GetFjxqByIdVo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
         return Result.success(housingPriceMapper.getFjRecyclePageList(new Page<>(dto.getPageNum(), dto.getPageSize()), dto));
     }
 
@@ -106,9 +106,9 @@ public class HousingPriceController {
     @Parameters({
             @Parameter(name = "id", description = "房价数据id"),
     })
-    public Result<HousingPriceDo> getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
-        HousingPriceDo housingPriceDo = housingPriceMapper.selectById(id);
-        return Result.success(housingPriceDo);
+    public Result<GetFjxqByIdVo> getFj(@RequestParam @NotBlank(message = "id不能为空") String id) {
+        GetFjxqByIdVo getFjxqByIdVo = housingPriceMapper.getFjxqById(id);
+        return Result.success(getFjxqByIdVo);
     }
 
     @GetMapping("/getDataTotal")
@@ -192,8 +192,8 @@ public class HousingPriceController {
     @PostMapping("/exportFjList")
     @Operation(summary = "导出房价数据")
     public void exportFjList(@Valid @RequestBody GetFjPageListDto dto) {
-        Page<HousingPriceDo> page = housingPriceService.getFjPageList(null, dto);
-        List<HousingPriceDo> data = page.getRecords();
+        Page<GetFjxqByIdVo> page = housingPriceService.getFjPageList(null, dto);
+        List<GetFjxqByIdVo> data = page.getRecords();
         try {
             final HttpServletResponse response = ServletUtils.getResponse();
             if(dto.getStartTime()!=null||dto.getEndTime()!=null) {
@@ -201,7 +201,7 @@ public class HousingPriceController {
             }else{
                 FileUtils.setAttachmentResponseHeader(response, dto.getProvince() + "-" + dto.getCity() + "-" + dto.getCounty() + "-" + dto.getTown() + "房价数据" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
             }
-            EasyExcel.write(response.getOutputStream(), HousingPriceDo.class)
+            EasyExcel.write(response.getOutputStream(), GetFjxqByIdVo.class)
                     .excelType(ExcelTypeEnum.CSV)
                     //一定要设置true，否则写入结束时不会自动关闭文件流
                     .autoCloseStream(true)

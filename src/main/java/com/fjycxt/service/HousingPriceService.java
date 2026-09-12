@@ -5,6 +5,7 @@ import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo;
 import com.fjycxt.pojo.Vo.housingPrice.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.housingPrice.GetMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.housingPrice.TencentDWFWVo;
@@ -38,7 +39,7 @@ public interface HousingPriceService {
      * @param  id
      * @return Result<String>
      */
-    Result<String> CdDeleteFj(String id);
+    Result<String> cdDeleteFj(String id);
 
     /**
      * @description 恢复删除房价数据
@@ -63,10 +64,10 @@ public interface HousingPriceService {
      * @author 黄家力
      * @date 2026/1/2 下午9:27
      * @param dto
-     * @return IPage<FjDo>
+     * @return IPage<GetFjxqByIdVo>
      */
-//    Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
-    Page<HousingPriceDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
+//    Page<GetFjxqByIdVo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
      * @description 获取每个月房价排名前20的地区

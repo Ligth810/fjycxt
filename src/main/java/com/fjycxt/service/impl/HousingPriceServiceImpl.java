@@ -1,6 +1,7 @@
 package com.fjycxt.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -10,12 +11,15 @@ import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.tencentDW.TencentDWEnum;
 import com.fjycxt.common.tencentDW.TencentDWProperties;
 import com.fjycxt.common.utils.DateUtils;
+import com.fjycxt.mapper.BaseRegionMapper;
 import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.mapper.UserTypeMapper;
+import com.fjycxt.pojo.Do.BaseRegionDo;
 import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo;
 import com.fjycxt.pojo.Vo.housingPrice.GetJgqjzbVo;
 import com.fjycxt.pojo.Vo.housingPrice.GetMostHeightFjAreaVo;
 import com.fjycxt.pojo.Vo.housingPrice.TencentDWFWVo;
@@ -55,6 +59,9 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Resource
     private WebClient webClient;
 
+    @Resource
+    private BaseRegionMapper baseRegionMapper;
+
     @Override
     public Result<String> addFj(AddFjDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -65,13 +72,19 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法添加");
         }
-        HousingPriceDo fjOne = housingPriceMapper.getFj(dto);
+        GetFjxqByIdVo fjOne = housingPriceMapper.getFj(dto);
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectOne(new LambdaQueryWrapper<BaseRegionDo>()
+                .eq(BaseRegionDo::getProvince, dto.getProvince())
+                .eq(BaseRegionDo::getCity, dto.getCity())
+                .eq(BaseRegionDo::getCounty, dto.getCounty())
+                .eq(BaseRegionDo::getTown, dto.getTown()));
         if (fjOne != null) {
             return Result.error("该地区本月份已有数据");
         }
         String uuid = UUID.randomUUID().toString();
         HousingPriceDo fj=new HousingPriceDo();
         fj.setId(uuid);
+        fj.setRegionId(baseRegionDo.getId());
         BeanUtils.copyProperties(dto, fj);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+username  + "添加"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"-"+dto.getYear()+"年"+dto.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
@@ -81,7 +94,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Override
     public Result<String> deleteFj(String id) {
-        HousingPriceDo fj = housingPriceMapper.selectById(id);
+        GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -92,14 +105,16 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
-        fj.setDeleted(1L);
-        housingPriceMapper.updateById(fj);
+        HousingPriceDo fjdo = new HousingPriceDo();
+        BeanUtils.copyProperties(fj, fjdo);
+        fjdo.setDeleted(1L);
+        housingPriceMapper.updateById(fjdo);
         return Result.success("删除成功");
     }
 
     @Override
-    public Result<String> CdDeleteFj(String id) {
-        HousingPriceDo fj = housingPriceMapper.selectById(id);
+    public Result<String> cdDeleteFj(String id) {
+        GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -116,7 +131,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Override
     public Result<String> recoverFj(String id) {
-        HousingPriceDo fj = housingPriceMapper.selectById(id);
+        GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
@@ -127,8 +142,10 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
-        fj.setDeleted(0L);
-        housingPriceMapper.updateById(fj);
+        HousingPriceDo fjdo = new HousingPriceDo();
+        BeanUtils.copyProperties(fj, fjdo);
+        fjdo.setDeleted(0L);
+        housingPriceMapper.updateById(fjdo);
         return Result.success("恢复成功");
     }
 
@@ -142,19 +159,22 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法修改");
         }
-        HousingPriceDo fj = housingPriceMapper.selectById(dto.getId());
-        BeanUtils.copyProperties(dto, fj);
+        GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(dto.getId());
+        fj.setPrice(dto.getPrice());
+        fj.setChangeRate(dto.getChangeRate());
+        HousingPriceDo fjdo = new HousingPriceDo();
+        BeanUtils.copyProperties(fj, fjdo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"修改"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
-        housingPriceMapper.updateById(fj);
+        housingPriceMapper.updateById(fjdo);
         return Result.success("修改成功");
     }
 
 //    @Override
-//    public Page<FjDo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
+//    public Page<GetFjxqByIdVo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
 //        if(pageParam == null){
-//            List<FjDo> list=fjMapper.getFjPageList(dto);
-//            Page<FjDo> page = new Page<>();
+//            List<GetFjxqByIdVo> list=fjMapper.getFjPageList(dto);
+//            Page<GetFjxqByIdVo> page = new Page<>();
 //            page.setRecords(list);
 //            return page;
 //        }
@@ -162,10 +182,10 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 //    }
 
     @Override
-    public Page<HousingPriceDo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
+    public Page<GetFjxqByIdVo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
         if(pageDto == null){
-            List<HousingPriceDo> list= housingPriceMapper.getFjPageList(dto);
-            Page<HousingPriceDo> page = new Page<>();
+            List<GetFjxqByIdVo> list= housingPriceMapper.getFjPageList(dto);
+            Page<GetFjxqByIdVo> page = new Page<>();
             page.setRecords(list);
             return page;
         }
@@ -211,10 +231,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         HousingPriceDo fjData = new HousingPriceDo();
         // 在Service层生成ID
         fjData.setId(IdUtil.fastSimpleUUID()); // 使用hutool生成32位UUID
-        fjData.setProvince(dto.getProvince());
-        fjData.setCity(dto.getCity());
-        fjData.setCounty(dto.getCounty());
-        fjData.setTown(dto.getTown());
+        fjData.setRegionId(dto.getRegionId());
         fjData.setYear(dto.getYear());
         fjData.setMonth(dto.getMonth());
         fjData.setPrice(dto.getPrice());

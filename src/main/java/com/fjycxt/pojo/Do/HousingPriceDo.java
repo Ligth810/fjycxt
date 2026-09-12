@@ -15,14 +15,8 @@ public class HousingPriceDo {
 
     @Schema(description = "id")
     private String id;
-    @Schema(description = "省")
-    private String province;
-    @Schema(description = "市")
-    private String city;
-    @Schema(description = "县")
-    private String county;
-    @Schema(description = "乡")
-    private String town;
+    @Schema(description = "区域ID")
+    private String regionId;
     @Schema(description = "年份")
     private Integer year;
     @Schema(description = "月份")

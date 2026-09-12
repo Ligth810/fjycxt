@@ -23,37 +23,45 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/1/2 下午8:51
      * @param dto
-     * @return HousingPriceDo
+     * @return GetFjxqByIdVo
      */
-    @Select("select * from housing_price where province=#{province} and city=#{city} and county=#{county} and town=#{town} and year=#{year} and month=#{month}")
-    HousingPriceDo getFj(AddFjDto dto);
+    GetFjxqByIdVo getFj(AddFjDto dto);
+
+    /**
+     * @description 根据房价id查询房价数据详情
+     * @author 黄家力
+     * @date 2026/3/5 上午11:40
+     * @param id
+     * @return GetFjxqByIdVo
+     */
+    GetFjxqByIdVo getFjxqById(String id);
 
     /**
      * @description 获取房价数据
      * @author 黄家力
      * @date 2026/1/2 下午8:51
      * @param dto
-     * @return HousingPriceDo
+     * @return GetFjxqByIdVo
      */
-    Page<HousingPriceDo> getFjPageList(Page<HousingPriceDo> page, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> getFjPageList(Page<GetFjxqByIdVo> page, GetFjPageListDto dto);
 
     /**
      * @description 获取房价数据
      * @author 黄家力
      * @date 2026/3/27 下午8:51
      * @param dto
-     * @return HousingPriceDo
+     * @return GetFjxqByIdVo
      */
-    List<HousingPriceDo> getFjPageList(@Param("dto") GetFjPageListDto dto);
+    List<GetFjxqByIdVo> getFjPageList(@Param("dto") GetFjPageListDto dto);
 
     /**
      * @description 获取回收站数据
      * @author 黄家力
      * @date 2026/3/27 下午8:51
      * @param dto
-     * @return HousingPriceDo
+     * @return GetFjxqByIdVo
      */
-    Page<HousingPriceDo> getFjRecyclePageList(Page<HousingPriceDo> page, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> getFjRecyclePageList(Page<GetFjxqByIdVo> page, GetFjPageListDto dto);
 
     /**
      * @description 获取数据总数(首页)

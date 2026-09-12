@@ -2,84 +2,105 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.fjycxt.mapper.HousingPriceMapper">
 
-
-    <select id="getFjPageList" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
-        SELECT * FROM housing_price
-        WHERE 1=1 and deleted=0
-        <!-- 地区筛选条件 -->
-        <if test="dto.province != null and dto.province != ''">
-            AND province = #{dto.province}
-        </if>
-        <if test="dto.city != null and dto.city != ''">
-            AND city = #{dto.city}
-        </if>
-        <if test="dto.county != null and dto.county != ''">
-            AND county = #{dto.county}
-        </if>
-        <if test="dto.town != null and dto.town != ''">
-            AND town = #{dto.town}
-        </if>
-        <!-- 时间范围筛选 -->
-        <if test="dto.startTime != null and dto.startTime != ''">
-            AND (
-            year * 100 + month >=
-            CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
-            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
-            )
-        </if>
-        <if test="dto.endTime != null and dto.endTime != ''">
-            AND (
-            year * 100 + month &lt;=
-            CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
-            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
-            )
-        </if>
-        <!-- 排序 -->
-        ORDER BY province, city, county, town, year DESC, month DESC
+    <select id="getFj" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
+        select *
+        from housing_price h
+        inner join base_region r on h.region_id=r.id
+        where r.province=#{province} and r.city=#{city} and r.county=#{county} and r.town=#{town} and h.year=#{year} and h.month=#{month}
     </select>
 
-    <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
-        SELECT * FROM housing_price
-        WHERE 1=1 and deleted=1
+    <select id="getFjxqById" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
+        SELECT
+            *
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="getFjPageList" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
+        SELECT * FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE 1=1 and h.deleted=0
         <!-- 地区筛选条件 -->
         <if test="dto.province != null and dto.province != ''">
-            AND province = #{dto.province}
+            AND r.province = #{dto.province}
         </if>
         <if test="dto.city != null and dto.city != ''">
-            AND city = #{dto.city}
+            AND r.city = #{dto.city}
         </if>
         <if test="dto.county != null and dto.county != ''">
-            AND county = #{dto.county}
+            AND r.county = #{dto.county}
         </if>
         <if test="dto.town != null and dto.town != ''">
-            AND town = #{dto.town}
+            AND r.town = #{dto.town}
         </if>
         <!-- 时间范围筛选 -->
         <if test="dto.startTime != null and dto.startTime != ''">
             AND (
-            year * 100 + month >=
+            h.year * 100 + h.month >=
             CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
             CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
             )
         </if>
         <if test="dto.endTime != null and dto.endTime != ''">
             AND (
-            year * 100 + month &lt;=
+            h.year * 100 + h.month &lt;=
             CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
             CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
             )
         </if>
         <!-- 排序 -->
-        ORDER BY province, city, county, town, year DESC, month DESC
+        ORDER BY r.province, r.city, r.county, r.town, h.year DESC, h.month DESC
+    </select>
+
+    <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
+        SELECT * FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE 1=1 and h.deleted=1
+        <!-- 地区筛选条件 -->
+        <if test="dto.province != null and dto.province != ''">
+            AND r.province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND r.city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND r.county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND r.town = #{dto.town}
+        </if>
+        <!-- 时间范围筛选 -->
+        <if test="dto.startTime != null and dto.startTime != ''">
+            AND (
+            h.year * 100 + h.month >=
+            CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <if test="dto.endTime != null and dto.endTime != ''">
+            AND (
+            h.year * 100 + h.month &lt;=
+            CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
+            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
+            )
+        </if>
+        <!-- 排序 -->
+        ORDER BY r.province, r.city, r.county, r.town, h.year DESC, h.month DESC
     </select>
 
     <!-- 查询最高峰值的地区 -->
     <select id="getMostHeightFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetMostHeightFjAreaVo">
         SELECT
-            *
-        FROM housing_price
-        WHERE year = #{year} AND month = #{month}
-        ORDER BY price DESC LIMIT 10
+            r.province,
+            r.city,
+            r.county,
+            r.town,
+            h.price
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE h.year = #{year} AND h.month = #{month}
+        ORDER BY h.price DESC LIMIT 10
     </select>
 
     <!-- 查询年份跨度 -->
@@ -94,10 +115,7 @@
     <insert id="batchSaveCrawlerData">
         INSERT INTO fj (
         id,
-        province,
-        city,
-        county,
-        town,
+        region_id,
         year,
         month,
         price,
@@ -106,10 +124,7 @@
         <foreach collection="list" item="item" separator=",">
             (
             #{item.id},
-            #{item.province},
-            #{item.city},
-            #{item.county},
-            #{item.town},
+            #{item.region_id},
             #{item.year},
             #{item.month},
             #{item.price},
@@ -121,26 +136,27 @@
     <select id="getJgqjzb" resultType="java.util.Map">
         SELECT
         CASE
-        WHEN price <![CDATA[<]]> 5000 THEN '5000以下'
-        WHEN price BETWEEN 5000 AND 7999 THEN '5000到8000'
-        WHEN price BETWEEN 8000 AND 11999 THEN '8000到12000'
-        WHEN price BETWEEN 12000 AND 19999 THEN '12000到20000'
-        WHEN price BETWEEN 20000 AND 29999 THEN '20000到30000'
-        WHEN price BETWEEN 30000 AND 49999 THEN '30000到50000'
-        WHEN price BETWEEN 50000 AND 79999 THEN '50000到80000'
+        WHEN h.price <![CDATA[<]]> 5000 THEN '5000以下'
+        WHEN h.price BETWEEN 5000 AND 7999 THEN '5000到8000'
+        WHEN h.price BETWEEN 8000 AND 11999 THEN '8000到12000'
+        WHEN h.price BETWEEN 12000 AND 19999 THEN '12000到20000'
+        WHEN h.price BETWEEN 20000 AND 29999 THEN '20000到30000'
+        WHEN h.price BETWEEN 30000 AND 49999 THEN '30000到50000'
+        WHEN h.price BETWEEN 50000 AND 79999 THEN '50000到80000'
         ELSE '80000以上'
         END AS price_range,
         COUNT(*) AS count_num
-        FROM housing_price
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
         <where>
             <if test="province != null and province != ''">
-                AND province = #{province}
+                AND r.province = #{province}
             </if>
             <if test="city != null and city != ''">
-                AND city = #{city}
+                AND r.city = #{city}
             </if>
-            AND year = #{year}
-            AND month = #{month}
+            AND h.year = #{year}
+            AND h.month = #{month}
         </where>
         GROUP BY price_range
         ORDER BY
@@ -158,29 +174,32 @@
 
     <select id="getMostChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetMostChangeRateAreaVo">
         SELECT
-            city,
-            county,
-            town,
-            change_rate
-        FROM housing_price
-        WHERE year = #{year} AND month = #{month}
-        ORDER BY change_rate DESC LIMIT 10
+            r.city,
+            r.county,
+            r.town,
+            h.change_rate
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE h.year = #{year} AND h.month = #{month}
+        ORDER BY h.change_rate DESC LIMIT 10
     </select>
 
     <select id="getLowChangeRateFjArea" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLowChangeRateAreaVo">
         SELECT
-            city,
-            county,
-            town,
-            change_rate
-        FROM housing_price
-        WHERE year = #{year} AND month = #{month}
-        ORDER BY change_rate ASC LIMIT 10
+            r.city,
+            r.county,
+            r.town,
+            h.change_rate
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE h.year = #{year} AND h.month = #{month}
+        ORDER BY h.change_rate ASC LIMIT 10
     </select>
 
     <select id="getFjdb" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjdbVo">
         SELECT price
-        FROM housing_price
-        WHERE province=#{province} and city= #{city} and county= #{county} and town= #{town} and year= #{year} and month= #{month}
+        FROM housing_price h
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE r.province=#{province} and r.city= #{city} and r.county= #{county} and r.town= #{town} and h.year = #{year} and h.month = #{month}
     </select>
 </mapper>
