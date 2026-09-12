@@ -163,7 +163,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         String AdminId= (String) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
-        baseRegionMapper.updateById(baseRegionDo);
+        baseRegionMapper.deleteById(baseRegionDo);
         housingPriceMapper.delete(new LambdaQueryWrapper<HousingPriceDo>().eq(HousingPriceDo::getRegionId, id));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "彻底删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
