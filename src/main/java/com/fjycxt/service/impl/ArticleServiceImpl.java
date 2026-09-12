@@ -27,6 +27,7 @@ import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
@@ -54,6 +55,9 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Resource
     private UserTypeMapper userTypeMapper;
+
+    @Resource
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
     public Result<String> addArticle(AddArticleDto dto) {
@@ -224,10 +228,12 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
-        logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
-        articleMapper.deleteById(id);
-        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getArticleId,id));
+        threadPoolTaskExecutor.execute(() -> {
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
+            logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
+            articleMapper.deleteById(id);
+            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getArticleId,id));
+        });
         return Result.success("删除成功");
     }
 
