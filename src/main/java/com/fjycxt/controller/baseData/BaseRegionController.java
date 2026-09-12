@@ -23,6 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -238,5 +239,23 @@ public class BaseRegionController {
     })
     public Result<String> cddeleteRegionById(@Valid @NotBlank(message = "id不能为空") String id) {
         return baseRegionService.cddeleteRegionById(id);
+    }
+
+    @PostMapping("/deleteRegionByIds")
+    @Operation(summary = "根据id批量删除区域")
+    public Result<String> deleteRegionByIds(@RequestBody @NotEmpty(message = "区域id不能为空") List<String> ids) {
+        return baseRegionService.deleteRegionByIds(ids);
+    }
+
+    @PostMapping("/recoverRegionByIds")
+    @Operation(summary = "根据id批量恢复区域")
+    public Result<String> recoverRegionByIds(@RequestBody @NotEmpty(message = "区域id不能为空") List<String> ids) {
+        return baseRegionService.recoverRegionByIds(ids);
+    }
+
+    @PostMapping("/cddeleteRegionByIds")
+    @Operation(summary = "根据id批量永久删除区域")
+    public Result<String> cddeleteRegionByIds(@RequestBody @NotEmpty(message = "区域id不能为空") List<String> ids) {
+        return baseRegionService.cddeleteRegionByIds(ids);
     }
 }

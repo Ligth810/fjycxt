@@ -82,4 +82,31 @@ public interface BaseRegionService {
       * @return Result<String>
      */
     Result<String> cddeleteRegionById(String id);
+
+    /**
+     * @description 批量删除区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param ids 区域id集合
+     * @return Result<String>
+     */
+    Result<String> deleteRegionByIds(List<String> ids);
+
+    /**
+     * @description 批量恢复区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param ids 区域id集合
+     * @return Result<String>
+     */
+    Result<String> recoverRegionByIds(List<String> ids);
+
+    /**
+     * @description 批量彻底删除区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param ids 区域id集合
+     * @return Result<String>
+     */
+    Result<String> cddeleteRegionByIds(List<String> ids);
 }

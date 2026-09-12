@@ -1,6 +1,7 @@
 package com.fjycxt.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
@@ -17,20 +18,21 @@ import com.fjycxt.pojo.Do.BaseRegionDo;
 import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
-import com.fjycxt.pojo.Dto.baseRegion.GetRecycleRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
-import com.fjycxt.pojo.Vo.baseRegion.GetRecycleRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Resource
@@ -168,5 +170,71 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "彻底删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("永久删除成功");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> deleteRegionByIds(List<String> ids) {
+        // 当前登录管理员
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId = (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        // 批量查询区域
+        List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);
+        // 批量逻辑删除区域（deleted = 1）
+        baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, ids).set(BaseRegionDo::getDeleted, 1L));
+        // 批量逻辑删除关联房价数据（deleted = 1）
+        housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getRegionId, ids).set(HousingPriceDo::getDeleted, 1L));
+        // 记录日志
+        String regionNames = regionList.stream()
+                .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "删除了区域" + regionNames;
+        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("删除成功，共删除 " + regionList.size() + " 个区域");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> recoverRegionByIds(List<String> ids) {
+        // 当前登录管理员
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId = (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        // 批量查询区域
+        List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);
+        // 批量恢复区域（deleted = 0）
+        baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, ids).set(BaseRegionDo::getDeleted, 0L));
+        // 批量恢复关联房价数据（deleted = 0）
+        housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getRegionId, ids).set(HousingPriceDo::getDeleted, 0L));
+        // 记录日志
+        String regionNames = regionList.stream()
+                .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "恢复了区域" + regionNames;
+        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("恢复成功，共恢复 " + regionList.size() + " 个区域");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> cddeleteRegionByIds(List<String> ids) {
+        // 当前登录管理员
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId = (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        // 批量查询区域
+        List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);
+        // 批量物理删除区域
+        baseRegionMapper.deleteBatchIds(ids);
+        // 批量物理删除关联房价数据
+        housingPriceMapper.delete(new LambdaQueryWrapper<HousingPriceDo>().in(HousingPriceDo::getRegionId, ids));
+        // 记录日志
+        String regionNames = regionList.stream()
+                .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "彻底删除了区域" + regionNames;
+        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        return Result.success("永久删除成功，共彻底删除 " + regionList.size() + " 个区域");
     }
 }
