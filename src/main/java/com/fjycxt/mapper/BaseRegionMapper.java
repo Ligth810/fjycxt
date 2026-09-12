@@ -1,10 +1,14 @@
 package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.BaseRegionDo;
+import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
@@ -135,4 +139,22 @@ public interface BaseRegionMapper extends BaseMapper<BaseRegionDo> {
      * @return List<String>
      */
     List<String> getAllTowns(String province, String city, String county);
+
+    /**
+     * @description 查询区域分页列表
+     * @author 黄家力
+     * @date 2026/9/12 15:14
+      * @param dto
+     * @return Page<GetRegionPageVo>
+     */
+    Page<GetRegionPageVo> getRegionPageList(Page<GetRegionPageDto> page, GetRegionPageDto dto);
+
+    /**
+     * @description 查询区域列表
+     * @author 黄家力
+     * @date 2026/9/12 15:14
+     * @param dto
+     * @return List<GetRegionPageVo>
+     */
+    List<GetRegionPageVo> getRegionPageList(@Param("dto") GetRegionPageDto dto);
 }

@@ -1,18 +1,31 @@
 package com.fjycxt.controller.baseData;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.file.FileUtils;
+import com.fjycxt.common.file.ServletUtils;
+import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.mapper.BaseRegionMapper;
+import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
 import com.fjycxt.service.BaseRegionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import java.util.Date;
 import java.util.List;
 
 @Validated
@@ -124,5 +137,33 @@ public class BaseRegionController {
     })
     public Result<List<String>> getAllTowns(String province, String city, String county) {
         return Result.success(baseRegionMapper.getAllTowns(province, city, county));
+    }
+
+    @PostMapping("/getRegionPageList")
+    @Operation(summary = "获取区域列表")
+    public Result<Page<GetRegionPageVo>> getRegionPageList(@Valid @RequestBody GetRegionPageDto dto) {
+        PageDto pageDto=new PageDto();
+        BeanUtils.copyProperties(dto,pageDto);
+        return Result.success(baseRegionService.getRegionPageList(pageDto, dto));
+    }
+
+    @PostMapping("/exportRegionList")
+    @Operation(summary = "导出区域列表")
+    public void exportRegionList(@Valid @RequestBody GetRegionPageDto dto) {
+        Page<GetRegionPageVo> page = baseRegionService.getRegionPageList(null, dto);
+        List<GetRegionPageVo> data = page.getRecords();
+        try {
+            final HttpServletResponse response = ServletUtils.getResponse();
+            FileUtils.setAttachmentResponseHeader(response, dto.getProvince() + "-" + dto.getCity() + "-" + dto.getCounty() + "-" + dto.getTown() + "区域列表" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
+            EasyExcel.write(response.getOutputStream(), GetRegionPageVo.class)
+                    .excelType(ExcelTypeEnum.CSV)
+                    //一定要设置true，否则写入结束时不会自动关闭文件流
+                    .autoCloseStream(true)
+                    .sheet("Sheet1")
+                    .doWrite(data);
+        }catch (Exception e){
+            e.printStackTrace();
+            Result.error("导出失败",e.getMessage());
+        }
     }
 }

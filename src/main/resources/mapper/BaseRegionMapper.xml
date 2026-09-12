@@ -137,4 +137,23 @@
         ) AS distinct_towns
         ORDER BY province, city, county
     </select>
+
+    <select id="getRegionPageList" resultType="com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo">
+        select
+            *
+        from base_region
+        where 1=1
+        <if test="dto.province != null and dto.province != ''">
+            AND province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND town = #{dto.town}
+        </if>
+    </select>
 </mapper>
