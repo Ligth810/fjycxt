@@ -11,6 +11,8 @@ import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
 
+import java.util.List;
+
 public interface ArticleService {
 
     /**
@@ -32,6 +34,15 @@ public interface ArticleService {
     Result<String> deleteArticle(String id);
 
     /**
+     * @description 删除文章（批量）
+     * @author 黄家力
+     * @date 2026/1/3 下午1:29
+     * @param ids 文章id集合
+     * @return Result<String>
+     */
+    Result<String> deleteArticleByIds(List<String> ids);
+
+    /**
      * @description 恢复文章
      * @author 黄家力
      * @date 2026/3/31 下午1:40
@@ -41,6 +52,15 @@ public interface ArticleService {
     Result<String> recoverArticle(String id);
 
     /**
+     * @description 恢复文章（批量）
+     * @author 黄家力
+     * @date 2026/3/31 下午1:40
+     * @param ids 文章id集合
+     * @return Result<String>
+     */
+    Result<String> recoverArticleByIds(List<String> ids);
+
+    /**
      * @description 彻底删除文章
      * @author 黄家力
      * @date 2026/3/31 下午1:42
@@ -48,6 +68,15 @@ public interface ArticleService {
      * @return Result<String>
      */
     Result<String> cdDeleteArticle(String id);
+
+    /**
+     * @description 彻底删除文章（批量）
+     * @author 黄家力
+     * @date 2026/3/31 下午1:42
+     * @param ids 文章id集合
+     * @return Result<String>
+     */
+    Result<String> cdDeleteArticleByIds(List<String> ids);
 
     /**
      * @description 修改文章

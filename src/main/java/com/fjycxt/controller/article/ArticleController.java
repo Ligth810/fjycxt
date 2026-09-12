@@ -19,12 +19,15 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Validated
 @RestController
@@ -53,6 +56,12 @@ public class ArticleController {
         return articleService.deleteArticle(id);
     }
 
+    @PostMapping("/deleteArticleByIds")
+    @Operation(summary = "删除文章（批量）")
+    public Result<String> deleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+        return articleService.deleteArticleByIds(ids);
+    }
+
     @PostMapping("/recoverArticle")
     @Operation(summary = "恢复文章")
     @Parameters({
@@ -62,6 +71,12 @@ public class ArticleController {
         return articleService.recoverArticle(id);
     }
 
+    @PostMapping("/recoverArticleByIds")
+    @Operation(summary = "恢复文章（批量）")
+    public Result<String> recoverArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+        return articleService.recoverArticleByIds(ids);
+    }
+
     @PostMapping("/cdDeleteArticle")
     @Operation(summary = "彻底删除文章")
     @Parameters({
@@ -69,6 +84,12 @@ public class ArticleController {
     })
     public Result<String> cdDeleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
         return articleService.cdDeleteArticle(id);
+    }
+
+    @PostMapping("/cdDeleteArticleByIds")
+    @Operation(summary = "彻底删除文章（批量）")
+    public Result<String> cdDeleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+        return articleService.cdDeleteArticleByIds(ids);
     }
 
     @PostMapping("/updateArticle")

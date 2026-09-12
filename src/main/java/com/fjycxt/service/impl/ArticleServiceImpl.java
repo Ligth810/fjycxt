@@ -1,5 +1,7 @@
 package com.fjycxt.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
@@ -9,6 +11,7 @@ import com.fjycxt.mapper.CommentMapper;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Do.CommentDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
@@ -31,6 +34,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -101,6 +105,55 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> deleteArticleByIds(List<String> ids) {
+        // 获取当前登录用户信息
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId = (String) claims.get("id");
+        String username = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+        // 批量查询文章
+        List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
+        // 权限校验：只能删除自己的文章
+        List<ArticleDo> noPermissionList = articles.stream()
+                .filter(a -> !nowId.equals(a.getUserId()))
+                .collect(Collectors.toList());
+        if (!noPermissionList.isEmpty()) {
+            String noPermissionTitles = noPermissionList.stream()
+                    .map(ArticleDo::getTitle)
+                    .collect(Collectors.joining("、"));
+            return Result.error("您没有删除权限，文章：[" + noPermissionTitles + "] 不属于您");
+        }
+        // 状态校验：不能删除已发布文章
+        List<ArticleDo> publishedList = articles.stream()
+                .filter(a -> "已发布".equals(a.getState()))
+                .collect(Collectors.toList());
+        if (!publishedList.isEmpty()) {
+            String publishedTitles = publishedList.stream()
+                    .map(ArticleDo::getTitle)
+                    .collect(Collectors.joining("、"));
+            return Result.error("不能删除已发布文章：[" + publishedTitles + "]");
+        }
+        // 记录日志
+        String titles = articles.stream()
+                .map(ArticleDo::getTitle)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username + "删除文章" + "[" + titles + "]";
+        logUtils.insertLog(nowId, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
+
+        // 批量逻辑删除（deleted = 1）
+        List<ArticleDo> updateList = articles.stream()
+                .peek(a -> a.setDeleted(1L))
+                .collect(Collectors.toList());
+        // 方式一：逐条 updateById
+        // updateList.forEach(articleMapper::updateById);
+        // 方式二（推荐）：批量更新，一次 SQL
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getId, ids).set(ArticleDo::getDeleted, 1L));
+        return Result.success("删除成功，共删除 " + articles.size() + " 篇文章");
+    }
+
+    @Override
     public Result<String> recoverArticle(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
@@ -120,6 +173,46 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> recoverArticleByIds(List<String> ids) {
+        // 获取当前登录用户信息
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId = (String) claims.get("id");
+        String username = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+        // 批量查询文章
+        List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
+        // 权限校验：只能恢复自己的文章
+        List<ArticleDo> noPermissionList = articles.stream()
+                .filter(a -> !nowId.equals(a.getUserId()))
+                .collect(Collectors.toList());
+        if (!noPermissionList.isEmpty()) {
+            String noPermissionTitles = noPermissionList.stream()
+                    .map(ArticleDo::getTitle)
+                    .collect(Collectors.joining("、"));
+            return Result.error("您没有恢复权限，文章：[" + noPermissionTitles + "] 不属于您");
+        }
+        // 记录日志
+        String titles = articles.stream()
+                .map(ArticleDo::getTitle)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username + "恢复文章" + "[" + titles + "]";
+        logUtils.insertLog(nowId, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
+
+        // 批量恢复（deleted = 0）
+        // 方式一：逐条 updateById
+//         articles.forEach(a -> {
+//             a.setDeleted(0L);
+//             articleMapper.updateById(a);
+//         });
+
+        // 方式二（推荐）：一条 SQL 批量更新
+        articleMapper.update(null, new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getId, ids).set(ArticleDo::getDeleted, 0L));
+        return Result.success("恢复成功，共恢复 " + articles.size() + " 篇文章");
+    }
+
+    @Override
     public Result<String> cdDeleteArticle(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
@@ -134,7 +227,42 @@ public class ArticleServiceImpl implements ArticleService {
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
         articleMapper.deleteById(id);
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getArticleId,id));
         return Result.success("删除成功");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> cdDeleteArticleByIds(List<String> ids) {
+        // 获取当前登录用户信息
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String nowId = (String) claims.get("id");
+        String username = (String) claims.get("username");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+        // 批量查询文章（selectBatchIds 兼容旧版本）
+        List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
+        // 权限校验：只能删除自己的文章
+        List<ArticleDo> noPermissionList = articles.stream()
+                .filter(a -> !nowId.equals(a.getUserId()))
+                .collect(Collectors.toList());
+        if (!noPermissionList.isEmpty()) {
+            String noPermissionTitles = noPermissionList.stream()
+                    .map(ArticleDo::getTitle)
+                    .collect(Collectors.joining("、"));
+            return Result.error("您没有删除权限，文章：[" + noPermissionTitles + "] 不属于您");
+        }
+        // 记录日志
+        String titles = articles.stream()
+                .map(ArticleDo::getTitle)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username + "彻底删除文章" + "[" + titles + "]";
+        logUtils.insertLog(nowId, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        // 批量删除文章
+        articleMapper.deleteBatchIds(ids);
+        // 批量删除关联评论
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getArticleId, ids));
+        return Result.success("删除成功，共删除 " + articles.size() + " 篇文章");
     }
 
     @Override
