@@ -6,9 +6,7 @@ import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
-import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
-
 import java.util.List;
 
 public interface BaseRegionService {
@@ -21,6 +19,15 @@ public interface BaseRegionService {
      * @return List<String>
      */
     List<String> getDropdownData(String province, String city, String county);
+
+    /**
+     * @description 获取回收站地区下拉
+     * @author 黄家力
+     * @date 2026/1/5 下午9:04
+     * @param  province, city, county
+     * @return List<String>
+     */
+    List<String> getRecycleDropdownData(String province, String city, String county);
 
     /**
      * @description 查询区域分页列表

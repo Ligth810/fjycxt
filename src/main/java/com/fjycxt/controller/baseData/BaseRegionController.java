@@ -10,10 +10,8 @@ import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.mapper.BaseRegionMapper;
-import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
-import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
-import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
-import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Dto.baseRegion.*;
+import com.fjycxt.pojo.Vo.baseRegion.GetRecycleRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
@@ -61,6 +59,19 @@ public class BaseRegionController {
                                                 @RequestParam(required = false) String city,
                                                 @RequestParam(required = false) String county) {
         return Result.success(baseRegionService.getDropdownData(province, city, county));
+    }
+
+    @PostMapping("/getRecycleDropdownData")
+    @Operation(summary = "获取回收站地区下拉")
+    @Parameters({
+            @Parameter(name = "province", description = "省"),
+            @Parameter(name = "city", description = "市"),
+            @Parameter(name = "county", description = "县"),
+    })
+    public Result<List<String>> getRecycleDropdownData(@RequestParam(required = false) String province,
+                                                @RequestParam(required = false) String city,
+                                                @RequestParam(required = false) String county) {
+        return Result.success(baseRegionService.getRecycleDropdownData(province, city, county));
     }
 
     @GetMapping("/getProvinceTotal")
@@ -149,6 +160,14 @@ public class BaseRegionController {
         PageDto pageDto=new PageDto();
         BeanUtils.copyProperties(dto,pageDto);
         return Result.success(baseRegionService.getRegionPageList(pageDto, dto));
+    }
+
+    @PostMapping("/getRecycleRegionPageList")
+    @Operation(summary = "获取回收站区域列表")
+    public Result<Page<GetRecycleRegionPageVo>> getRecycleRegionPageList(@Valid @RequestBody GetRecycleRegionPageDto dto) {
+        PageDto pageDto=new PageDto();
+        BeanUtils.copyProperties(dto,pageDto);
+        return Result.success(baseRegionMapper.getRecycleRegionPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto));
     }
 
     @PostMapping("/exportRegionList")

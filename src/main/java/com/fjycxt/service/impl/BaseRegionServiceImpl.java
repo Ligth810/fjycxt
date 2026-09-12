@@ -17,8 +17,10 @@ import com.fjycxt.pojo.Do.BaseRegionDo;
 import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
+import com.fjycxt.pojo.Dto.baseRegion.GetRecycleRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRecycleRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
@@ -53,6 +55,21 @@ public class BaseRegionServiceImpl implements BaseRegionService {
             return baseRegionMapper.getCounties(province, city);
         } else if (StringUtils.isNotBlank(province) && StringUtils.isNotBlank(city) && StringUtils.isNotBlank(county)) {
             return baseRegionMapper.getTowns(province, city, county);
+        } else {
+            throw new IllegalArgumentException("请按照省、市、县的顺序选择");
+        }
+    }
+
+    @Override
+    public List<String> getRecycleDropdownData(String province, String city, String county) {
+        if (StringUtils.isBlank(province) && StringUtils.isBlank(city) && StringUtils.isBlank(county)) {
+            return baseRegionMapper.getProvincesTotal();
+        } else if (StringUtils.isNotBlank(province) && StringUtils.isBlank(city) && StringUtils.isBlank(county)) {
+            return baseRegionMapper.getCitiesTotal(province);
+        } else if (StringUtils.isNotBlank(province) && StringUtils.isNotBlank(city) && StringUtils.isBlank(county)) {
+            return baseRegionMapper.getCountiesTotal(province, city);
+        } else if (StringUtils.isNotBlank(province) && StringUtils.isNotBlank(city) && StringUtils.isNotBlank(county)) {
+            return baseRegionMapper.getTownsTotal(province, city, county);
         } else {
             throw new IllegalArgumentException("请按照省、市、县的顺序选择");
         }
