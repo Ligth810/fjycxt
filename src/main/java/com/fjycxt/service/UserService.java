@@ -8,6 +8,7 @@ import com.fjycxt.pojo.Vo.user.GetUserListVo;
 import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 
 public interface UserService {
 
@@ -108,6 +109,33 @@ public interface UserService {
      * @return  Result<String>
      */
     Result<String> deleteUser(String id);
+
+    /**
+     * @description 超级管理员批量删除用户
+     * @author 黄家力
+     * @date 2025/12/28 下午10:22
+     * @param ids 用户id集合
+     * @return Result<String>
+     */
+    Result<String> deleteUsersByAdmin(List<String> ids);
+
+    /**
+     * @description 超级管理员批量恢复用户
+     * @author 黄家力
+     * @date 2026/3/30 下午1:27
+     * @param ids 用户id集合
+     * @return Result<String>
+     */
+    Result<String> recoverUsersByAdmin(List<String> ids);
+
+    /**
+     * @description 管理员批量删除用户
+     * @author 黄家力
+     * @date 2026/3/30 下午12:34
+     * @param ids 用户id集合
+     * @return Result<String>
+     */
+    Result<String> deleteUsers(List<String> ids);
 
     /**
      * @description 修改密码

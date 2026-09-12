@@ -3,6 +3,7 @@ package com.fjycxt.service.impl;
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.enums.SmsEnum;
@@ -11,10 +12,7 @@ import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
 import com.fjycxt.mapper.UserMapper;
 import com.fjycxt.mapper.UserTypeMapper;
-import com.fjycxt.pojo.Do.ArticleDo;
-import com.fjycxt.pojo.Do.CommentDo;
-import com.fjycxt.pojo.Do.UserDo;
-import com.fjycxt.pojo.Do.UserTypeDo;
+import com.fjycxt.pojo.Do.*;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
@@ -37,6 +35,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -278,6 +277,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 0L));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(0L);
@@ -294,11 +294,93 @@ public class UserServiceImpl implements UserService {
         if (typeDm <=user.getUserTypeDm()) {
             return Result.error("您没有权限");
         }
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 1L));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(1L);
         userMapper.updateById(user);
         return Result.success("删除用户成功");
+    }
+
+    @Override
+    public Result<String> deleteUsersByAdmin(List<String> ids) {
+        // 权限校验
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm != 3) {
+            return Result.error("您没有权限");
+        }
+        // 批量查询用户（用于日志）
+        List<UserDo> users = userMapper.selectBatchIds(ids);
+        // 批量删除
+        String usernameList = users.stream()
+                .map(UserDo::getUsername)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "彻底删除用户" + usernameList + "[" + ids + "]";
+        // 日志记录仍按单个用户写入（保持原逻辑，逐条）
+        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        // 批量删除关联评论
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getUserId, ids));
+        // 批量删除关联文章
+        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().in(ArticleDo::getUserId, ids));
+        // 批量删除用户
+        userMapper.deleteBatchIds(ids);
+        return Result.success("删除用户成功，共删除 " + users.size() + " 个用户");
+    }
+
+    @Override
+    public Result<String> recoverUsersByAdmin(List<String> ids) {
+        // 权限校验
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        if (typeDm != 3) {
+            return Result.error("您没有权限");
+        }
+        // 批量查询用户
+        List<UserDo> users = userMapper.selectBatchIds(ids);
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, ids).set(ArticleDo::getDeleted, 0L));
+        // 批量恢复（deleted = 0）
+        userMapper.update(new LambdaUpdateWrapper<UserDo>().in(UserDo::getId, ids).set(UserDo::getDeleted, 0L));
+        // 记录日志
+        String usernameList = users.stream()
+                .map(UserDo::getUsername)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "恢复用户" + usernameList + "[" + ids + "]";
+        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        return Result.success("恢复用户成功，共恢复 " + users.size() + " 个用户");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> deleteUsers(List<String> ids) {
+        // 权限校验（管理员只能删比自己级别低的用户）
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        Integer typeDm = (Integer) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin = userTypeMapper.selectById(Long.valueOf(typeDm));
+        // 批量查询用户
+        List<UserDo> users = userMapper.selectBatchIds(ids);
+        // 逐个校验权限：不能删同级或更高级别
+        List<UserDo> noPermissionList = users.stream()
+                .filter(u -> typeDm <= u.getUserTypeDm())
+                .collect(Collectors.toList());
+        if (!noPermissionList.isEmpty()) {
+            String noPermissionNames = noPermissionList.stream()
+                    .map(UserDo::getUsername)
+                    .collect(Collectors.joining("、"));
+            return Result.error("您没有权限删除用户：[" + noPermissionNames + "]");
+        }
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, ids).set(ArticleDo::getDeleted, 1L));
+        // 批量逻辑删除（deleted = 1）
+        userMapper.update(new LambdaUpdateWrapper<UserDo>().in(UserDo::getId, ids).set(UserDo::getDeleted, 1L));
+        // 记录日志
+        String usernameList = users.stream()
+                .map(UserDo::getUsername)
+                .collect(Collectors.joining("、"));
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "删除用户" + usernameList + "[" + ids + "]";
+        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        return Result.success("删除用户成功，共删除 " + users.size() + " 个用户");
     }
 
     @Override

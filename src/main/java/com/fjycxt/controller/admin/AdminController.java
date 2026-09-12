@@ -9,9 +9,12 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Validated
 @RestController
@@ -47,6 +50,24 @@ public class AdminController {
     })
     public Result<String> deleteUser(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
         return userService.deleteUser(id);
+    }
+
+    @PostMapping("/deleteUsersByAdmin")
+    @Operation(summary = "超级管理员批量删除用户")
+    public Result<String> deleteUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+        return userService.deleteUsersByAdmin(ids);
+    }
+
+    @PostMapping("/recoverUsersByAdmin")
+    @Operation(summary = "超级管理员批量恢复用户")
+    public Result<String> recoverUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+        return userService.recoverUsersByAdmin(ids);
+    }
+
+    @PostMapping("/deleteUsers")
+    @Operation(summary = "管理员批量删除用户")
+    public Result<String> deleteUsers(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+        return userService.deleteUsers(ids);
     }
 
     @PostMapping("/addSystemAdmin")
