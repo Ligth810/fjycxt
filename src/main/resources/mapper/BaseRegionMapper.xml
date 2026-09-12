@@ -3,7 +3,7 @@
 <mapper namespace="com.fjycxt.mapper.BaseRegionMapper">
 
     <select id="getUrl" resultType="com.fjycxt.pojo.Vo.baseRegion.GetUrlVo">
-        select url from base_region where province = #{province} and city = #{city} and county = #{county} and town = #{town}
+        select id,url from base_region where province = #{province} and city = #{city} and county = #{county} and town = #{town}
     </select>
 
     <!-- 查询省份下拉 -->

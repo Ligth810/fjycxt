@@ -10,6 +10,9 @@ public class GetUrlVo implements Serializable {
 
     private static final long serialVersionUID = -1L;
 
+    @Schema(description = "id")
+    private String id;
+
     @Schema(description = "url")
     private String url;
 }

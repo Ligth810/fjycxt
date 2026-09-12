@@ -113,7 +113,7 @@
     </select>
 
     <insert id="batchSaveCrawlerData">
-        INSERT INTO fj (
+        INSERT INTO housing_price (
         id,
         region_id,
         year,
@@ -124,7 +124,7 @@
         <foreach collection="list" item="item" separator=",">
             (
             #{item.id},
-            #{item.region_id},
+            #{item.regionId},
             #{item.year},
             #{item.month},
             #{item.price},

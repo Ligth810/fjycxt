@@ -10,8 +10,17 @@ public class CrawlerDataDto implements Serializable {
 
     private static final long serialVersionUID = -1L;
 
-    @Schema(description = "区域ID")
-    private String regionId;
+    @Schema(description = "省")
+    private String province;
+
+    @Schema(description = "市")
+    private String city;
+
+    @Schema(description = "县")
+    private String county;
+
+    @Schema(description = "区域")
+    private String town;
 
     @Schema(description = "年份")
     private Integer year;

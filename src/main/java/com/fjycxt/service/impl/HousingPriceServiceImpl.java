@@ -229,9 +229,14 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     private HousingPriceDo convertToFjData(CrawlerDataDto dto) {
         HousingPriceDo fjData = new HousingPriceDo();
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectOne(new LambdaQueryWrapper<BaseRegionDo>()
+                .eq(BaseRegionDo::getProvince, dto.getProvince())
+                .eq(BaseRegionDo::getCity, dto.getCity())
+                .eq(BaseRegionDo::getCounty, dto.getCounty())
+                .eq(BaseRegionDo::getTown, dto.getTown()));
         // 在Service层生成ID
         fjData.setId(IdUtil.fastSimpleUUID()); // 使用hutool生成32位UUID
-        fjData.setRegionId(dto.getRegionId());
+        fjData.setRegionId(baseRegionDo.getId());
         fjData.setYear(dto.getYear());
         fjData.setMonth(dto.getMonth());
         fjData.setPrice(dto.getPrice());
