@@ -1,18 +1,40 @@
 package com.fjycxt.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.utils.BeanCopyUtils;
+import com.fjycxt.common.utils.DateUtils;
+import com.fjycxt.common.utils.LogUtils;
+import com.fjycxt.common.utils.ThreadLocalUtil;
 import com.fjycxt.mapper.BaseRegionMapper;
+import com.fjycxt.mapper.UserMapper;
+import com.fjycxt.pojo.Do.BaseRegionDo;
+import com.fjycxt.pojo.Do.UserDo;
+import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
+import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class BaseRegionServiceImpl implements BaseRegionService {
+
+    @Resource
+    private UserMapper userMapper;
+
+    @Resource
+    private LogUtils logUtils;
 
     @Resource
     private BaseRegionMapper baseRegionMapper;
@@ -41,5 +63,40 @@ public class BaseRegionServiceImpl implements BaseRegionService {
             return page;
         }
         return baseRegionMapper.getRegionPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
+    }
+
+    @Override
+    public Result<String> addRegion(AddRegionDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        BaseRegionDo region = baseRegionMapper.selectOne(new LambdaQueryWrapper<BaseRegionDo>()
+                .eq(BaseRegionDo::getProvince, dto.getProvince())
+                .eq(BaseRegionDo::getCity, dto.getCity())
+                .eq(BaseRegionDo::getCounty, dto.getCounty())
+                .eq(BaseRegionDo::getTown, dto.getTown()));
+        if(region != null){
+            return Result.error("区域已存在");
+        }
+        BaseRegionDo baseRegionDo = new BaseRegionDo();
+        BeanCopyUtils.copy(dto, baseRegionDo);
+        baseRegionDo.setId(UUID.randomUUID().toString());
+        baseRegionMapper.insert(baseRegionDo);
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "添加了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        return Result.success("添加成功");
+    }
+
+    @Override
+    public Result<String> updateRegionById(UpdateRegionByIdDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String AdminId= (String) claims.get("id");
+        UserDo admin = userMapper.selectById(AdminId);
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectById(dto.getId());
+        baseRegionDo.setUrl(dto.getUrl());
+        baseRegionMapper.updateById(baseRegionDo);
+        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "修改了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
+        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        return Result.success("修改成功");
     }
 }

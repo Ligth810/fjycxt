@@ -10,8 +10,11 @@ import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.mapper.BaseRegionMapper;
+import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
+import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
 import com.fjycxt.service.BaseRegionService;
@@ -21,6 +24,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -165,5 +169,28 @@ public class BaseRegionController {
             e.printStackTrace();
             Result.error("导出失败",e.getMessage());
         }
+    }
+
+    @PostMapping("/addRegion")
+    @Operation(summary = "添加区域")
+    public Result<String> addRegion(@Valid @RequestBody AddRegionDto dto) {
+        return baseRegionService.addRegion(dto);
+    }
+
+    @PostMapping("/getRegionById")
+    @Operation(summary = "根据id获取区域详情")
+    @Parameters({
+            @Parameter(name = "id", description = "id",required = true),
+    })
+    public Result<GetRegionByIdVo> getRegionById(@Valid @NotBlank(message = "id不能为空") String id) {
+        GetRegionByIdVo vo = new GetRegionByIdVo();
+        BeanUtils.copyProperties(baseRegionMapper.selectById(id), vo);
+        return Result.success(vo);
+    }
+
+    @PostMapping("/updateRegionById")
+    @Operation(summary = "根据id修改区域")
+    public Result<String> updateRegionById(@Valid @RequestBody UpdateRegionByIdDto dto) {
+        return baseRegionService.updateRegionById(dto);
     }
 }

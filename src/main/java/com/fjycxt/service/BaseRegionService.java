@@ -1,8 +1,12 @@
 package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
+import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 
 import java.util.List;
@@ -26,4 +30,22 @@ public interface BaseRegionService {
      * @return Page<GetRegionPageVo>
      */
     Page<GetRegionPageVo> getRegionPageList(PageDto pageDto, GetRegionPageDto dto);
+
+    /**
+     * @description 添加区域
+     * @author 黄家力
+     * @date 2026/9/12 15:14
+     * @param dto
+     * @return void
+     */
+    Result<String> addRegion(AddRegionDto dto);
+    
+    /**  
+     * @description 修改区域
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param dto
+     * @return Result<String>
+     */
+    Result<String> updateRegionById(UpdateRegionByIdDto dto);
 }
