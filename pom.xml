@@ -17,6 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <p6spy.version>3.9.1</p6spy.version>
         <deepseek.version>1.4.3</deepseek.version>
         <jwt.version>4.4.0</jwt.version>
         <mybatisPlus.version>3.5.5</mybatisPlus.version>
@@ -32,6 +33,12 @@
         <easyexcel.version>3.3.4</easyexcel.version>
     </properties>
     <dependencies>
+        <!-- sql性能分析插件 -->
+        <dependency>
+            <groupId>p6spy</groupId>
+            <artifactId>p6spy</artifactId>
+            <version>${p6spy.version}</version>
+        </dependency>
         <!-- deepseek 依赖 -->
         <dependency>
             <groupId>io.github.pig-mesh.ai</groupId>
