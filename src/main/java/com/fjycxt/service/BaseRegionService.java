@@ -8,7 +8,6 @@ import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.RegionTreeVo;
-
 import java.util.List;
 
 public interface BaseRegionService {
@@ -117,5 +116,5 @@ public interface BaseRegionService {
      *
      * @return 区域树
      */
-    List<RegionTreeVo> buildRegionTree();
+    Result<List<RegionTreeVo>> buildRegionTree();
 }

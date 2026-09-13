@@ -258,7 +258,7 @@ public class BaseRegionController {
 
     @GetMapping("/tree")
     @Operation(summary = "获取区域树")
-    public List<RegionTreeVo> tree() {
+    public Result<List<RegionTreeVo>> tree() {
         return baseRegionService.buildRegionTree();
     }
 }

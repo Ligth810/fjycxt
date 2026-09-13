@@ -235,7 +235,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     }
 
     @Override
-    public List<RegionTreeVo> buildRegionTree() {
+    public Result<List<RegionTreeVo>> buildRegionTree() {
 
         // 1. 查询全部未删除区域
         List<BaseRegionDo> list = baseRegionMapper.selectList(new LambdaQueryWrapper<BaseRegionDo>()
@@ -246,7 +246,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         );
 
         if (list.isEmpty()) {
-            return Collections.emptyList();
+            return Result.success(Collections.emptyList());
         }
 
         // 2. 各级缓存，保证同一节点只创建一次
@@ -281,7 +281,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
             addChildIfAbsent(cityNode, countyNode);
             addChildIfAbsent(countyNode, townNode);
         }
-        return new ArrayList<>(provinceMap.values());
+        return Result.success(new ArrayList<>(provinceMap.values()));
     }
 
     /**
