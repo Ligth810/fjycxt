@@ -249,63 +249,51 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Override
     public Result<List<RegionTreeVo>> buildRegionTree() {
-
-        // 1. 查询全部未删除区域
+        // 查询全部区域
         List<BaseRegionDo> list = baseRegionMapper.selectList(new LambdaQueryWrapper<BaseRegionDo>()
                         .orderByAsc(BaseRegionDo::getProvince)
                         .orderByAsc(BaseRegionDo::getCity)
                         .orderByAsc(BaseRegionDo::getCounty)
                         .orderByAsc(BaseRegionDo::getTown)
         );
-
         if (list.isEmpty()) {
             return Result.success(Collections.emptyList());
         }
-
-        // 2. 各级缓存，保证同一节点只创建一次
+        // 省 -> 省节点
         Map<String, RegionTreeVo> provinceMap = new LinkedHashMap<>();
+        // 省 -> (市 -> 市节点)
         Map<String, Map<String, RegionTreeVo>> cityMap = new HashMap<>();
+        // 省-市 -> (区 -> 区节点)
         Map<String, Map<String, RegionTreeVo>> countyMap = new HashMap<>();
-
+        // 省-市-区 -> (镇 -> 镇节点)
+        Map<String, Map<String, RegionTreeVo>> townMap = new HashMap<>();
         for (BaseRegionDo region : list) {
-
             // 省
-            RegionTreeVo provinceNode = provinceMap.computeIfAbsent(
-                    region.getProvince(), RegionTreeVo::new);
-
-            // 市
-            Map<String, RegionTreeVo> cities = cityMap.computeIfAbsent(
-                    region.getProvince(), k -> new LinkedHashMap<>());
-            RegionTreeVo cityNode = cities.computeIfAbsent(
-                    region.getCity(), RegionTreeVo::new);
-
-            // 区
-            String cityKey = region.getProvince() + "-" + region.getCity();
-            Map<String, RegionTreeVo> counties = countyMap.computeIfAbsent(
-                    cityKey, k -> new LinkedHashMap<>());
-            RegionTreeVo countyNode = counties.computeIfAbsent(
-                    region.getCounty(), RegionTreeVo::new);
-
-            // 镇（叶子节点）
-            RegionTreeVo townNode = new RegionTreeVo(region.getTown());
-
-            // 3. 组装父子关系（去重）
-            addChildIfAbsent(provinceNode, cityNode);
-            addChildIfAbsent(cityNode, countyNode);
-            addChildIfAbsent(countyNode, townNode);
+            RegionTreeVo provinceNode = provinceMap.computeIfAbsent(region.getProvince(), RegionTreeVo::new);
+            // 市：若新建，直接挂到省下
+            Map<String, RegionTreeVo> cities = cityMap.computeIfAbsent(region.getProvince(), k -> new LinkedHashMap<>());
+            RegionTreeVo cityNode = cities.computeIfAbsent(region.getCity(), name -> {
+                RegionTreeVo node = new RegionTreeVo(name);
+                provinceNode.getChildren().add(node);
+                return node;
+            });
+            // 区：若新建，直接挂到市下
+            String cityKey = region.getProvince() + "\u0000" + region.getCity();
+            Map<String, RegionTreeVo> counties = countyMap.computeIfAbsent(cityKey, k -> new LinkedHashMap<>());
+            RegionTreeVo countyNode = counties.computeIfAbsent(region.getCounty(), name -> {
+                RegionTreeVo node = new RegionTreeVo(name);
+                cityNode.getChildren().add(node);
+                return node;
+            });
+            // 镇：若新建，直接挂到区下
+            String countyKey = cityKey + "\u0000" + region.getCounty();
+            Map<String, RegionTreeVo> towns = townMap.computeIfAbsent(countyKey, k -> new LinkedHashMap<>());
+            towns.computeIfAbsent(region.getTown(), name -> {
+                RegionTreeVo node = new RegionTreeVo(name);
+                countyNode.getChildren().add(node);
+                return node;
+            });
         }
         return Result.success(new ArrayList<>(provinceMap.values()));
-    }
-
-    /**
-     * 按 name 去重添加子节点
-     */
-    private void addChildIfAbsent(RegionTreeVo parent, RegionTreeVo child) {
-        for (RegionTreeVo existing : parent.getChildren()) {
-            if (existing.getName().equals(child.getName())) {
-                return;
-            }
-        }
-        parent.getChildren().add(child);
     }
 }
