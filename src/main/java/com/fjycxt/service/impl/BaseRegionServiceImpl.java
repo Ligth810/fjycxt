@@ -196,6 +196,8 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "删除了区域" + regionNames;
         logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        // 清空 Redis 缓存
+        stringRedisTemplate.delete(RedisEnum.REGION_TREE_ALL.getKey());
         return Result.success("删除成功，共删除 " + regionList.size() + " 个区域");
     }
 
@@ -217,6 +219,8 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "恢复了区域" + regionNames;
         logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        // 清空 Redis 缓存
+        stringRedisTemplate.delete(RedisEnum.REGION_TREE_ALL.getKey());
         return Result.success("恢复成功，共恢复 " + regionList.size() + " 个区域");
     }
 
