@@ -57,6 +57,7 @@ public class ChatController {
                 .addUserMessage(prompt.trim())
                 .maxTokens(config.getMaxTokens())
                 .temperature(config.getTemperature())
+//                .reasoningEffort("none")  //("none/low/high/max")(none 表示关闭思考模式)
                 .stream(true)
                 .build();
         return deepSeekClient.chatFluxCompletion(request)
