@@ -45,7 +45,7 @@ public class ChatController {
     @Operation(summary = "生成流式对话")
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
         ChatCompletionRequest request = ChatCompletionRequest.builder()
-                .model("deepseek-v4-pro")
+                .model(config.getModel())
                 .addSystemMessage("你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。" +
                         "【分析要求】\n" +
                         "1. 请结合当前（2026年）中国房地产政策和经济形势\n" +

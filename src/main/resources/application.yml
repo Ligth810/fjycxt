@@ -117,7 +117,7 @@ aliyun:
 deepseek:
   api-key: sk-211b96b42bb74392a17c9d506aac4480
   base-url: https://api.deepseek.com/v1
-  model: deepseek-v4-pro
+  model: deepseek-flash
   chat-endpoint: /chat/completions
   max-tokens: 50000
   temperature: 0.7
