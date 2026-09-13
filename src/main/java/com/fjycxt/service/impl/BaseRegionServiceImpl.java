@@ -21,14 +21,13 @@ import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
+import com.fjycxt.pojo.Vo.baseRegion.RegionTreeVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -233,5 +232,67 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "彻底删除了区域" + regionNames;
         logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("永久删除成功，共彻底删除 " + regionList.size() + " 个区域");
+    }
+
+    @Override
+    public List<RegionTreeVo> buildRegionTree() {
+
+        // 1. 查询全部未删除区域
+        List<BaseRegionDo> list = baseRegionMapper.selectList(new LambdaQueryWrapper<BaseRegionDo>()
+                        .orderByAsc(BaseRegionDo::getProvince)
+                        .orderByAsc(BaseRegionDo::getCity)
+                        .orderByAsc(BaseRegionDo::getCounty)
+                        .orderByAsc(BaseRegionDo::getTown)
+        );
+
+        if (list.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 2. 各级缓存，保证同一节点只创建一次
+        Map<String, RegionTreeVo> provinceMap = new LinkedHashMap<>();
+        Map<String, Map<String, RegionTreeVo>> cityMap = new HashMap<>();
+        Map<String, Map<String, RegionTreeVo>> countyMap = new HashMap<>();
+
+        for (BaseRegionDo region : list) {
+
+            // 省
+            RegionTreeVo provinceNode = provinceMap.computeIfAbsent(
+                    region.getProvince(), RegionTreeVo::new);
+
+            // 市
+            Map<String, RegionTreeVo> cities = cityMap.computeIfAbsent(
+                    region.getProvince(), k -> new LinkedHashMap<>());
+            RegionTreeVo cityNode = cities.computeIfAbsent(
+                    region.getCity(), RegionTreeVo::new);
+
+            // 区
+            String cityKey = region.getProvince() + "-" + region.getCity();
+            Map<String, RegionTreeVo> counties = countyMap.computeIfAbsent(
+                    cityKey, k -> new LinkedHashMap<>());
+            RegionTreeVo countyNode = counties.computeIfAbsent(
+                    region.getCounty(), RegionTreeVo::new);
+
+            // 镇（叶子节点）
+            RegionTreeVo townNode = new RegionTreeVo(region.getTown());
+
+            // 3. 组装父子关系（去重）
+            addChildIfAbsent(provinceNode, cityNode);
+            addChildIfAbsent(cityNode, countyNode);
+            addChildIfAbsent(countyNode, townNode);
+        }
+        return new ArrayList<>(provinceMap.values());
+    }
+
+    /**
+     * 按 name 去重添加子节点
+     */
+    private void addChildIfAbsent(RegionTreeVo parent, RegionTreeVo child) {
+        for (RegionTreeVo existing : parent.getChildren()) {
+            if (existing.getName().equals(child.getName())) {
+                return;
+            }
+        }
+        parent.getChildren().add(child);
     }
 }

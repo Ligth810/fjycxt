@@ -11,10 +11,7 @@ import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.mapper.BaseRegionMapper;
 import com.fjycxt.pojo.Dto.baseRegion.*;
-import com.fjycxt.pojo.Vo.baseRegion.GetRecycleRegionPageVo;
-import com.fjycxt.pojo.Vo.baseRegion.GetRegionByIdVo;
-import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
-import com.fjycxt.pojo.Vo.baseRegion.GetUrlVo;
+import com.fjycxt.pojo.Vo.baseRegion.*;
 import com.fjycxt.service.BaseRegionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -257,5 +254,11 @@ public class BaseRegionController {
     @Operation(summary = "根据id批量永久删除区域")
     public Result<String> cddeleteRegionByIds(@RequestBody @NotEmpty(message = "区域id不能为空") List<String> ids) {
         return baseRegionService.cddeleteRegionByIds(ids);
+    }
+
+    @GetMapping("/tree")
+    @Operation(summary = "获取区域树")
+    public List<RegionTreeVo> tree() {
+        return baseRegionService.buildRegionTree();
     }
 }
