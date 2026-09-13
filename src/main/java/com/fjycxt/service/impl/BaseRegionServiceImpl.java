@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.mybatisplus.page.PageDto;
@@ -24,9 +25,12 @@ import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.RegionTreeVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,6 +49,15 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Resource
     private HousingPriceMapper housingPriceMapper;
+
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private static final String REGION_TREE_KEY = "region:tree:all";
+    private static final Duration REGION_TREE_TTL = Duration.ofHours(24);
 
     @Override
     public List<String> getDropdownData(String province, String city, String county) {
