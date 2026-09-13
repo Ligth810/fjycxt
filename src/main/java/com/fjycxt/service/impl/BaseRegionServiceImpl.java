@@ -1,12 +1,13 @@
 package com.fjycxt.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.enums.RedisEnum;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.common.utils.DateUtils;
@@ -29,7 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -52,12 +52,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    private static final String REGION_TREE_KEY = "region:tree:all";
-    private static final Duration REGION_TREE_TTL = Duration.ofHours(24);
 
     @Override
     public List<String> getDropdownData(String province, String city, String county) {
@@ -249,16 +243,23 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Override
     public Result<List<RegionTreeVo>> buildRegionTree() {
-        // 查询全部区域
+        // 1. 先查 Redis
+        String json = stringRedisTemplate.opsForValue().get(RedisEnum.REGION_TREE_ALL.getKey());
+        if (StringUtils.isNotBlank(json)) {
+            List<RegionTreeVo> cacheList = JSON.parseArray(json, RegionTreeVo.class);
+            return Result.success(cacheList);
+        }
+        // 2. 查全部区域
         List<BaseRegionDo> list = baseRegionMapper.selectList(new LambdaQueryWrapper<BaseRegionDo>()
-                        .orderByAsc(BaseRegionDo::getProvince)
-                        .orderByAsc(BaseRegionDo::getCity)
-                        .orderByAsc(BaseRegionDo::getCounty)
-                        .orderByAsc(BaseRegionDo::getTown)
+                .orderByAsc(BaseRegionDo::getProvince)
+                .orderByAsc(BaseRegionDo::getCity)
+                .orderByAsc(BaseRegionDo::getCounty)
+                .orderByAsc(BaseRegionDo::getTown)
         );
         if (list.isEmpty()) {
             return Result.success(Collections.emptyList());
         }
+        // 3. 组装树
         // 省 -> 省节点
         Map<String, RegionTreeVo> provinceMap = new LinkedHashMap<>();
         // 省 -> (市 -> 市节点)
@@ -294,6 +295,9 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 return node;
             });
         }
-        return Result.success(new ArrayList<>(provinceMap.values()));
+        List<RegionTreeVo> result = new ArrayList<>(provinceMap.values());
+        // 4. 写入 Redis，设置过期时间，比如 24 小时
+        stringRedisTemplate.opsForValue().set(RedisEnum.REGION_TREE_ALL.getKey(), JSON.toJSONString(result), Duration.ofHours(24));
+        return Result.success(result);
     }
 }

@@ -1,0 +1,15 @@
+package com.fjycxt.common.enums;
+
+public enum RedisEnum {
+
+    REGION_TREE_ALL("region:tree:all");
+
+    private String key;
+    RedisEnum(String key){this.key=key;}
+    public String getKey() {
+        return key;
+    }
+    public void setKey(String key) {
+        this.key = key;
+    }
+}
