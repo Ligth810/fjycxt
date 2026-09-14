@@ -18,7 +18,8 @@
     </select>
 
     <select id="getFjPageList" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
-        SELECT * FROM housing_price h
+        SELECT h.id,h.year,h.month,h.price,h.change_rate,r.province,r.city,r.county,r.town
+        FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
         WHERE 1=1 and h.deleted=0
         <!-- 地区筛选条件 -->
@@ -54,7 +55,8 @@
     </select>
 
     <select id="getFjRecyclePageList" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
-        SELECT * FROM housing_price h
+        SELECT h.id,h.year,h.month,h.price,h.change_rate,r.province,r.city,r.county,r.town
+        FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
         WHERE 1=1 and h.deleted=1
         <!-- 地区筛选条件 -->
