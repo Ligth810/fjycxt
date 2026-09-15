@@ -237,4 +237,10 @@ public class HousingPriceController {
     public Result<TencentDWFWVo> getIpLocationFW() {
         return housingPriceService.getLocation();
     }
+
+    @GetMapping("/getLastYearMonth")
+    @Operation(summary = "获取最新年月")
+    public Result<GetLastYearMonthVo> getLastYearMonth() {
+        return Result.success(housingPriceMapper.getLastYearMonth());
+    }
 }

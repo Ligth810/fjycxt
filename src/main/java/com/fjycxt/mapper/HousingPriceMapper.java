@@ -153,4 +153,12 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @return List<GetFjdbVo>
      */
     GetFjdbVo getFjdb(GetFjdbDto dto);
+
+    /**
+     * @description 获取最新年月
+     * @author 黄家力
+     * @date 2026/9/15 23:21
+     * @return GetLastYearMonthVo
+     */
+    GetLastYearMonthVo getLastYearMonth();
 }
