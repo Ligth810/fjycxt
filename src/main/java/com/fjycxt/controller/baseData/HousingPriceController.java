@@ -9,7 +9,6 @@ import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.mapper.HousingPriceMapper;
-import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.housingPrice.*;
