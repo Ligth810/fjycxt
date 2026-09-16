@@ -14,8 +14,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,24 +52,61 @@ public class FileUploadController {
         return AliOssUtil.upload(file);
     }
 
-    @PostMapping("/batch")
+    @PostMapping("/uploads")
+    @Operation(summary = "批量上传文件")
     public List<String> uploads(MultipartFile[] files) throws IOException {
         return AliOssUtil.uploads(files);
     }
 
-    @PostMapping("file/delete")
-    @Operation(summary = "删除文件")
-    public Result<String> delete(String objectName) throws Exception {
+    @PostMapping("deleteByObjectName")
+    @Operation(summary = "根据objectName删除文件")
+    public Result<String> deleteByObjectName(String objectName) throws Exception {
         AliOssUtil.delete(objectName);
         return Result.success("删除成功");
     }
 
-    @PostMapping("/deletes")
-    @Operation(summary = "删除多个文件")
-    public Result<String> delete(@RequestBody List<String> keys) {
-        AliOssUtil.deletes(keys);
-        return Result.success("删除成功,共删除"+keys.size()+"个文件");
+    @PostMapping("deleteByUrl")
+    @Operation(summary = "根据url删除文件")
+    public Result<String> deleteByUrl(String url) throws Exception {
+        String objectName = new URI(url).getPath().substring(1);
+//        String objectName = url.substring(url.lastIndexOf("/") + 1);
+        AliOssUtil.delete(objectName);
+        return Result.success("删除成功");
     }
+
+    @PostMapping("/deletesByObjectNameList")
+    @Operation(summary = "根据objectName删除多个文件")
+    public Result<String> deletesByObjectNameList(@RequestBody List<String> objectNames) {
+        AliOssUtil.deletes(objectNames);
+        return Result.success("删除成功,共删除"+objectNames.size()+"个文件");
+    }
+
+    @PostMapping("/deletesByUrlList")
+    @Operation(summary = "根据url删除多个文件")
+    public Result<String> deletesByUrlList(@RequestBody List<String> urls) throws Exception {
+        List<String> objectNames = new ArrayList<>();
+        for (String url : urls) {
+            objectNames.add(new URI(url).getPath().substring(1));
+        }
+        AliOssUtil.deletes(objectNames);
+        return Result.success("删除成功,共删除" + objectNames.size() + "个文件");
+    }
+
+//    @PostMapping("/deletes")
+//    @Operation(summary = "删除多个文件")
+//    public Result<String> delete(@RequestBody List<String> urls) {
+//        List<String> keys = urls.stream()
+//                .map(url -> {
+//                    try {
+//                        return new URI(url).getPath().substring(1);
+//                    } catch (URISyntaxException e) {
+//                        throw new RuntimeException("非法的URL: " + url, e);
+//                    }
+//                })
+//                .toList();
+//        AliOssUtil.deletes(keys);
+//        return Result.success("删除成功,共删除" + keys.size() + "个文件");
+//    }
 
     @PostMapping("filelist")
     @ResponseBody
@@ -76,7 +115,7 @@ public class FileUploadController {
         return AliOssUtil.list();
     }
 
-    @PostMapping("file/download")
+    @PostMapping("download")
     @Operation(summary = "根据文件名下载oss上的文件")
     public void download(@RequestParam("fileName") String objectName, HttpServletResponse response) throws IOException {
         String encodedName = URLEncoder.encode(objectName, StandardCharsets.UTF_8.name())

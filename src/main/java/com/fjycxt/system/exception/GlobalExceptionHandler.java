@@ -1,6 +1,7 @@
 package com.fjycxt.system.exception;
 
 import com.fjycxt.common.domain.Result;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.util.StringUtils;
@@ -62,9 +63,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public <T> Result<T> handleException(Exception e) {
-        e.printStackTrace();
-        String msg = StringUtils.hasLength(e.getMessage()) ? e.getMessage() : "操作失败";
-        return Result.error(msg);
+    public Result<Void> handleException(Exception e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        return Result.error(e.getMessage());
     }
 }
