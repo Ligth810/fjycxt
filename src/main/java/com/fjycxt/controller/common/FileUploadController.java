@@ -133,4 +133,31 @@ public class FileUploadController {
         headers.setContentDisposition(cd);
         return new ResponseEntity<>(new InputStreamResource(is), headers, HttpStatus.OK);
     }
+
+    @PostMapping("downloadByUrl")
+    @Operation(summary = "根据url下载oss上的文件")
+    public void downloadByUrl(String url, HttpServletResponse response) throws IOException, URISyntaxException {
+        String objectName = new URI(url).getPath().substring(1);
+        response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + objectName + "\"");
+        response.setCharacterEncoding("UTF-8");
+        try (InputStream is = AliOssUtil.exportOssFile(objectName);
+             OutputStream os = response.getOutputStream()) {
+            is.transferTo(os);
+        }
+    }
+
+    @PostMapping("downloadByUrlTwoWay")
+    @Operation(summary = "根据url下载oss上的文件")
+    public ResponseEntity<InputStreamResource> downloadByUrlTwoWay(String url) throws URISyntaxException {
+        String objectName = new URI(url).getPath().substring(1);
+        InputStream is = AliOssUtil.exportOssFile(objectName);
+        ContentDisposition cd = ContentDisposition.attachment()
+                .filename(objectName, StandardCharsets.UTF_8)
+                .build();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDisposition(cd);
+        return new ResponseEntity<>(new InputStreamResource(is), headers, HttpStatus.OK);
+    }
 }
