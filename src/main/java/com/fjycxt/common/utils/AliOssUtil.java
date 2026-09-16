@@ -24,7 +24,7 @@ public class AliOssUtil {
     private static final String BUCKET_NAME = "hhhh4106";
 
 
-    public static String uploadFile(String objectName, InputStream in) throws Exception {
+    public static String uploadFile(String objectName, InputStream in) {
         // 填写Bucket所在地域。以华东1（杭州）为例，Region填写为cn-hangzhou。
         String region = "cn-beijing";
 
@@ -70,27 +70,6 @@ public class AliOssUtil {
         return url;
     }
 
-    // 上传文件
-    public static String uploadFile(MultipartFile file) throws IOException {
-        // 1. 获取上传文件流
-        InputStream inputStream = file.getInputStream();
-
-        // 2. 避免文件名被覆盖
-        String originalFilename = file.getOriginalFilename();
-        String fileName = UUID.randomUUID() + originalFilename.substring(originalFilename.lastIndexOf("."));
-
-        // 3. 上传文件到OSS
-        OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
-        ossClient.putObject(BUCKET_NAME, fileName, inputStream);
-
-        // 4. 关闭OSS客户端
-        ossClient.shutdown();
-
-        // 5. 返回OSS文件路径
-        // 比如这样：https://blog-ultimate.oss-cn-beijing.aliyuncs.com/e5eee207-03a2-4e51-9b50-5d9f32c7983c.png
-        return "https://"+BUCKET_NAME+"."+ENDPOINT.substring(ENDPOINT.lastIndexOf("/")+1)+"/" + fileName;
-    }
-
     public static List<String> uploads(MultipartFile[] files) throws IOException {
         List<String> usrList = new ArrayList<>(files.length);
         for (MultipartFile file : files) {
@@ -129,7 +108,6 @@ public class AliOssUtil {
         // 列举文件。
         ObjectListing objectListing = ossClient.listObjects(new ListObjectsRequest(BUCKET_NAME).withMaxKeys(maxKeys));
         List<OSSObjectSummary> sums = objectListing.getObjectSummaries();
-        ossClient.shutdown();
         return sums;
     }
 
