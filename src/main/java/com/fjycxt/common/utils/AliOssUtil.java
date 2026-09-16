@@ -21,7 +21,7 @@ public class AliOssUtil {
     private static final String ACCESS_KEY_ID = "REMOVED_ACCESS_KEY_ID";
     private static final String ACCESS_KEY_SECRET = "REMOVED_ACCESS_KEY_SECRET";
     // 填写Bucket名称，例如examplebucket。
-    private static final String BUCKET_NAME = "fjycxt";
+    private static final String BUCKET_NAME = "hhhh4106";
 
 
     public static String uploadFile(String objectName, InputStream in) throws Exception {
@@ -163,7 +163,7 @@ public class AliOssUtil {
         }
     }
 
-    public static void deletes(List<String> keys) {
+    public static void deletes(List<String> objectNames) {
         // 创建OSSClient实例。
         // 当OSSClient实例不再使用时，调用shutdown方法以释放资源。
         ClientBuilderConfiguration clientBuilderConfiguration = new ClientBuilderConfiguration();
@@ -173,7 +173,7 @@ public class AliOssUtil {
 
         try {
             // 删除文件。
-            DeleteObjectsResult deleteObjectsResult = ossClient.deleteObjects(new DeleteObjectsRequest(BUCKET_NAME).withKeys(keys).withEncodingType("url"));
+            DeleteObjectsResult deleteObjectsResult = ossClient.deleteObjects(new DeleteObjectsRequest(BUCKET_NAME).withKeys(objectNames).withEncodingType("url"));
             List<String> deletedObjects = deleteObjectsResult.getDeletedObjects();
             try {
                 for(String obj : deletedObjects) {
@@ -205,11 +205,14 @@ public class AliOssUtil {
 
     public static InputStream exportOssFile(String objectName) {
         OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
-        // ossObject包含文件所在的存储空间名称、文件名称、文件元信息以及一个输入流。
-        OSSObject ossObject = ossClient.getObject(BUCKET_NAME, objectName);
-        // 读取文件内容。
-        InputStream is = ossObject.getObjectContent();
-        ossClient.shutdown();
-        return is;
+        try {
+            OSSObject ossObject = ossClient.getObject(BUCKET_NAME, objectName);
+            byte[] bytes = ossObject.getObjectContent().readAllBytes();
+            return new java.io.ByteArrayInputStream(bytes);
+        } catch (IOException e) {
+            throw new RuntimeException("读取OSS文件失败: " + objectName, e);
+        } finally {
+            ossClient.shutdown();
+        }
     }
 }
