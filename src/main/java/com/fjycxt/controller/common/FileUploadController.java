@@ -1,14 +1,22 @@
 package com.fjycxt.controller.common;
 
+import com.aliyun.oss.model.OSSObjectSummary;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.AliOssUtil;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.*;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 
 @Validated
@@ -16,7 +24,9 @@ import java.util.UUID;
 @RequestMapping("/upload")
 @Tag(name = "文件上传", description = "文件上传")
 public class FileUploadController {
+
     @PostMapping("/upload")
+    @Operation(summary = "上传文件")
     public Result<String> upload(@RequestParam("file") MultipartFile file) throws Exception {
         // 上传文件
         String originalFilename= file.getOriginalFilename();
@@ -26,5 +36,73 @@ public class FileUploadController {
         String url = AliOssUtil.uploadFile(fileName, file.getInputStream());
         //file.transferTo(new File("C:\\Users\\HJL\\Desktop\\imgs\\"+fileName));
         return Result.success(url);
+    }
+
+    @PostMapping("/uploadTwoWay")
+    @Operation(summary = "上传文件(二)")
+    public String uploadTwoWay(MultipartFile file) throws IOException {
+        return AliOssUtil.uploadFile(file);
+    }
+
+    @PostMapping("/uploadThreeWay")
+    @Operation(summary = "上传文件(三)")
+    public String uploadThreeWay(MultipartFile file) throws IOException {
+        return AliOssUtil.upload(file);
+    }
+
+    @PostMapping("/batch")
+    public List<String> uploads(MultipartFile[] files) throws IOException {
+        return AliOssUtil.uploads(files);
+    }
+
+    @PostMapping("file/delete")
+    @Operation(summary = "删除文件")
+    public Result<String> delete(String objectName) throws Exception {
+        AliOssUtil.delete(objectName);
+        return Result.success("删除成功");
+    }
+
+    @PostMapping("/deletes")
+    @Operation(summary = "删除多个文件")
+    public Result<String> delete(@RequestBody List<String> keys) {
+        AliOssUtil.deletes(keys);
+        return Result.success("删除成功,共删除"+keys.size()+"个文件");
+    }
+
+    @PostMapping("filelist")
+    @ResponseBody
+    @Operation(summary = "查询oss上的所有文件")
+    public List<OSSObjectSummary> list() throws Exception {
+        return AliOssUtil.list();
+    }
+
+    @PostMapping("file/download")
+    @Operation(summary = "根据文件名下载oss上的文件")
+    public void download(@RequestParam("fileName") String objectName, HttpServletResponse response) throws IOException {
+        String encodedName = URLEncoder.encode(objectName, StandardCharsets.UTF_8.name())
+                .replaceAll("\\+", "%20");
+        response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + encodedName + "\"");
+        response.setCharacterEncoding("UTF-8");
+        try (InputStream is = AliOssUtil.exportOssFile(objectName);
+             OutputStream os = response.getOutputStream()) {
+            is.transferTo(os);
+        }
+    }
+
+    @PostMapping("file/download2")
+    @Operation(summary = "根据文件名下载oss上的文件")
+    public ResponseEntity<InputStreamResource> download(@RequestParam("fileName") String objectName) throws IOException {
+        InputStream is = AliOssUtil.exportOssFile(objectName);
+        // 处理中文文件名乱码
+        String encodedName = URLEncoder.encode(objectName, StandardCharsets.UTF_8.name())
+                .replaceAll("\\+", "%20");
+        ContentDisposition cd = ContentDisposition.attachment()
+                .filename(encodedName, StandardCharsets.UTF_8)
+                .build();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDisposition(cd);
+        return new ResponseEntity<>(new InputStreamResource(is), headers, HttpStatus.OK);
     }
 }
