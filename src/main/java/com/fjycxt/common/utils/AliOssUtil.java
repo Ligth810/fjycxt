@@ -73,42 +73,28 @@ public class AliOssUtil {
     public static List<String> uploads(MultipartFile[] files) throws IOException {
         List<String> usrList = new ArrayList<>(files.length);
         for (MultipartFile file : files) {
-            usrList.add(upload(file));
+            String originalFilename = file.getOriginalFilename();
+
+            // 1. 安全取扩展名
+            String suffix = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                suffix = originalFilename.substring(originalFilename.lastIndexOf("."));
+            }
+            String fileName = UUID.randomUUID() + suffix;
+
+            // 2. 每个文件独立创建 OSSClient，上传后立即 shutdown
+            OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
+            try (InputStream inputStream = file.getInputStream()) {
+                ossClient.putObject(BUCKET_NAME, fileName, inputStream);
+            } finally {
+                ossClient.shutdown();
+            }
+
+            // 3. 拼接访问地址
+            String host = ENDPOINT.replaceFirst("^https?://", "");
+            usrList.add("https://" + BUCKET_NAME + "." + host + "/" + fileName);
         }
         return usrList;
-    }
-
-    public static String upload(MultipartFile file) throws IOException {
-        String originalFilename = file.getOriginalFilename();
-
-        // 1. 安全取扩展名
-        String suffix = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            suffix = originalFilename.substring(originalFilename.lastIndexOf("."));
-        }
-        String fileName = UUID.randomUUID() + suffix;
-
-        // 2. 上传（try-with-resources 自动关流，ossClient 也确保 shutdown）
-        OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
-        try (InputStream inputStream = file.getInputStream()) {
-            ossClient.putObject(BUCKET_NAME, fileName, inputStream);
-        } finally {
-            ossClient.shutdown();
-        }
-
-        // 3. 拼接访问地址，避免 split 越界
-        String host = ENDPOINT.replaceFirst("^https?://", "");
-        return "https://" + BUCKET_NAME + "." + host + "/" + fileName;
-    }
-
-    public static List<OSSObjectSummary> list() {
-        OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
-        // 设置最大个数。
-        final int maxKeys = 200;
-        // 列举文件。
-        ObjectListing objectListing = ossClient.listObjects(new ListObjectsRequest(BUCKET_NAME).withMaxKeys(maxKeys));
-        List<OSSObjectSummary> sums = objectListing.getObjectSummaries();
-        return sums;
     }
 
     public static void delete(String objectName) {
@@ -180,6 +166,15 @@ public class AliOssUtil {
         }
     }
 
+    public static List<OSSObjectSummary> list() {
+        OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
+        // 设置最大个数。
+        final int maxKeys = 200;
+        // 列举文件。
+        ObjectListing objectListing = ossClient.listObjects(new ListObjectsRequest(BUCKET_NAME).withMaxKeys(maxKeys));
+        List<OSSObjectSummary> sums = objectListing.getObjectSummaries();
+        return sums;
+    }
 
     public static InputStream exportOssFile(String objectName) {
         OSS ossClient = new OSSClientBuilder().build(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
