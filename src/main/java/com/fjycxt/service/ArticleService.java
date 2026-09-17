@@ -3,14 +3,11 @@ package com.fjycxt.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
-import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
-import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
-
 import java.util.List;
 
 public interface ArticleService {

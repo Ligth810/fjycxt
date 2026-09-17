@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.utils.AliOssUtil;
 import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mapper.CommentMapper;
@@ -26,10 +27,12 @@ import com.fjycxt.service.ArticleService;
 import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.net.URI;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -37,6 +40,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @Transactional
 public class ArticleServiceImpl implements ArticleService {
@@ -226,10 +230,20 @@ public class ArticleServiceImpl implements ArticleService {
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
+        articleMapper.deleteById(id);
         threadPoolTaskExecutor.execute(() -> {
+            try {
+                String coverImg = article.getCoverImg();
+                if (coverImg != null && !coverImg.isEmpty()) {
+                    String objectName = new URI(coverImg).getPath().substring(1);
+                    AliOssUtil.delete(objectName);
+                }
+            } catch (Exception e) {
+                // 单张图片删除失败不影响其他图片
+                log.error("删除文章封面失败, articleId={}, coverImg={}", article.getId(), article.getCoverImg(), e);
+            }
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "彻底删除文章"+ "["+article.getTitle()+"]";
             logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
-            articleMapper.deleteById(id);
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getArticleId,id));
         });
         return Result.success("删除成功");
@@ -255,19 +269,33 @@ public class ArticleServiceImpl implements ArticleService {
                     .collect(Collectors.joining("、"));
             return Result.error("您没有删除权限，文章：[" + noPermissionTitles + "] 不属于您");
         }
-        // 记录日志
-        String titles = articles.stream()
-                .map(ArticleDo::getTitle)
-                .collect(Collectors.joining("、"));
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username + "彻底删除文章" + "[" + titles + "]";
-        logUtils.insertLog(nowId, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
         // 批量删除文章
         articleMapper.deleteBatchIds(ids);
-        // 批量删除关联评论
-        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getArticleId, ids));
+        // 异步删除 OSS 上的封面图片
+        threadPoolTaskExecutor.execute(() -> {
+            for (ArticleDo article : articles) {
+                try {
+                    String coverImg = article.getCoverImg();
+                    if (coverImg != null && !coverImg.isEmpty()) {
+                        String objectName = new URI(coverImg).getPath().substring(1);
+                        AliOssUtil.delete(objectName);
+                    }
+                } catch (Exception e) {
+                    // 单张图片删除失败不影响其他图片
+                    log.error("删除文章封面失败, articleId={}, coverImg={}", article.getId(), article.getCoverImg(), e);
+                }
+            }
+            // 批量删除关联评论
+            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getArticleId, ids));
+            // 记录日志
+            String titles = articles.stream()
+                    .map(ArticleDo::getTitle)
+                    .collect(Collectors.joining("、"));
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username + "彻底删除文章" + "[" + titles + "]";
+            logUtils.insertLog(nowId, username, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        });
         return Result.success("删除成功，共删除 " + articles.size() + " 篇文章");
     }
-
     @Override
     public Result<String> updateArticle(UpdateArticleDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
