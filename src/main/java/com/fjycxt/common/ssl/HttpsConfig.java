@@ -46,7 +46,7 @@ public class HttpsConfig {
         connector.setScheme("http");
         connector.setPort(80); // HTTP监听端口
         connector.setSecure(false);
-        connector.setRedirectPort(8084); // 跳转到HTTPS的端口（与server.port一致）
+        connector.setRedirectPort(8083); // 跳转到HTTPS的端口（与server.port一致）
         return connector;
     }
 }
