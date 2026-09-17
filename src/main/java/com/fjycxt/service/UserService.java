@@ -41,6 +41,15 @@ public interface UserService {
     Result<String> passwordLogin(PasswordLoginDto dto);
 
     /**
+     * @description 用户登录（简单模式，无验证码）
+     * @author 黄家力
+     * @date 2026/3/11
+     * @param username 用户名
+     * @param password 密码
+     */
+    Result<String> simpleLogin(String username, String password);
+
+    /**
      *@Description 获取线段干扰的验证码（图片流方式）
      *@param response HttpServletResponse，用于输出图片流
      *@author 黄家力

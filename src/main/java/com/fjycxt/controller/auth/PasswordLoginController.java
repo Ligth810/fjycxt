@@ -34,4 +34,10 @@ public class PasswordLoginController {
     public Result<String> login(@Valid @RequestBody PasswordLoginDto dto) {
         return userService.passwordLogin(dto);
     }
+
+    @PostMapping("/simpleLogin")
+    @Operation(summary = "用户登录（简单模式）")
+    public Result<String> simpleLogin(String username, String password) {
+        return userService.simpleLogin(username, password);
+    }
 }

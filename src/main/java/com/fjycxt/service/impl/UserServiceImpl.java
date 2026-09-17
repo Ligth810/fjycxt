@@ -153,6 +153,58 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Result<String> simpleLogin(String username, String password) {
+        // 1. 先检查是否被锁定
+        String lockKey = "login:lock:" + username;
+        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
+
+        // 检查用户是否被锁定
+        String lockValue = valueOperations.get(lockKey);
+        if (lockValue != null) {
+            Long expireTime = stringRedisTemplate.getExpire(lockKey, TimeUnit.SECONDS);
+            return Result.error("账号已被锁定，请在" + expireTime + "秒后重试");
+        }
+        // 3. 查询用户
+        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(UserDo::getUsername, username);
+        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
+        if(user == null){
+            return Result.error("用户不存在");
+        }
+        Long disable = user.getDisable();
+        Long deleted = user.getDeleted();
+        if (disable != 0 || deleted != 0) {
+            return Result.error("您的账号存在异常，请联系管理员!");
+        }
+        // 4. 验证密码
+        if (!BCrypt.checkpw(password, user.getPassword())) {
+            return passwordLoginUtil.handleFailedLogin(username, user);
+        }
+
+        // 5. 密码正确，清除错误计数
+        passwordLoginUtil.clearLoginFailureCount(username);
+
+        // 6. 原有的登录成功逻辑
+        Map<String, Object> claims = new ConcurrentHashMap<>();
+        claims.put("id", user.getId());
+        claims.put("userTypeDm", user.getUserTypeDm());
+        claims.put("username", user.getUsername());
+        String jwtToken = JwtUtil.genToken(claims);
+        UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
+
+        // 将token存入Redis，设置过期时间12小时
+        valueOperations.set(jwtToken, jwtToken, 12, TimeUnit.HOURS);
+
+        // 更新最后登录时间
+        Date now = new Date();
+        user.setLastLoginTime(now);
+        userMapper.updateById(user);
+        String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username + "登录系统";
+        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
+        return Result.success("登录成功",jwtToken);
+    }
+
+    @Override
     public void getLineCaptchaStream(HttpServletResponse response) {
         try {
             // 生成验证码
