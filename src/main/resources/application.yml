@@ -1,5 +1,10 @@
 server:
   port: 8083
+  ssl:
+    key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）
+    key-store-password: fjycxt # 证书生成时的密码
+    key-store-type: jks # 证书存储格式（与生成时的-storetype一致）
+    enabled: true
   netty:
     connection-timeout: 30s
     idle-timeout: 10m
