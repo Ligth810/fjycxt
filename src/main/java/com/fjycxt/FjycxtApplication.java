@@ -13,5 +13,4 @@ public class FjycxtApplication {
         application.run(args);
         System.out.println("启动成功");
     }
-
 }

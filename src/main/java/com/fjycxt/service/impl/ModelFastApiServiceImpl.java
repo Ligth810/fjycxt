@@ -32,9 +32,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    private final String predictUrl = "http://localhost:8000";
-
-    private final String crawlerUrl = "http://localhost:8001";
+    private final String pythonUrl = "http://172.20.10.5:8000";
 
     @Override
     public List<PredictVo> predict(PredictDto predictDto) {
@@ -48,7 +46,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
             // 发送POST请求，接收数组响应
             ResponseEntity<PredictVo[]> response = restTemplate.postForEntity(
-                    predictUrl + "/predict",
+                    pythonUrl + "/predict",
                     requestEntity,
                     PredictVo[].class
             );
@@ -102,7 +100,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
             // 发送POST请求，接收数组响应
             ResponseEntity<CrawlerVo[]> response = restTemplate.postForEntity(
-                    crawlerUrl + "/crawl",
+                    pythonUrl + "/crawl",
                     requestEntity,
                     CrawlerVo[].class
             );

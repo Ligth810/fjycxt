@@ -24,6 +24,9 @@ spring:
     url: jdbc:p6spy:mysql://localhost:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
     password: root
+#    url: jdbc:p6spy:mysql://192.168.106.128:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+#    username: root
+#    password: 123456
     hikari:
       pool-name: HikariCP
       maximum-pool-size: 20       # 最大连接数
@@ -37,7 +40,8 @@ spring:
   # redis
   data:
     redis:
-      host: localhost   #172.20.10.7
+      host: localhost
+#      host: 192.168.106.128
       port: 6379
       lettuce:
         pool:
