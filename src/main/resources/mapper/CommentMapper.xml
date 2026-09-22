@@ -7,7 +7,7 @@
             c.*,
             u.name,
             u.username
-        FROM Comment c
+        FROM comment c
         LEFT JOIN user u ON c.user_id = u.id
         WHERE c.article_id = #{articleId} AND u.deleted = 0
         order by c.upload_time desc

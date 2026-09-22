@@ -24,7 +24,8 @@ spring:
     url: jdbc:p6spy:mysql://localhost:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
     password: root
-#    url: jdbc:p6spy:mysql://192.168.106.128:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://192.168.106.128:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
 #    username: root
 #    password: 123456
     hikari:
