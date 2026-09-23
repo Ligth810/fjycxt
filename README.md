@@ -97,7 +97,7 @@
 | ------------ | -------------------------- | ------------------------------------- |
 | 大语言模型   | DeepSeek                   | 官方 API / 魔塔社区 API               |
 | 预测模型     | XGBoost + ARIMA            | 混合预测模型                          |
-| Python 服务框架 | FastAPI                 | 独立部署，端口 8000（预测）/ 8001（爬虫） |
+| Python 服务框架 | FastAPI                 | 独立部署，端口 8000（预测） |
 | AI SDK       | deepseek-spring-boot-starter | 1.4.3                               |
 
 ### 第三方服务与工具库
@@ -189,7 +189,6 @@ src/main/java/com/fjycxt/
 │   ├── file/                              # 文件处理工具类
 │   ├── knife4j/                           # Knife4j API 文档配置
 │   ├── mybatisplus/                       # MyBatis Plus 配置与分页工具
-│   ├── python/                            # Python 脚本调用配置
 │   ├── sms/                               # 阿里云短信配置与工具
 │   ├── tencentDW/                         # 腾讯地图配置与枚举
 │   └── utils/                             # 通用工具类（JWT、加密、OSS、日期等）
@@ -261,19 +260,10 @@ redis-server
 - 腾讯地图 Key：`tencendw.key`
 - Python 脚本路径：`python.script-path`（改为本地实际路径）
 
-### 3. Python 预测服务（可选，房价预测功能必需）
+### 3. Python 服务
 ```bash
-# 进入 Python 服务目录
-cd XGBoostAndARIMA
-
-# 安装依赖
-pip install -r requirements.txt
-
 # 启动预测服务（端口 8000）
 python -m uvicorn main:app --host 0.0.0.0 --port 8000
-
-# 启动爬虫服务（端口 8001，另开终端）
-python -m uvicorn crawler:app --host 0.0.0.0 --port 8001
 ```
 
 ### 4. 编译启动后端

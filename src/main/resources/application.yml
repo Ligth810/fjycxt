@@ -97,10 +97,6 @@ mybatis-plus:
 #      logic-not-delete-value: 0 # 逻辑未删除值。可选，默认值为 0
       id-type: auto  # 主键策略
 
-python:
-  script-path: "D:/HJL/GraduationProject/XGBoostAndARIMA/predict.py"
-  interpreter: "python"
-
 knife4j:
   enable: false
   setting:
