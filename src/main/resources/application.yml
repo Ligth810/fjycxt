@@ -99,6 +99,8 @@ mybatis-plus:
 
 knife4j:
   enable: false
+#  enable: true
+#  production: true
   setting:
     language: zh_cn
 
