@@ -21,6 +21,7 @@
         <fastjson.version>1.2.83</fastjson.version>
         <deepseek.version>1.4.3</deepseek.version>
         <jwt.version>4.4.0</jwt.version>
+        <jjwt.version>0.12.3</jjwt.version>
         <mybatisPlus.version>3.5.5</mybatisPlus.version>
         <jsqlparser.version>4.5</jsqlparser.version>
         <oss.version>3.17.4</oss.version>
@@ -78,6 +79,24 @@
             <groupId>com.auth0</groupId>
             <artifactId>java-jwt</artifactId>
             <version>${jwt.version}</version>
+        </dependency>
+        <!-- JJWT API -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <!-- JJWT 实现（runtime scope） -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <!-- JJWT Jackson扩展（runtime scope） -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
         </dependency>
         <!-- Jakarta Servlet API (Spring Boot 3 使用 Jakarta) -->
         <dependency>
