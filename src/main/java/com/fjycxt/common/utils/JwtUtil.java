@@ -43,7 +43,6 @@ public class JwtUtil {
         calendar.setTime(now);
         calendar.add(Calendar.DATE, expiresDay);//设置过期时间
         Date expiresAt = calendar.getTime();
-
         JWTCreator.Builder builder = JWT.create();
         map.forEach(builder::withClaim);//设置payload
         builder.withExpiresAt(expiresAt);//设置过期时间
@@ -75,5 +74,4 @@ public class JwtUtil {
         Algorithm algorithm = Algorithm.HMAC256(KEY);
         return JWT.require(algorithm).build().verify(token);
     }
-
 }
