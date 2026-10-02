@@ -1,5 +1,6 @@
 package com.fjycxt.controller.auth;
 
+import com.fjycxt.common.utils.JwtUtil;
 import com.fjycxt.pojo.Dto.user.PasswordLoginDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.service.UserService;
@@ -9,10 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Validated
 @RestController
@@ -39,5 +37,17 @@ public class PasswordLoginController {
     @Operation(summary = "用户登录（简单模式）")
     public Result<String> simpleLogin(String username, String password) {
         return userService.simpleLogin(username, password);
+    }
+
+    @PostMapping("/getTokenInfo")
+    @Operation(summary = "根据token获取用户payload信息")
+    public Result<String> getTokenInfo(@RequestHeader("Authorization") String token) {
+        return Result.success(JwtUtil.parseToken(token).toString());
+    }
+
+    @PostMapping("/validateToken")
+    @Operation(summary = "验证token")
+    public Result<Boolean> validateToken(@RequestHeader("Authorization") String token) {
+        return Result.success(JwtUtil.validateJwtToken(token));
     }
 }
