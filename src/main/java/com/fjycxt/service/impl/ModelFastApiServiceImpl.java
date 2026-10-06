@@ -6,8 +6,11 @@ import com.fjycxt.mapper.UserTypeMapper;
 import com.fjycxt.pojo.Do.UserTypeDo;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
+import com.fjycxt.pojo.Dto.model.RealAndPredictDto;
 import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.CrawlerVo;
+import com.fjycxt.pojo.Vo.model.ModelDetailsVo;
+import com.fjycxt.pojo.Vo.model.ModelMetricsVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;
 import com.fjycxt.common.utils.LogUtils;
@@ -122,6 +125,76 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
             throw new RuntimeException("爬虫服务调用失败: " + e.getMessage());
         }
     }
+
+    @Override
+    public ModelMetricsVo getModelMetrics(RealAndPredictDto realAndPredictDto) {
+        try {
+            // 设置请求头
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // 创建请求实体
+            HttpEntity<RealAndPredictDto> requestEntity = new HttpEntity<>(realAndPredictDto, headers);
+
+            // 发送POST请求，接收数组响应
+            ResponseEntity<ModelMetricsVo> response = restTemplate.postForEntity(
+                    pythonUrl + "/real_predict/metrics",
+                    requestEntity,
+                    ModelMetricsVo.class
+            );
+
+            // 检查响应状态
+            if (response.getStatusCode() != HttpStatus.OK) {
+                throw new RuntimeException("模型指标评估服务返回错误: " + response.getStatusCode());
+            }
+
+            // 将数组转换为List
+            ModelMetricsVo result = response.getBody();
+            if (result == null) {
+                throw new RuntimeException("模型指标评估结果为空");
+            }
+
+            return result;
+        } catch (RestClientException e) {
+            throw new RuntimeException("模型指标评估服务调用失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public List<ModelDetailsVo> getModelDetails(RealAndPredictDto realAndPredictDto) {
+        try {
+            // 设置请求头
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // 创建请求实体
+            HttpEntity<RealAndPredictDto> requestEntity = new HttpEntity<>(realAndPredictDto, headers);
+
+            // 发送POST请求，接收数组响应
+            ResponseEntity<ModelDetailsVo[]> response = restTemplate.postForEntity(
+                    pythonUrl + "/real_predict/details",
+                    requestEntity,
+                    ModelDetailsVo[].class
+            );
+
+            // 检查响应状态
+            if (response.getStatusCode() != HttpStatus.OK) {
+                throw new RuntimeException("模型预测明细服务返回错误: " + response.getStatusCode());
+            }
+
+            // 将数组转换为List
+            ModelDetailsVo[] resultArray = response.getBody();
+            if (resultArray == null) {
+                throw new RuntimeException("模型预测明细结果为空");
+            }
+
+            List<ModelDetailsVo> result = Arrays.asList(resultArray);
+            return result;
+        } catch (RestClientException e) {
+            throw new RuntimeException("模型预测明细服务调用失败: " + e.getMessage());
+        }
+    }
+
 
     private void logInsert(PredictDto dto){
         Map<String, Object> claims = ThreadLocalUtil.get();

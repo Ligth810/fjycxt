@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
+import com.fjycxt.pojo.Dto.baseRegion.GetRegionInfoDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionInfoVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.RegionTreeVo;
 import java.util.List;
@@ -112,9 +114,19 @@ public interface BaseRegionService {
     Result<String> cddeleteRegionByIds(List<String> ids);
 
     /**
-     * 构建四级区域树（省 -> 市 -> 区 -> 镇）
-     *
-     * @return 区域树
+     * @description 构建四级区域树（省 -> 市 -> 区 -> 镇）
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @return Result<List<RegionTreeVo>>
      */
     Result<List<RegionTreeVo>> buildRegionTree();
+
+    /**
+     * @description 获取区域数据信息
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param dto
+     * @return Result<GetRegionInfoVo>
+     */
+    Result<GetRegionInfoVo> getRegionInfo(GetRegionInfoDto dto);
 }

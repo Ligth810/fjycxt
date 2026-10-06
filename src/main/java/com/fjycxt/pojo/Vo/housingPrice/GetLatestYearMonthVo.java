@@ -6,12 +6,13 @@ import java.io.Serializable;
 
 @Data
 @Schema(description = "获取最新年月Vo")
-public class GetLastYearMonthVo implements Serializable {
+public class GetLatestYearMonthVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "年份")
     private Integer year;
+
     @Schema(description = "月份")
     private Integer month;
 }

@@ -20,10 +20,15 @@ import com.fjycxt.pojo.Do.BaseRegionDo;
 import com.fjycxt.pojo.Do.HousingPriceDo;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.baseRegion.AddRegionDto;
+import com.fjycxt.pojo.Dto.baseRegion.GetRegionInfoDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionInfoVo;
 import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.baseRegion.RegionTreeVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetLastYearMonthByRegionIdVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetLatestYearMonthByRegionIdVo;
+import com.fjycxt.pojo.Vo.housingPrice.GetLatestYearMonthVo;
 import com.fjycxt.service.BaseRegionService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -303,5 +308,28 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         // 4. 写入 Redis，设置过期时间，比如 24 小时
         stringRedisTemplate.opsForValue().set(RedisEnum.REGION_TREE_ALL.getKey(), JSON.toJSONString(result), Duration.ofHours(24));
         return Result.success(result);
+    }
+
+    @Override
+    public Result<GetRegionInfoVo> getRegionInfo(GetRegionInfoDto dto) {
+        BaseRegionDo region = baseRegionMapper.selectOne(new LambdaQueryWrapper<BaseRegionDo>()
+                .eq(BaseRegionDo::getProvince, dto.getProvince())
+                .eq(BaseRegionDo::getCity, dto.getCity())
+                .eq(BaseRegionDo::getCounty, dto.getCounty())
+                .eq(BaseRegionDo::getTown, dto.getTown()));
+        if (region == null) {
+            return Result.error("区域不存在");
+        }
+        String id = region.getId();
+        GetLatestYearMonthByRegionIdVo latestYearMonth = housingPriceMapper.getLatestYearMonthByRegionId(id);
+        GetLastYearMonthByRegionIdVo lastYearMonth = housingPriceMapper.getLastYearMonthByRegionId(id);
+        Integer count = housingPriceMapper.getDataTotalByRegionId(id);
+        GetRegionInfoVo vo = new GetRegionInfoVo();
+        vo.setMaxYear(latestYearMonth.getYear());
+        vo.setMinYear(lastYearMonth.getYear());
+        vo.setMaxMonth(latestYearMonth.getMonth());
+        vo.setMinMonth(lastYearMonth.getMonth());
+        vo.setDataCount(count);
+        return Result.success(vo);
     }
 }

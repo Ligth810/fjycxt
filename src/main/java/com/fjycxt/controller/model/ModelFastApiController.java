@@ -3,8 +3,11 @@ package com.fjycxt.controller.model;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Dto.model.RealAndPredictDto;
 import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
 import com.fjycxt.pojo.Vo.model.CrawlerVo;
+import com.fjycxt.pojo.Vo.model.ModelDetailsVo;
+import com.fjycxt.pojo.Vo.model.ModelMetricsVo;
 import com.fjycxt.pojo.Vo.model.PredictVo;
 import com.fjycxt.service.ModelFastApiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,6 +48,20 @@ public class ModelFastApiController {
     @Operation(summary = "爬虫", description = "爬虫")
     public Result<List<CrawlerVo>> crawler(@Valid @RequestBody CrawlerDto dto) {
         List<CrawlerVo> result = modelFastApiService.crawler(dto);
+        return Result.success(result);
+    }
+
+    @PostMapping("/getModelMetrics")
+    @Operation(summary = "获取模型指标", description = "获取模型指标")
+    public Result<ModelMetricsVo> getModelMetrics(@Valid @RequestBody RealAndPredictDto dto) {
+        ModelMetricsVo result = modelFastApiService.getModelMetrics(dto);
+        return Result.success(result);
+    }
+
+    @PostMapping("/getModelDetails")
+    @Operation(summary = "获取模型预测明细", description = "获取模型预测明细")
+    public Result<List<ModelDetailsVo>> getModelDetails(@Valid @RequestBody RealAndPredictDto dto) {
+        List<ModelDetailsVo> result = modelFastApiService.getModelDetails(dto);
         return Result.success(result);
     }
 }

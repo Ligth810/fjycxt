@@ -239,7 +239,7 @@ public class HousingPriceController {
 
     @GetMapping("/getLastYearMonth")
     @Operation(summary = "获取最新年月")
-    public Result<GetLastYearMonthVo> getLastYearMonth() {
+    public Result<GetLatestYearMonthVo> getLastYearMonth() {
         return Result.success(housingPriceMapper.getLastYearMonth());
     }
 }

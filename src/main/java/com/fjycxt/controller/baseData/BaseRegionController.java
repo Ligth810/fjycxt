@@ -261,4 +261,10 @@ public class BaseRegionController {
     public Result<List<RegionTreeVo>> tree() {
         return baseRegionService.buildRegionTree();
     }
+
+    @PostMapping("/getRegionInfo")
+    @Operation(summary = "获取区域数据信息")
+    public Result<GetRegionInfoVo> getRegionInfo(@Valid @RequestBody GetRegionInfoDto dto) {
+        return baseRegionService.getRegionInfo(dto);
+    }
 }

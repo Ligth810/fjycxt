@@ -1,5 +1,5 @@
 server:
-  address: 192.168.10.202 # 监听的主机地址，默认是localhost，使用0.0.0.0表示所有IP地址都监听
+  address: 172.20.10.5 # 监听的主机地址，默认是localhost，使用0.0.0.0表示所有IP地址都监听
   port: 8083
   ssl:
     key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）

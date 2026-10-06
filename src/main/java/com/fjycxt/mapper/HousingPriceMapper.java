@@ -158,7 +158,34 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @description 获取最新年月
      * @author 黄家力
      * @date 2026/9/15 23:21
-     * @return GetLastYearMonthVo
+     * @return GetLatestYearMonthVo
      */
-    GetLastYearMonthVo getLastYearMonth();
+    GetLatestYearMonthVo getLastYearMonth();
+
+    /**
+     * @description 获取地区最新年月
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param regionId
+     * @return GetLatestYearMonthByRegionIdVo
+     */
+    GetLatestYearMonthByRegionIdVo getLatestYearMonthByRegionId(String regionId);
+
+    /**
+     * @description 获取地区最小年月
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param regionId
+     * @return GetLastYearMonthByRegionIdVo
+     */
+    GetLastYearMonthByRegionIdVo getLastYearMonthByRegionId(String regionId);
+
+    /**
+     * @description 获取地区数据总数
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param regionId
+     * @return Integer
+     */
+    Integer getDataTotalByRegionId(String regionId);
 }

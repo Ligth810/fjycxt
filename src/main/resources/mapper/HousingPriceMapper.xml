@@ -206,11 +206,33 @@
         WHERE r.province=#{province} and r.city= #{city} and r.county= #{county} and r.town= #{town} and h.year = #{year} and h.month = #{month}
     </select>
 
-    <select id="getLastYearMonth" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLastYearMonthVo">
+    <select id="getLastYearMonth" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLatestYearMonthVo">
         SELECT year, month
         FROM housing_price
         WHERE deleted = 0
         ORDER BY year DESC, month DESC
         LIMIT 1
+    </select>
+
+    <select id="getLatestYearMonthByRegionId" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLatestYearMonthByRegionIdVo">
+        SELECT year, month
+        FROM housing_price
+        WHERE deleted = 0 AND region_id = #{regionId}
+        ORDER BY year DESC, month DESC
+        LIMIT 1
+    </select>
+
+    <select id="getLastYearMonthByRegionId" resultType="com.fjycxt.pojo.Vo.housingPrice.GetLastYearMonthByRegionIdVo">
+        SELECT year, month
+        FROM housing_price
+        WHERE deleted = 0 AND region_id = #{regionId}
+        ORDER BY year ASC, month ASC
+        LIMIT 1
+    </select>
+
+    <select id="getDataTotalByRegionId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM housing_price
+        WHERE deleted = 0 AND region_id = #{regionId}
     </select>
 </mapper>
