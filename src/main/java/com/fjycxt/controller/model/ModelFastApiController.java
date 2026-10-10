@@ -1,17 +1,22 @@
 package com.fjycxt.controller.model;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
+import com.fjycxt.common.file.FileUtils;
+import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.pojo.Dto.model.CrawlerDto;
+import com.fjycxt.pojo.Dto.model.ExportCrawlerDataDto;
 import com.fjycxt.pojo.Dto.model.PredictDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Dto.model.RealAndPredictDto;
 import com.fjycxt.pojo.Vo.housingPrice.GetMonthsXlVo;
-import com.fjycxt.pojo.Vo.model.CrawlerVo;
-import com.fjycxt.pojo.Vo.model.ModelDetailsVo;
-import com.fjycxt.pojo.Vo.model.ModelMetricsVo;
-import com.fjycxt.pojo.Vo.model.PredictVo;
+import com.fjycxt.pojo.Vo.model.*;
 import com.fjycxt.service.ModelFastApiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +24,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Validated
 @RestController
@@ -49,6 +59,43 @@ public class ModelFastApiController {
     public Result<List<CrawlerVo>> crawler(@Valid @RequestBody CrawlerDto dto) {
         List<CrawlerVo> result = modelFastApiService.crawler(dto);
         return Result.success(result);
+    }
+
+    @PostMapping("/exportCrawlerData")
+    @Operation(summary = "导出爬虫数据")
+    public void exportCrawler(@RequestBody List<ExportCrawlerDataDto> data) {
+        try {
+            final HttpServletResponse response = ServletUtils.getResponse();
+            // 如果列表为空，直接返回
+            if (data == null || data.isEmpty()) {
+                Result.error("导出失败", "没有可导出的数据");
+                return;
+            }
+            // 用第一条数据的地区 + 年份月份拼文件名，也可按需调整
+            ExportCrawlerDataDto first = data.get(0);
+            // 过滤掉为“全部”的行政区划，拼接文件名前缀
+            String areaPrefix = Stream.of(first.getProvince(), first.getCity(), first.getCounty(), first.getTown())
+                    .filter(Objects::nonNull)
+                    .filter(s -> !"全部".equals(s))
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.joining("-"));
+            String fileName = areaPrefix
+                    + first.getYear() + "-" + first.getMonth()
+                    + "至"
+                    + data.get(data.size() - 1).getYear() + "-" + data.get(data.size() - 1).getMonth()
+                    + "爬虫数据"
+                    + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)
+                    + ".csv";
+            FileUtils.setAttachmentResponseHeader(response, fileName);
+            EasyExcel.write(response.getOutputStream(), ExportCrawlerDataDto.class)
+                    .excelType(ExcelTypeEnum.CSV)
+                    .autoCloseStream(true)
+                    .sheet("Sheet1")
+                    .doWrite(data);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Result.error("导出失败", e.getMessage());
+        }
     }
 
     @PostMapping("/getModelMetrics")
