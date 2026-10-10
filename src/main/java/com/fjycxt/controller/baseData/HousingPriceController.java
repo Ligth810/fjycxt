@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.utils.StringUtils;
 import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
@@ -27,6 +28,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Validated
 @RestController
@@ -214,11 +218,18 @@ public class HousingPriceController {
         List<GetFjxqByIdVo> data = page.getRecords();
         try {
             final HttpServletResponse response = ServletUtils.getResponse();
-            if(dto.getStartTime()!=null||dto.getEndTime()!=null) {
-                FileUtils.setAttachmentResponseHeader(response, dto.getProvince() + "-" + dto.getCity() + "-" + dto.getCounty() + "-" + dto.getTown() + dto.getStartTime() + "至" + dto.getEndTime() + "房价数据" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
-            }else{
-                FileUtils.setAttachmentResponseHeader(response, dto.getProvince() + "-" + dto.getCity() + "-" + dto.getCounty() + "-" + dto.getTown() + "房价数据" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
+            // 过滤掉为“全部”的行政区划，拼接文件名前缀
+            String areaPrefix = Stream.of(dto.getProvince(), dto.getCity(), dto.getCounty(), dto.getTown())
+                    .filter(Objects::nonNull)
+                    .filter(s -> !"全部".equals(s))
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.joining("-"));
+            String timePart = "";
+            if (dto.getStartTime() != null || dto.getEndTime() != null) {
+                timePart = StringUtils.defaultString(dto.getStartTime()) + "至" + StringUtils.defaultString(dto.getEndTime());
             }
+            String fileName = areaPrefix + timePart + "房价数据" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv";
+            FileUtils.setAttachmentResponseHeader(response, fileName);
             EasyExcel.write(response.getOutputStream(), GetFjxqByIdVo.class)
                     .excelType(ExcelTypeEnum.CSV)
                     //一定要设置true，否则写入结束时不会自动关闭文件流
