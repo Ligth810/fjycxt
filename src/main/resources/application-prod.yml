@@ -1,0 +1,34 @@
+server:
+  port: 8083
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://192.168.106.128:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    hikari:
+      pool-name: HikariCP
+      maximum-pool-size: 20       # 最大连接数
+      minimum-idle: 5             # 最小空闲连接数
+      connection-timeout: 30000   # 获取连接超时时间（毫秒）
+      idle-timeout: 600000        # 空闲连接最大存活时间（毫秒）
+      max-lifetime: 1800000       # 连接最大生命周期（毫秒）
+      auto-commit: true
+      connection-test-query: SELECT 1
+
+  # redis
+  data:
+    redis:
+      host: 192.168.106.128
+      port: 6379
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+knife4j:
+    enable: true
+    production: true

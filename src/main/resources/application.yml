@@ -1,6 +1,4 @@
 server:
-  address: 172.20.10.5 # 监听的主机地址，默认是localhost，使用0.0.0.0表示所有IP地址都监听
-  port: 8083
   ssl:
     key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）
     key-store-password: fjycxt # 证书生成时的密码
@@ -12,44 +10,14 @@ server:
   shutdown: graceful # 优雅关闭
 
 spring:
+  profiles:
+    active: @profiles.active@
+
   # 文件上传配置
   servlet:
     multipart:
       max-file-size: 3MB        # 单个文件最大大小
       max-request-size: 30MB    # 整个请求最大大小
-
-  datasource:
-    type: com.zaxxer.hikari.HikariDataSource
-    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
-    url: jdbc:p6spy:mysql://localhost:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
-#    driver-class-name: com.mysql.cj.jdbc.Driver
-#    url: jdbc:mysql://192.168.106.128:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-#    username: root
-#    password: 123456
-    hikari:
-      pool-name: HikariCP
-      maximum-pool-size: 20       # 最大连接数
-      minimum-idle: 5             # 最小空闲连接数
-      connection-timeout: 30000   # 获取连接超时时间（毫秒）
-      idle-timeout: 600000        # 空闲连接最大存活时间（毫秒）
-      max-lifetime: 1800000       # 连接最大生命周期（毫秒）
-      auto-commit: true
-      connection-test-query: SELECT 1
-
-  # redis
-  data:
-    redis:
-      host: localhost
-#      host: 192.168.106.128
-      port: 6379
-      lettuce:
-        pool:
-          max-active: 8
-          max-wait: -1ms
-          max-idle: 8
-          min-idle: 0
 
   # 邮件配置
   mail:
@@ -96,13 +64,6 @@ mybatis-plus:
 #      logic-delete-value: 1 # 逻辑已删除值。可选，默认值为 1
 #      logic-not-delete-value: 0 # 逻辑未删除值。可选，默认值为 0
       id-type: auto  # 主键策略
-
-knife4j:
-  enable: false
-#  enable: true
-#  production: true
-  setting:
-    language: zh_cn
 
 # 日志配置
 logging:
