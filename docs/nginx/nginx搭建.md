@@ -58,7 +58,7 @@ server {
     }
 
     location /api/ {
-        proxy_pass https://192.168.106.128:8083/;
+        proxy_pass https://172.20.10.7:8083/;
         proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -164,8 +164,8 @@ docker exec -it nginx ls /etc/nginx/cert
 
 访问：
 
-- HTTPS：`https://192.168.106.128:9999/`
-- HTTP 会自动跳到 HTTPS：`http://192.168.106.128:9998/`
+- HTTPS：`https://172.20.10.7:9999/`
+- HTTP 会自动跳到 HTTPS：`http://172.20.10.7:9998/`
 
 浏览器提示自签证书不受信任，点“高级” → “继续前往”即可。
 
@@ -200,7 +200,7 @@ tail -f /usr/local/nginx/log/error.log # 宿主机看错误日志
 | `not a directory` | 挂载源被 Docker 自动建成目录                 | 先手动创建 `nginx.conf` 文件                                 |
 | 403 Forbidden     | `index.html` 在 `dist/` 里，不在 html 根目录 | `cp -a dist/. html/`                                         |
 | 刷新 404          | 缺 `try_files`                               | `try_files $uri $uri/ /index.html;`                          |
-| 接口拿不到        | 反代写成 http，IP/端口不对                   | 用 `https://192.168.106.128:8083/` + `proxy_ssl_verify off;` |
+| 接口拿不到        | 反代写成 http，IP/端口不对                   | 用 `https://172.20.10.7:8083/` + `proxy_ssl_verify off;` |
 | HTTPS 起不来      | 证书没放或路径不对                           | 证书放到 `/usr/local/nginx/cert/`，配置里路径对应            |
 | 镜像 tag 大写报错 | Docker 要求全小写                            | 用 `fjycxt` 这类全小写名                                     |
 
@@ -238,7 +238,7 @@ server {
     }
 
     location /api/ {
-        proxy_pass https://192.168.106.128:8083/;
+        proxy_pass https://172.20.10.7:8083/;
         proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -290,7 +290,7 @@ docker ps | grep nginx
 访问：
 
 ```
-http://192.168.106.128:9999/
+http://172.20.10.7:9999/
 ```
 
 ---
@@ -305,7 +305,7 @@ http://192.168.106.128:9999/
 docker exec -it nginx nginx -s reload
 ```
 
-访问 `http://192.168.106.128:9998/` 就行。
+访问 `http://172.20.10.7:9998/` 就行。
 
 ---
 
@@ -315,8 +315,8 @@ docker exec -it nginx nginx -s reload
 | -------------- | -------------------------------- | ------------------------------ |
 | `default.conf` | 两个 server（80 跳转 + 443 ssl） | 一个 server（listen 80）       |
 | 容器映射       | `-p 9999:443`                    | `-p 9999:80`                   |
-| 访问           | `https://192.168.106.128:9999/`  | `http://192.168.106.128:9999/` |
+| 访问           | `https://172.20.10.7:9999/`      | `http://172.20.10.7:9999/` |
 | 证书           | 需要                             | 可以留着，不影响               |
 
-改完 `default.conf`，重建容器，访问 `http://192.168.106.128:9999/` 就回到 HTTP 了。
+改完 `default.conf`，重建容器，访问 `http://172.20.10.7:9999/` 就回到 HTTP 了。
 
