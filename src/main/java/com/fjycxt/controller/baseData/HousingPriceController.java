@@ -7,7 +7,8 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.file.ServletUtils;
-import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
+import com.fjycxt.common.utils.BeanCopyUtils;
 import com.fjycxt.common.utils.StringUtils;
 import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.pojo.Dto.housingPrice.*;
@@ -101,28 +102,18 @@ public class HousingPriceController {
         return housingPriceService.updateFj(dto);
     }
 
-//    @PostMapping("/getFjPageList")
-//    @Operation(summary = "获取房价数据列表")
-//    public Result<Page<FjDo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
-//        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
-//        Page<FjDo> page = fjService.getFjPageList(pageParam, dto);
-//        return Result.success(page);
-//    }
-
     @PostMapping("/getFjPageList")
     @Operation(summary = "获取房价数据列表")
     public Result<Page<GetFjxqByIdVo>> getFjPageList(@Valid @RequestBody GetFjPageListDto dto) {
-        PageDto pageDto=new PageDto();
-        BeanUtils.copyProperties(dto,pageDto);
-        return Result.success(housingPriceService.getFjPageList(pageDto, dto));
+        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
+        return Result.success(housingPriceService.getFjPageList(pageParam, dto));
     }
 
     @PostMapping("/getFjRecyclePageList")
     @Operation(summary = "获取回收站房价数据列表")
     public Result<Page<GetFjxqByIdVo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
-        PageDto pageDto=new PageDto();
-        BeanUtils.copyProperties(dto,pageDto);
-        return Result.success(housingPriceService.getFjRecyclePageList(pageDto, dto));
+        PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
+        return Result.success(housingPriceService.getFjRecyclePageList(pageParam, dto));
     }
 
     @GetMapping("/getFj")

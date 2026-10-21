@@ -2,6 +2,7 @@ package com.fjycxt.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo;
@@ -91,8 +92,7 @@ public interface HousingPriceService {
      * @param dto
      * @return IPage<GetFjxqByIdVo>
      */
-//    Page<GetFjxqByIdVo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
-    Page<GetFjxqByIdVo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> getFjPageList(PageParam pageParam, GetFjPageListDto dto);
 
     /**
      * @description 获取回收站房价数据
@@ -101,7 +101,7 @@ public interface HousingPriceService {
      * @param dto
      * @return Page<GetFjxqByIdVo>
      */
-    Page<GetFjxqByIdVo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> getFjRecyclePageList(PageParam pageParam, GetFjPageListDto dto);
 
     /**
      * @description 获取每个月房价排名前20的地区
