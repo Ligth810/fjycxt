@@ -241,13 +241,61 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Override
     public Page<GetFjxqByIdVo> getFjPageList(PageDto pageDto, GetFjPageListDto dto) {
-        if(pageDto == null){
-            List<GetFjxqByIdVo> list= housingPriceMapper.getFjPageList(dto);
-            Page<GetFjxqByIdVo> page = new Page<>();
-            page.setRecords(list);
-            return page;
+        LambdaQueryWrapper<BaseRegionDo> regionWrapper = new LambdaQueryWrapper<>();
+        regionWrapper.eq(BaseRegionDo::getDeleted, 0L)
+                .eq(dto.getProvince() != null && !dto.getProvince().isEmpty(), BaseRegionDo::getProvince, dto.getProvince())
+                .eq(dto.getCity() != null && !dto.getCity().isEmpty(), BaseRegionDo::getCity, dto.getCity())
+                .eq(dto.getCounty() != null && !dto.getCounty().isEmpty(), BaseRegionDo::getCounty, dto.getCounty())
+                .eq(dto.getTown() != null && !dto.getTown().isEmpty(), BaseRegionDo::getTown, dto.getTown());
+        List<BaseRegionDo> regions = baseRegionMapper.selectList(regionWrapper);
+
+        if (regions == null || regions.isEmpty()) {
+            return new Page<>();
         }
-        return housingPriceMapper.getFjPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
+
+        Map<String, BaseRegionDo> regionMap = regions.stream()
+                .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
+        List<String> regionIds = new ArrayList<>(regionMap.keySet());
+
+        LambdaQueryWrapper<HousingPriceDo> priceWrapper = new LambdaQueryWrapper<>();
+        priceWrapper.eq(HousingPriceDo::getDeleted, 0L)
+                .in(HousingPriceDo::getRegionId, regionIds);
+
+        if (dto.getStartTime() != null && !dto.getStartTime().isEmpty()) {
+            int startVal = Integer.parseInt(dto.getStartTime().substring(0, 4)) * 100
+                    + Integer.parseInt(dto.getStartTime().substring(5, 7));
+            priceWrapper.apply("year * 100 + month >= {0}", startVal);
+        }
+        if (dto.getEndTime() != null && !dto.getEndTime().isEmpty()) {
+            int endVal = Integer.parseInt(dto.getEndTime().substring(0, 4)) * 100
+                    + Integer.parseInt(dto.getEndTime().substring(5, 7));
+            priceWrapper.apply("year * 100 + month <= {0}", endVal);
+        }
+
+        Page<HousingPriceDo> pricePage;
+        if (pageDto == null) {
+            List<HousingPriceDo> allList = housingPriceMapper.selectList(priceWrapper);
+            pricePage = new Page<>(1, allList.size());
+            pricePage.setRecords(allList);
+        } else {
+            pricePage = housingPriceMapper.selectPage(
+                    new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), priceWrapper);
+        }
+
+        Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());
+        result.setRecords(pricePage.getRecords().stream().map(hp -> {
+            GetFjxqByIdVo vo = new GetFjxqByIdVo();
+            BeanUtils.copyProperties(hp, vo);
+            BaseRegionDo r = regionMap.get(hp.getRegionId());
+            if (r != null) {
+                vo.setProvince(r.getProvince());
+                vo.setCity(r.getCity());
+                vo.setCounty(r.getCounty());
+                vo.setTown(r.getTown());
+            }
+            return vo;
+        }).collect(Collectors.toList()));
+        return result;
     }
 
     @Override
