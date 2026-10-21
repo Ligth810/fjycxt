@@ -120,7 +120,9 @@ public class HousingPriceController {
     @PostMapping("/getFjRecyclePageList")
     @Operation(summary = "获取回收站房价数据列表")
     public Result<Page<GetFjxqByIdVo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
-        return Result.success(housingPriceMapper.getFjRecyclePageList(new Page<>(dto.getPageNum(), dto.getPageSize()), dto));
+        PageDto pageDto=new PageDto();
+        BeanUtils.copyProperties(dto,pageDto);
+        return Result.success(housingPriceService.getFjRecyclePageList(pageDto, dto));
     }
 
     @GetMapping("/getFj")

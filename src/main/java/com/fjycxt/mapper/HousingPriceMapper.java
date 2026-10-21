@@ -55,15 +55,6 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
     List<GetFjxqByIdVo> getFjPageList(@Param("dto") GetFjPageListDto dto);
 
     /**
-     * @description 获取回收站数据
-     * @author 黄家力
-     * @date 2026/3/27 下午8:51
-     * @param dto
-     * @return GetFjxqByIdVo
-     */
-    Page<GetFjxqByIdVo> getFjRecyclePageList(Page<GetFjxqByIdVo> page, GetFjPageListDto dto);
-
-    /**
      * @description 获取数据总数(首页)
      * @author 黄家力
      * @date 2026/3/4 下午4:17
@@ -188,4 +179,25 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @return Integer
      */
     Integer getDataTotalByRegionId(String regionId);
+
+    /**
+     * @description 获取地区房价数据(回收站)
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param page
+     * @param regionIds
+     * @param dto
+     * @return Page<HousingPriceDo>
+     */
+    Page<HousingPriceDo> selectRecyclePricePageByRegionIds(Page<HousingPriceDo> page, List<String> regionIds, GetFjPageListDto dto);
+
+    /**
+     * @description 获取地区房价数据(回收站)
+     * @author 黄家力
+     * @date 2026/9/12 16:35
+     * @param regionIds
+     * @param dto
+     * @return List<HousingPriceDo>
+     */
+    List<HousingPriceDo> selectRecyclePricePageByRegionIds(List<String> regionIds, GetFjPageListDto dto);
 }

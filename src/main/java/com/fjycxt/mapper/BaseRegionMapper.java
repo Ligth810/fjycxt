@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.BaseRegionDo;
 import com.fjycxt.pojo.Dto.baseRegion.GetRecycleRegionPageDto;
+import com.fjycxt.pojo.Dto.housingPrice.GetFjPageListDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.baseRegion.GetUrlDto;
 import com.fjycxt.pojo.Vo.baseRegion.GetRecycleRegionPageVo;
@@ -206,4 +207,13 @@ public interface BaseRegionMapper extends BaseMapper<BaseRegionDo> {
      * @return Page<GetRegionPageVo>
      */
     Page<GetRecycleRegionPageVo> getRecycleRegionPageList(Page<GetRecycleRegionPageVo> page, GetRecycleRegionPageDto dto);
+
+    /**
+     * @description 查询区域列表
+     * @author 黄家力
+     * @date 2026/10/21 13:53
+     * @param dto
+     * @return List<BaseRegionDo>
+     */
+    List<BaseRegionDo> getRegionListByCondition(@Param("dto") GetFjPageListDto dto);
 }

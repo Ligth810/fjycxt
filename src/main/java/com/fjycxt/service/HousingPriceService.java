@@ -95,6 +95,15 @@ public interface HousingPriceService {
     Page<GetFjxqByIdVo> getFjPageList(PageDto pageDto, GetFjPageListDto dto);
 
     /**
+     * @description 获取回收站房价数据
+     * @author 黄家力
+     * @date 2026/10/21
+     * @param dto
+     * @return Page<GetFjxqByIdVo>
+     */
+    Page<GetFjxqByIdVo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto);
+
+    /**
      * @description 获取每个月房价排名前20的地区
      * @author 黄家力
      * @date 2026/3/5 上午9:56

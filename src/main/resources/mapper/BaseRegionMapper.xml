@@ -213,4 +213,21 @@
             AND town = #{dto.town}
         </if>
     </select>
+
+    <select id="getRegionListByCondition" resultType="com.fjycxt.pojo.Do.BaseRegionDo">
+        SELECT id, province, city, county, town FROM base_region
+        WHERE deleted = 0 AND 1=1
+        <if test="dto.province != null and dto.province != ''">
+            AND province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND town = #{dto.town}
+        </if>
+    </select>
 </mapper>

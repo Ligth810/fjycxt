@@ -299,6 +299,44 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     }
 
     @Override
+    public Page<GetFjxqByIdVo> getFjRecyclePageList(PageDto pageDto, GetFjPageListDto dto) {
+        List<BaseRegionDo> regions = baseRegionMapper.getRegionListByCondition(dto);
+
+        if (regions == null || regions.isEmpty()) {
+            return new Page<>();
+        }
+
+        Map<String, BaseRegionDo> regionMap = regions.stream()
+                .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
+        List<String> regionIds = new ArrayList<>(regionMap.keySet());
+
+        Page<HousingPriceDo> pricePage;
+        if (pageDto == null) {
+            List<HousingPriceDo> allList = housingPriceMapper.selectRecyclePricePageByRegionIds(regionIds, dto);
+            pricePage = new Page<>(1, allList.size());
+            pricePage.setRecords(allList);
+        } else {
+            pricePage = housingPriceMapper.selectRecyclePricePageByRegionIds(
+                    new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), regionIds, dto);
+        }
+
+        Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());
+        result.setRecords(pricePage.getRecords().stream().map(hp -> {
+            GetFjxqByIdVo vo = new GetFjxqByIdVo();
+            BeanUtils.copyProperties(hp, vo);
+            BaseRegionDo r = regionMap.get(hp.getRegionId());
+            if (r != null) {
+                vo.setProvince(r.getProvince());
+                vo.setCity(r.getCity());
+                vo.setCounty(r.getCounty());
+                vo.setTown(r.getTown());
+            }
+            return vo;
+        }).collect(Collectors.toList()));
+        return result;
+    }
+
+    @Override
     public List<GetMostHeightFjAreaVo> getMostHeightFjArea(String year, String month) {
         // 1. 调用Mapper查询数据
         List<GetMostHeightFjAreaVo> list = housingPriceMapper.getMostHeightFjArea(year, month);
