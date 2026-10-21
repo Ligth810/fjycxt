@@ -231,13 +231,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Override
     public Page<GetFjxqByIdVo> getFjPageList(PageParam pageParam, GetFjPageListDto dto) {
-        LambdaQueryWrapper<BaseRegionDo> regionWrapper = new LambdaQueryWrapper<>();
-        regionWrapper.eq(BaseRegionDo::getDeleted, 0L)
-                .eq(dto.getProvince() != null && !dto.getProvince().isEmpty(), BaseRegionDo::getProvince, dto.getProvince())
-                .eq(dto.getCity() != null && !dto.getCity().isEmpty(), BaseRegionDo::getCity, dto.getCity())
-                .eq(dto.getCounty() != null && !dto.getCounty().isEmpty(), BaseRegionDo::getCounty, dto.getCounty())
-                .eq(dto.getTown() != null && !dto.getTown().isEmpty(), BaseRegionDo::getTown, dto.getTown());
-        List<BaseRegionDo> regions = baseRegionMapper.selectList(regionWrapper);
+        List<BaseRegionDo> regions = baseRegionMapper.getRegionListByCondition(dto);
 
         if (regions == null || regions.isEmpty()) {
             return new Page<>();
@@ -247,26 +241,13 @@ public class HousingPriceServiceImpl implements HousingPriceService {
                 .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
         List<String> regionIds = new ArrayList<>(regionMap.keySet());
 
-        LambdaQueryWrapper<HousingPriceDo> priceWrapper = new LambdaQueryWrapper<>();
-        priceWrapper.eq(HousingPriceDo::getDeleted, 0L)
-                .in(HousingPriceDo::getRegionId, regionIds);
-
-        if (dto.getStartTime() != null && !dto.getStartTime().isEmpty()) {
-            int startVal = Integer.parseInt(dto.getStartTime().substring(0, 4)) * 100 + Integer.parseInt(dto.getStartTime().substring(5, 7));
-            priceWrapper.apply("year * 100 + month >= {0}", startVal);
-        }
-        if (dto.getEndTime() != null && !dto.getEndTime().isEmpty()) {
-            int endVal = Integer.parseInt(dto.getEndTime().substring(0, 4)) * 100 + Integer.parseInt(dto.getEndTime().substring(5, 7));
-            priceWrapper.apply("year * 100 + month <= {0}", endVal);
-        }
-
         Page<HousingPriceDo> pricePage;
         if (pageParam == null) {
-            List<HousingPriceDo> allList = housingPriceMapper.selectList(priceWrapper);
+            List<HousingPriceDo> allList = housingPriceMapper.selectPricePageByRegionIds(regionIds, dto);
             pricePage = new Page<>(1, allList.size());
             pricePage.setRecords(allList);
         } else {
-            pricePage = housingPriceMapper.selectPage(pageParam.build(), priceWrapper);
+            pricePage = housingPriceMapper.selectPricePageByRegionIds(pageParam.build(), regionIds, dto);
         }
 
         Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());

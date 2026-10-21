@@ -210,10 +210,10 @@
     <profiles>
         <profile>
             <id>dev</id>
+            <!-- 默认环境 -->
             <activation>
                 <activeByDefault>true</activeByDefault>
             </activation>
-            <!-- 默认环境 -->
             <properties>
                 <profiles.active>dev</profiles.active>
                 <logging.level>info</logging.level>

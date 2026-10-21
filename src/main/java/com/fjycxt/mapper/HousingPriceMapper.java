@@ -39,20 +39,20 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
     /**
      * @description 获取房价数据
      * @author 黄家力
-     * @date 2026/1/2 下午8:51
+     * @date 2026/10/20 下午8:51
      * @param dto
      * @return GetFjxqByIdVo
      */
-    Page<GetFjxqByIdVo> getFjPageList(Page<GetFjxqByIdVo> page, GetFjPageListDto dto);
+    Page<HousingPriceDo> selectPricePageByRegionIds(Page<HousingPriceDo> page, List<String> regionIds, GetFjPageListDto dto);
 
     /**
      * @description 获取房价数据
      * @author 黄家力
-     * @date 2026/3/27 下午8:51
+     * @date 2026/10/20 下午8:51
      * @param dto
      * @return GetFjxqByIdVo
      */
-    List<GetFjxqByIdVo> getFjPageList(@Param("dto") GetFjPageListDto dto);
+    List<HousingPriceDo> selectPricePageByRegionIds(List<String> regionIds, GetFjPageListDto dto);
 
     /**
      * @description 获取数据总数(首页)
