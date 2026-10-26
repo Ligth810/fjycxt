@@ -268,24 +268,13 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Override
     public Page<GetFjxqByIdVo> getFjRecyclePageList(PageParam pageParam, GetFjPageListDto dto) {
         List<BaseRegionDo> regions = baseRegionMapper.getRecycleRegionList(dto);
-
         if (regions == null || regions.isEmpty()) {
             return new Page<>();
         }
-
         Map<Long, BaseRegionDo> regionMap = regions.stream()
                 .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
         List<Long> regionIds = new ArrayList<>(regionMap.keySet());
-
-        Page<HousingPriceDo> pricePage;
-        if (pageParam == null) {
-            List<HousingPriceDo> allList = housingPriceMapper.selectRecyclePricePageByRegionIds(regionIds, dto);
-            pricePage = new Page<>(1, allList.size());
-            pricePage.setRecords(allList);
-        } else {
-            pricePage = housingPriceMapper.selectRecyclePricePageByRegionIds(pageParam.build(), regionIds, dto);
-        }
-
+        Page<HousingPriceDo> pricePage = housingPriceMapper.selectRecyclePricePageByRegionIds(pageParam.build(), regionIds, dto);
         Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());
         result.setRecords(pricePage.getRecords().stream().map(hp -> {
             GetFjxqByIdVo vo = new GetFjxqByIdVo();
@@ -312,7 +301,6 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         }
         // 3. 遍历处理每条数据，将"全部"替换为空字符串
         for (GetMostHeightFjAreaVo vo : list) {
-
             // 处理县区
             if ("全部".equals(vo.getCounty())) {
                 vo.setCounty("");
