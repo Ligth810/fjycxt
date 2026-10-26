@@ -2,9 +2,9 @@ package com.fjycxt.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.enums.SearchEnum;
 import com.fjycxt.common.utils.AliOssUtil;
 import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.*;
@@ -321,13 +321,13 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
         String keyword = dto.getKeyword();
-        if (dto.getKeyword() != null && !dto.getKeyword().isEmpty()) {
-            List<String> keywords = searchMapper.getMySearchKeywords(userId);
+        if (keyword != null && !keyword.isEmpty()) {
+            List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.CHAT.getMsg());
             if (!keywords.contains(keyword)) {
                 SearchDo searchDo = new SearchDo();
                 searchDo.setUserId(userId);
                 searchDo.setKeyword(keyword);
-                searchDo.setMenu("chat");
+                searchDo.setMenu(SearchEnum.CHAT.getMsg());
                 searchMapper.insert(searchDo);
             }
         }
@@ -339,6 +339,18 @@ public class ArticleServiceImpl implements ArticleService {
     public Page<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
+        String userId= (String) claims.get("id");
+        String keyword = dto.getTitle();
+        if (keyword != null && !keyword.isEmpty()) {
+            List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.ARTICLE.getMsg());
+            if (!keywords.contains(keyword)) {
+                SearchDo searchDo = new SearchDo();
+                searchDo.setUserId(userId);
+                searchDo.setKeyword(keyword);
+                searchDo.setMenu(SearchEnum.CHAT.getMsg());
+                searchMapper.insert(searchDo);
+            }
+        }
         Page<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return articleMapper.getArticleUserPageList(page,dto,username);
     }

@@ -1,6 +1,5 @@
 package com.fjycxt.pojo.Dto.user;
 
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

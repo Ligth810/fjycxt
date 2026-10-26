@@ -7,12 +7,10 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.enums.SearchEnum;
 import com.fjycxt.common.enums.SmsEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
-import com.fjycxt.mapper.ArticleMapper;
-import com.fjycxt.mapper.CommentMapper;
-import com.fjycxt.mapper.UserMapper;
-import com.fjycxt.mapper.UserTypeMapper;
+import com.fjycxt.mapper.*;
 import com.fjycxt.pojo.Do.*;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
@@ -58,6 +56,9 @@ public class UserServiceImpl implements UserService {
     private UserMapper userMapper;
 
     @Resource
+    private SearchMapper searchMapper;
+
+    @Resource
     private UserTypeMapper userTypeMapper;
 
     @Resource
@@ -72,16 +73,25 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
         // 创建分页对象
-//        Page<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        Page<GetUserListVo> page = pageParam.build();
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String userId= (String) claims.get("id");
+        String keyword = dto.getKeyword();
+        if (keyword != null && !keyword.isEmpty()) {
+            List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.USER.getMsg());
+            if (!keywords.contains(keyword)) {
+                SearchDo searchDo = new SearchDo();
+                searchDo.setUserId(userId);
+                searchDo.setKeyword(keyword);
+                searchDo.setMenu(SearchEnum.USER.getMsg());
+                searchMapper.insert(searchDo);
+            }
+        }
         // 获取分页数据
-        return userMapper.getUserList(page, dto);
+        return userMapper.getUserList(pageParam.build(), dto);
     }
 
     @Override
     public Page<GetUserListVo> getUserRecycleList(PageParam pageParam, GetUserListDto dto) {
-        // 创建分页对象
-//        Page<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         // 获取分页数据
         return userMapper.getUserRecycleList(pageParam.build(), dto);
     }

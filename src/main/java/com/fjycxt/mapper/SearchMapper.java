@@ -17,16 +17,17 @@ public interface SearchMapper extends BaseMapper<SearchDo> {
      * @param userId 用户id
      * @return List<GetUserSearchVo>
      */
-    @Select("select id,keyword from search where user_id = #{userId}")
-    List<GetUserSearchVo> getMySearchList(String userId);
+    @Select("select id,keyword from search where user_id = #{userId} and menu = #{menu}")
+    List<GetUserSearchVo> getMySearchList(String userId, String menu);
 
     /**
-     * @description 获取用户搜索词列表
+     * @description 获取菜单用户搜索词列表
      * @author 黄家力
      * @date 2026/10/26 21:47
      * @param userId 用户id
+     * @param menu 菜单
      * @return List<String>
      */
-    @Select("select keyword from search where user_id = #{userId}")
-    List<String> getMySearchKeywords(String userId);
+    @Select("select keyword from search where user_id = #{userId} and menu = #{menu}")
+    List<String> getMySearchKeywords(String userId, String menu);
 }

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -40,20 +41,22 @@ public class SearchController {
     }
 
     @PostMapping("/deleteSearchByIds")
-    @Operation(summary = "删除全部搜索词")
-    public Result<Void> deleteSearchByIds() {
+    @Operation(summary = "删除菜单全部搜索词")
+    public Result<Void> deleteSearchByIds(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
-        searchMapper.delete(new LambdaQueryWrapper<SearchDo>().eq(SearchDo::getUserId, userId));
+        searchMapper.delete(new LambdaQueryWrapper<SearchDo>()
+                .eq(SearchDo::getUserId, userId)
+                .eq(SearchDo::getMenu, menu));
         return Result.success("删除成功");
     }
 
 
     @PostMapping("/getMySearchList")
-    @Operation(summary = "获取用户搜索词列表")
-    public Result<List<GetUserSearchVo>> getMySearchList() {
+    @Operation(summary = "获取菜单用户搜索词列表")
+    public Result<List<GetUserSearchVo>> getMySearchList(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
-        return Result.success(searchMapper.getMySearchList(userId));
+        return Result.success(searchMapper.getMySearchList(userId, menu));
     }
 }
