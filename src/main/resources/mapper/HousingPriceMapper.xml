@@ -184,7 +184,7 @@
     </select>
 
     <select id="selectPricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
-        SELECT id, region_id, year, month, price, change_rate, deleted
+        SELECT id, region_id, year, month, price, change_rate
         FROM housing_price
         WHERE deleted = 0
         AND region_id IN
