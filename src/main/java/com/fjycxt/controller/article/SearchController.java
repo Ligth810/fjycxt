@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,7 +34,7 @@ public class SearchController {
     @Parameters({
             @Parameter(name = "id", description = "搜索词id", required = true)
     })
-    public Result<Void> deleteSearch(@Valid @NotBlank(message = "搜索词id不能为空") Integer id) {
+    public Result<Void> deleteSearch(@Valid @NotNull(message = "搜索词id不能为空") Long id) {
         searchMapper.deleteById(id);
         return Result.success("删除成功");
     }

@@ -13,6 +13,6 @@ public class GetUserSearchVo implements Serializable {
     @Schema(description = "搜索词id")
     private Long id;
 
-    @Schema(description = "搜索菜单")
-    private String menu;
+    @Schema(description = "关键字")
+    private String keyword;
 }

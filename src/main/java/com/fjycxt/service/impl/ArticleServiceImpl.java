@@ -320,12 +320,16 @@ public class ArticleServiceImpl implements ArticleService {
     public Page<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
-        if (!dto.getKeyword().isEmpty()) {
-            SearchDo searchDo = new SearchDo();
-            searchDo.setUserId(userId);
-            searchDo.setKeyword(dto.getKeyword());
-            searchDo.setMenu("chat");
-            searchMapper.insert(searchDo);
+        String keyword = dto.getKeyword();
+        if (dto.getKeyword() != null && !dto.getKeyword().isEmpty()) {
+            List<String> keywords = searchMapper.getMySearchKeywords(userId);
+            if (!keywords.contains(keyword)) {
+                SearchDo searchDo = new SearchDo();
+                searchDo.setUserId(userId);
+                searchDo.setKeyword(keyword);
+                searchDo.setMenu("chat");
+                searchMapper.insert(searchDo);
+            }
         }
         Page<GetArticleTotalPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return articleMapper.getArticleTotalPageList(page,dto);

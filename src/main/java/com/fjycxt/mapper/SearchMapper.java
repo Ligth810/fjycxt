@@ -19,4 +19,14 @@ public interface SearchMapper extends BaseMapper<SearchDo> {
      */
     @Select("select id,keyword from search where user_id = #{userId}")
     List<GetUserSearchVo> getMySearchList(String userId);
+
+    /**
+     * @description 获取用户搜索词列表
+     * @author 黄家力
+     * @date 2026/10/26 21:47
+     * @param userId 用户id
+     * @return List<String>
+     */
+    @Select("select keyword from search where user_id = #{userId}")
+    List<String> getMySearchKeywords(String userId);
 }
