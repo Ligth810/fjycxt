@@ -214,6 +214,23 @@
         </if>
     </select>
 
+    <select id="getRecycleRegionList" resultType="com.fjycxt.pojo.Do.BaseRegionDo">
+        SELECT id, province, city, county, town FROM base_region
+        WHERE deleted = 1 AND 1=1
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+        <if test="county != null and county != ''">
+            AND county = #{county}
+        </if>
+        <if test="town != null and town != ''">
+            AND town = #{town}
+        </if>
+    </select>
+
     <select id="getRegionListByCondition" resultType="com.fjycxt.pojo.Do.BaseRegionDo">
         SELECT id, province, city, county, town FROM base_region
         WHERE deleted = 0 AND 1=1

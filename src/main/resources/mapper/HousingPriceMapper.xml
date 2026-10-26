@@ -165,11 +165,11 @@
     <select id="selectRecyclePricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
         SELECT h.id, h.region_id, h.year, h.month, h.price, h.change_rate, h.deleted
         FROM housing_price h
-        WHERE h.deleted = 1
-        AND h.region_id IN
+        WHERE (h.deleted = 1
+        OR h.region_id IN
         <foreach collection="regionIds" item="id" open="(" separator="," close=")">
             #{id}
-        </foreach>
+        </foreach>)
         <if test="dto.startTime != null and dto.startTime != ''">
             AND (h.year * 100 + h.month >=
             CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
@@ -180,7 +180,7 @@
             CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
             CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED))
         </if>
-        ORDER BY h.year DESC, h.month DESC
+        ORDER BY region_id DESC
     </select>
 
     <select id="selectPricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
@@ -201,6 +201,6 @@
             CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
             CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED))
         </if>
-        ORDER BY year DESC, month DESC
+        ORDER BY region_id DESC
     </select>
 </mapper>

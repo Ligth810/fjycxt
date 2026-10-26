@@ -209,6 +209,15 @@ public interface BaseRegionMapper extends BaseMapper<BaseRegionDo> {
     Page<GetRecycleRegionPageVo> getRecycleRegionPageList(Page<GetRecycleRegionPageVo> page, GetRecycleRegionPageDto dto);
 
     /**
+     * @description 查询回收站区域分页列表
+     * @author 黄家力
+     * @date 2026/9/12 15:14
+     * @param dto
+     * @return List<GetRegionPageVo>
+     */
+    List<BaseRegionDo> getRecycleRegionList(GetFjPageListDto dto);
+
+    /**
      * @description 查询区域列表
      * @author 黄家力
      * @date 2026/10/21 13:53

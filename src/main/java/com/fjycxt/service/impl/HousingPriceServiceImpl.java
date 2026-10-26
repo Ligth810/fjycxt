@@ -267,7 +267,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Override
     public Page<GetFjxqByIdVo> getFjRecyclePageList(PageParam pageParam, GetFjPageListDto dto) {
-        List<BaseRegionDo> regions = baseRegionMapper.getRegionListByCondition(dto);
+        List<BaseRegionDo> regions = baseRegionMapper.getRecycleRegionList(dto);
 
         if (regions == null || regions.isEmpty()) {
             return new Page<>();
