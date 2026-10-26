@@ -43,7 +43,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param dto
      * @return GetFjxqByIdVo
      */
-    Page<HousingPriceDo> selectPricePageByRegionIds(Page<HousingPriceDo> page, List<String> regionIds, GetFjPageListDto dto);
+    Page<HousingPriceDo> selectPricePageByRegionIds(Page<HousingPriceDo> page, List<Long> regionIds, GetFjPageListDto dto);
 
     /**
      * @description 获取房价数据
@@ -52,7 +52,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param dto
      * @return GetFjxqByIdVo
      */
-    List<HousingPriceDo> selectPricePageByRegionIds(List<String> regionIds, GetFjPageListDto dto);
+    List<HousingPriceDo> selectPricePageByRegionIds(List<Long> regionIds, GetFjPageListDto dto);
 
     /**
      * @description 获取数据总数(首页)
@@ -160,7 +160,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param regionId
      * @return GetLatestYearMonthByRegionIdVo
      */
-    GetLatestYearMonthByRegionIdVo getLatestYearMonthByRegionId(String regionId);
+    GetLatestYearMonthByRegionIdVo getLatestYearMonthByRegionId(Long regionId);
 
     /**
      * @description 获取地区最小年月
@@ -169,7 +169,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param regionId
      * @return GetLastYearMonthByRegionIdVo
      */
-    GetLastYearMonthByRegionIdVo getLastYearMonthByRegionId(String regionId);
+    GetLastYearMonthByRegionIdVo getLastYearMonthByRegionId(Long regionId);
 
     /**
      * @description 获取地区数据总数
@@ -178,7 +178,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param regionId
      * @return Integer
      */
-    Integer getDataTotalByRegionId(String regionId);
+    Integer getDataTotalByRegionId(Long regionId);
 
     /**
      * @description 获取地区房价数据(回收站)
@@ -189,7 +189,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param dto
      * @return Page<HousingPriceDo>
      */
-    Page<HousingPriceDo> selectRecyclePricePageByRegionIds(Page<HousingPriceDo> page, List<String> regionIds, GetFjPageListDto dto);
+    Page<HousingPriceDo> selectRecyclePricePageByRegionIds(Page<HousingPriceDo> page, List<Long> regionIds, GetFjPageListDto dto);
 
     /**
      * @description 获取地区房价数据(回收站)
@@ -199,5 +199,5 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @param dto
      * @return List<HousingPriceDo>
      */
-    List<HousingPriceDo> selectRecyclePricePageByRegionIds(List<String> regionIds, GetFjPageListDto dto);
+    List<HousingPriceDo> selectRecyclePricePageByRegionIds(List<Long> regionIds, GetFjPageListDto dto);
 }

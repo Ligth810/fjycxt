@@ -1,5 +1,7 @@
 package com.fjycxt.pojo.Do;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -14,7 +16,8 @@ import lombok.NoArgsConstructor;
 public class BaseRegionDo {
 
     @Schema(description = "主键id")
-    private String id;
+    @TableId(type = IdType.AUTO)
+    private Long id;
 
     @Schema(description = "省")
     private String province;

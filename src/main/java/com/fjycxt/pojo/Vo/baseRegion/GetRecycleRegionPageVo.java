@@ -12,7 +12,7 @@ public class GetRecycleRegionPageVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "主键id")
-    private String id;
+    private Long id;
 
     @Schema(description = "省")
     private String province;

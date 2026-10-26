@@ -85,7 +85,6 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         }
         String uuid = UUID.randomUUID().toString();
         HousingPriceDo fj=new HousingPriceDo();
-        fj.setId(uuid);
         fj.setRegionId(baseRegionDo.getId());
         BeanUtils.copyProperties(dto, fj);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+username  + "添加"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"-"+dto.getYear()+"年"+dto.getMonth()+"月"+"]"+"房价";
@@ -237,9 +236,9 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             return new Page<>();
         }
 
-        Map<String, BaseRegionDo> regionMap = regions.stream()
+        Map<Long, BaseRegionDo> regionMap = regions.stream()
                 .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
-        List<String> regionIds = new ArrayList<>(regionMap.keySet());
+        List<Long> regionIds = new ArrayList<>(regionMap.keySet());
 
         Page<HousingPriceDo> pricePage;
         if (pageParam == null) {
@@ -274,9 +273,9 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             return new Page<>();
         }
 
-        Map<String, BaseRegionDo> regionMap = regions.stream()
+        Map<Long, BaseRegionDo> regionMap = regions.stream()
                 .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
-        List<String> regionIds = new ArrayList<>(regionMap.keySet());
+        List<Long> regionIds = new ArrayList<>(regionMap.keySet());
 
         Page<HousingPriceDo> pricePage;
         if (pageParam == null) {
@@ -346,7 +345,6 @@ public class HousingPriceServiceImpl implements HousingPriceService {
                 .eq(BaseRegionDo::getCounty, dto.getCounty())
                 .eq(BaseRegionDo::getTown, dto.getTown()));
         // 在Service层生成ID
-        fjData.setId(IdUtil.fastSimpleUUID()); // 使用hutool生成32位UUID
         fjData.setRegionId(baseRegionDo.getId());
         fjData.setYear(dto.getYear());
         fjData.setMonth(dto.getMonth());

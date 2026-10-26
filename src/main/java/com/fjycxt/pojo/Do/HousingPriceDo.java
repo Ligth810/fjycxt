@@ -1,5 +1,7 @@
 package com.fjycxt.pojo.Do;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -14,9 +16,10 @@ import lombok.NoArgsConstructor;
 public class HousingPriceDo {
 
     @Schema(description = "id")
-    private String id;
+    @TableId(type = IdType.AUTO)
+    private Long id;
     @Schema(description = "区域ID")
-    private String regionId;
+    private Long regionId;
     @Schema(description = "年份")
     private Integer year;
     @Schema(description = "月份")

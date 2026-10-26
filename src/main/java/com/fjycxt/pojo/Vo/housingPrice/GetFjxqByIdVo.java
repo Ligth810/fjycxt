@@ -11,9 +11,9 @@ public class GetFjxqByIdVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "id")
-    private String id;
+    private Long id;
     @Schema(description = "区域ID")
-    private String regionId;
+    private Long regionId;
     @Schema(description = "省")
     private String province;
     @Schema(description = "市")

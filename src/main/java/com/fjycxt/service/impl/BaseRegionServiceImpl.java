@@ -114,7 +114,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         }
         BaseRegionDo baseRegionDo = new BaseRegionDo();
         BeanCopyUtils.copy(dto, baseRegionDo);
-        baseRegionDo.setId(UUID.randomUUID().toString());
         baseRegionMapper.insert(baseRegionDo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "添加了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
         logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
@@ -320,7 +319,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         if (region == null) {
             return Result.error("区域不存在");
         }
-        String id = region.getId();
+        Long id = region.getId();
         GetLatestYearMonthByRegionIdVo latestYearMonth = housingPriceMapper.getLatestYearMonthByRegionId(id);
         GetLastYearMonthByRegionIdVo lastYearMonth = housingPriceMapper.getLastYearMonthByRegionId(id);
         Integer count = housingPriceMapper.getDataTotalByRegionId(id);
