@@ -99,14 +99,14 @@ public class ArticleController {
 
     @PostMapping("/getArticleTotalPageList")
     @Operation(summary = "获取文章列表")
-    public Result<IPage<GetArticleTotalPageListVO>> getArticleTotalPageList(@Valid @RequestBody GetArticleTotalPageListDto dto) {
-        return Result.success(articleMapper.getArticleTotalPageList(new Page<>(dto.getPageNum(), dto.getPageSize()),dto));
+    public Result<Page<GetArticleTotalPageListVO>> getArticleTotalPageList(@Valid @RequestBody GetArticleTotalPageListDto dto) {
+        return Result.success(articleService.getArticleTotalPageList(dto));
     }
 
     @PostMapping("/getArticleUserPageList")
     @Operation(summary = "获取个人文章列表")
-    public Result<IPage<GetArticleUserPageListVO>> getArticleUserPageList(@Valid @RequestBody GetArticleUserPageListDto dto) {
-        IPage<GetArticleUserPageListVO> page = articleService.getArticleUserPageList(dto);
+    public Result<Page<GetArticleUserPageListVO>> getArticleUserPageList(@Valid @RequestBody GetArticleUserPageListDto dto) {
+        Page<GetArticleUserPageListVO> page = articleService.getArticleUserPageList(dto);
         return Result.success(page);
     }
 

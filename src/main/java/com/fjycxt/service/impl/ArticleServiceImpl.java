@@ -7,19 +7,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.utils.AliOssUtil;
 import com.fjycxt.common.utils.DateUtils;
-import com.fjycxt.mapper.ArticleMapper;
-import com.fjycxt.mapper.CommentMapper;
-import com.fjycxt.mapper.UserMapper;
-import com.fjycxt.mapper.UserTypeMapper;
-import com.fjycxt.pojo.Do.ArticleDo;
-import com.fjycxt.pojo.Do.CommentDo;
-import com.fjycxt.pojo.Do.UserDo;
-import com.fjycxt.pojo.Do.UserTypeDo;
+import com.fjycxt.mapper.*;
+import com.fjycxt.pojo.Do.*;
 import com.fjycxt.pojo.Dto.article.AddArticleDto;
+import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
+import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleVo;
 import com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo;
@@ -53,6 +49,9 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private SearchMapper searchMapper;
 
     @Resource
     private ArticleMapper articleMapper;
@@ -318,18 +317,33 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public IPage<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
+    public Page<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String userId= (String) claims.get("id");
+        if (!dto.getKeyword().isEmpty()) {
+            SearchDo searchDo = new SearchDo();
+            searchDo.setUserId(userId);
+            searchDo.setKeyword(dto.getKeyword());
+            searchDo.setMenu("chat");
+            searchMapper.insert(searchDo);
+        }
+        Page<GetArticleTotalPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        return articleMapper.getArticleTotalPageList(page,dto);
+    }
+
+    @Override
+    public Page<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
-        IPage<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        Page<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return articleMapper.getArticleUserPageList(page,dto,username);
     }
 
     @Override
-    public IPage<GetArticleUserPageListVO> getRecycleArticleUserPageList(GetArticleUserPageListDto dto) {
+    public Page<GetArticleUserPageListVO> getRecycleArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
-        IPage<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        Page<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         return articleMapper.getRecycleArticleUserPageList(page,dto,username);
     }
 

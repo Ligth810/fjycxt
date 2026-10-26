@@ -1,7 +1,7 @@
 package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.LogDo;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
@@ -20,7 +20,7 @@ public interface LogMapper extends BaseMapper<LogDo> {
      * @param dto
      * @return IPage<GetLogPageListVo>
      */
-    IPage<GetLogPageListVo> getLogPageList(IPage<GetLogPageListVo> page, GetLogPageListDto dto, String username,Long userTypeDm);
+    Page<GetLogPageListVo> getLogPageList(Page<GetLogPageListVo> page, GetLogPageListDto dto, String username, Long userTypeDm);
     
     /**  
      * @description 获取最受欢迎的地区

@@ -1,7 +1,7 @@
 package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.UserDo;
 import com.fjycxt.pojo.Dto.user.GetUserListDto;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
@@ -18,7 +18,7 @@ public interface UserMapper extends BaseMapper<UserDo> {
      * @param dto 查询参数
      * @return GetUserListVo
      */
-    IPage<GetUserListVo> getUserList(IPage<GetUserListVo> page, GetUserListDto dto);
+    Page<GetUserListVo> getUserList(Page<GetUserListVo> page, GetUserListDto dto);
 
     /**
      * @description 获取用户回收站列表
@@ -27,5 +27,5 @@ public interface UserMapper extends BaseMapper<UserDo> {
      * @param dto
      * @return GetUserListVo
      */
-    IPage<GetUserListVo> getUserRecycleList(IPage<GetUserListVo> page, GetUserListDto dto);
+    Page<GetUserListVo> getUserRecycleList(Page<GetUserListVo> page, GetUserListDto dto);
 }

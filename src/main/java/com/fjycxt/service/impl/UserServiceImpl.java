@@ -5,6 +5,7 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.enums.LogRateEnum;
 import com.fjycxt.common.enums.SmsEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
@@ -69,18 +70,18 @@ public class UserServiceImpl implements UserService {
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
-    public IPage<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
+    public Page<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
         // 创建分页对象
-//        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        IPage<GetUserListVo> page = pageParam.build();
+//        Page<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        Page<GetUserListVo> page = pageParam.build();
         // 获取分页数据
         return userMapper.getUserList(page, dto);
     }
 
     @Override
-    public IPage<GetUserListVo> getUserRecycleList(PageParam pageParam, GetUserListDto dto) {
+    public Page<GetUserListVo> getUserRecycleList(PageParam pageParam, GetUserListDto dto) {
         // 创建分页对象
-//        IPage<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+//        Page<GetUserListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
         // 获取分页数据
         return userMapper.getUserRecycleList(pageParam.build(), dto);
     }

@@ -1,6 +1,6 @@
 package com.fjycxt.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.pojo.Vo.log.GetLogPageListVo;
 
@@ -13,5 +13,5 @@ public interface LogService {
      * @param dto
      * @return IPage<GetLogPageListVo>
      */
-    IPage<GetLogPageListVo> getLogPageList(GetLogPageListDto dto);
+    Page<GetLogPageListVo> getLogPageList(GetLogPageListDto dto);
 }

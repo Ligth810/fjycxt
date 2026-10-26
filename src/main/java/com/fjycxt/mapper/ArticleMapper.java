@@ -1,7 +1,7 @@
 package com.fjycxt.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.ArticleDo;
 import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
@@ -20,7 +20,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
      * @param dto
      * @return IPage<GetArticleTotalPageListVO>
      */
-    IPage<GetArticleTotalPageListVO> getArticleTotalPageList(IPage<GetArticleTotalPageListVO> page,GetArticleTotalPageListDto dto);
+    Page<GetArticleTotalPageListVO> getArticleTotalPageList(Page<GetArticleTotalPageListVO> page,GetArticleTotalPageListDto dto);
 
     /**
      * @description 获取个人文章列表
@@ -29,7 +29,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
      * @param dto
      * @return vo
      */
-    IPage<GetArticleUserPageListVO> getArticleUserPageList(IPage<GetArticleUserPageListVO> page,GetArticleUserPageListDto dto,String username);
+    Page<GetArticleUserPageListVO> getArticleUserPageList(Page<GetArticleUserPageListVO> page, GetArticleUserPageListDto dto, String username);
 
     /**
      * @description 获取回收站个人文章列表
@@ -38,7 +38,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
      * @param dto
      * @return vo
      */
-    IPage<GetArticleUserPageListVO> getRecycleArticleUserPageList(IPage<GetArticleUserPageListVO> page,GetArticleUserPageListDto dto,String username);
+    Page<GetArticleUserPageListVO> getRecycleArticleUserPageList(Page<GetArticleUserPageListVO> page, GetArticleUserPageListDto dto, String username);
 
     /**
      * @description 查询文章是否存在
