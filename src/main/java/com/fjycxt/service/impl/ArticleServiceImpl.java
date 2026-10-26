@@ -347,7 +347,7 @@ public class ArticleServiceImpl implements ArticleService {
                 SearchDo searchDo = new SearchDo();
                 searchDo.setUserId(userId);
                 searchDo.setKeyword(keyword);
-                searchDo.setMenu(SearchEnum.CHAT.getMsg());
+                searchDo.setMenu(SearchEnum.ARTICLE.getMsg());
                 searchMapper.insert(searchDo);
             }
         }
