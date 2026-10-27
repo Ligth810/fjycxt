@@ -196,7 +196,7 @@
             )
         </if>
         <!-- 排序 -->
-        ORDER BY r.province, r.city, r.county, r.town, h.year DESC, h.month DESC
+        ORDER BY r.id DESC
     </select>
 
     <select id="selectPricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
