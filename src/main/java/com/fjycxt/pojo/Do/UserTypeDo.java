@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class UserTypeDo {
 
     @Schema(description = "用户类型id")
-    private String id;
+    private Long id;
 
     @Schema(description = "用户类型")
     private Long typeDm;

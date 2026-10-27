@@ -24,7 +24,6 @@ public class LogUtils {
     public void insertLog(String id,String username,String event, Long userTypeDm, String userTypeName, String type,String rate) {
         // 创建日志对象
         LogDo logDo = new LogDo();
-        logDo.setId(UUID.randomUUID().toString());
         logDo.setUserId(id);
         logDo.setUsername(username);
         logDo.setUserTypeDm(userTypeDm);

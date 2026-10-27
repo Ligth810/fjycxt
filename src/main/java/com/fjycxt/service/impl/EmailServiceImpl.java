@@ -105,7 +105,7 @@ public class EmailServiceImpl implements EmailService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
         String username= (String) claims.get("username");
-        Integer typeDm = (Integer) claims.get("userTypeDm");
+        Long typeDm = (Long) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }
@@ -126,7 +126,7 @@ public class EmailServiceImpl implements EmailService {
         }
         Date now = new Date();
         UserDo user = userMapper.selectById(id);
-        UserTypeDo userType= userTypeMapper.selectById(Long.valueOf(typeDm));
+        UserTypeDo userType= userTypeMapper.selectById(typeDm);
         user.setEmail(email);
         user.setUpdateTime(now);
         userMapper.updateById(user);
@@ -142,12 +142,10 @@ public class EmailServiceImpl implements EmailService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
         String username = (String) claims.get("username");
-        Integer typeDm = (Integer) claims.get("userTypeDm");
-
+        Long typeDm = (Long) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }
-
         String redisKey = MailUtil.buildKey(email);
         String storedCode = stringRedisTemplate.opsForValue().get(redisKey);
         if (StrUtil.isBlank(storedCode)) {
@@ -161,7 +159,7 @@ public class EmailServiceImpl implements EmailService {
         LambdaUpdateWrapper<UserDo> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(UserDo::getId, id).set(UserDo::getEmail, null).set(UserDo::getUpdateTime, now);
         userMapper.update(null, updateWrapper);
-        UserTypeDo userType = userTypeMapper.selectById(Long.valueOf(typeDm));
+        UserTypeDo userType = userTypeMapper.selectById(typeDm);
 
         // 验证成功后删除验证码
         stringRedisTemplate.delete(redisKey);

@@ -1,5 +1,7 @@
 package com.fjycxt.pojo.Do;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -15,7 +17,8 @@ import java.util.Date;
 public class LogDo {
 
     @Schema(description = "日志id")
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     @Schema(description = "操作用户id")
     private String userId;

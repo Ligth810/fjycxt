@@ -200,8 +200,8 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Integer typeDm = (Integer) claims.get("userTypeDm");
-        UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDm));
+        Long typeDm = (Long) claims.get("userTypeDm");
+        UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                 "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+
                 dto.getMonths()+"个月的"+"房价走势";
