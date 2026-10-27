@@ -82,7 +82,6 @@ public class ArticleServiceImpl implements ArticleService {
         article.setUsername(username);
         article.setCreateTime(now);
         article.setUpdateTime(now);
-        article.setId(UUID.randomUUID().toString());
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username  + "添加文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(id,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         articleMapper.insert(article);
@@ -90,7 +89,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> deleteArticle(String id) {
+    public Result<String> deleteArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
@@ -112,7 +111,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> deleteArticleByIds(List<String> ids) {
+    public Result<String> deleteArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
@@ -160,7 +159,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> recoverArticle(String id) {
+    public Result<String> recoverArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
@@ -179,7 +178,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> recoverArticleByIds(List<String> ids) {
+    public Result<String> recoverArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
@@ -218,7 +217,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> cdDeleteArticle(String id) {
+    public Result<String> cdDeleteArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
@@ -249,7 +248,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> cdDeleteArticleByIds(List<String> ids) {
+    public Result<String> cdDeleteArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
@@ -364,7 +363,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public GetArticleVo getArticleById(String id) {
+    public GetArticleVo getArticleById(Long id) {
         ArticleDo article= articleMapper.selectById(id);
         GetArticleVo vo = new GetArticleVo();
         BeanUtils.copyProperties(article,vo);
@@ -383,7 +382,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> uploadArticle(String id) {
+    public Result<String> uploadArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
@@ -400,7 +399,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result<String> cancelUploadArticle(String id) {
+    public Result<String> cancelUploadArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
@@ -415,7 +414,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public GetArticleAndCommentVo getArticleAndComment(String articleId) {
+    public GetArticleAndCommentVo getArticleAndComment(Long articleId) {
 //        GetArticleAndCommentVo vo = new GetArticleAndCommentVo();
 //        ArticleDo article = articleMapper.selectById(articleId);
 //        // 查询用户

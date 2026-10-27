@@ -1,5 +1,7 @@
 package com.fjycxt.pojo.Do;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -15,7 +17,8 @@ import java.util.Date;
 public class ArticleDo {
 
     @Schema(description = "id")
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     @Schema(description = "标题")
     private String title;

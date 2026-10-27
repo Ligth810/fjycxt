@@ -30,7 +30,7 @@ public interface ArticleService {
      * @param id
      * @return Result<String>
      */
-    Result<String> deleteArticle(String id);
+    Result<String> deleteArticle(Long id);
 
     /**
      * @description 删除文章（批量）
@@ -39,7 +39,7 @@ public interface ArticleService {
      * @param ids 文章id集合
      * @return Result<String>
      */
-    Result<String> deleteArticleByIds(List<String> ids);
+    Result<String> deleteArticleByIds(List<Long> ids);
 
     /**
      * @description 恢复文章
@@ -48,7 +48,7 @@ public interface ArticleService {
      * @param id
      * @return Result<String>
      */
-    Result<String> recoverArticle(String id);
+    Result<String> recoverArticle(Long id);
 
     /**
      * @description 恢复文章（批量）
@@ -57,7 +57,7 @@ public interface ArticleService {
      * @param ids 文章id集合
      * @return Result<String>
      */
-    Result<String> recoverArticleByIds(List<String> ids);
+    Result<String> recoverArticleByIds(List<Long> ids);
 
     /**
      * @description 彻底删除文章
@@ -66,7 +66,7 @@ public interface ArticleService {
      * @param id
      * @return Result<String>
      */
-    Result<String> cdDeleteArticle(String id);
+    Result<String> cdDeleteArticle(Long id);
 
     /**
      * @description 彻底删除文章（批量）
@@ -75,7 +75,7 @@ public interface ArticleService {
      * @param ids 文章id集合
      * @return Result<String>
      */
-    Result<String> cdDeleteArticleByIds(List<String> ids);
+    Result<String> cdDeleteArticleByIds(List<Long> ids);
 
     /**
      * @description 修改文章
@@ -120,7 +120,7 @@ public interface ArticleService {
      * @param id
      * @return  vo
      */
-    GetArticleVo getArticleById(String id);
+    GetArticleVo getArticleById(Long id);
 
     /**
      * @description 发布文章
@@ -129,7 +129,7 @@ public interface ArticleService {
      * @param id
      * @return Result<String>
      */
-    Result<String> uploadArticle(String id);
+    Result<String> uploadArticle(Long id);
 
     /**
      * @description 取消发布文章
@@ -138,7 +138,7 @@ public interface ArticleService {
      * @param  id
      * @return  Result<String>
      */
-    Result<String> cancelUploadArticle(String id);
+    Result<String> cancelUploadArticle(Long id);
 
     /**
      * @description 查找文章详情和评论列表
@@ -147,5 +147,5 @@ public interface ArticleService {
      * @param articleId
      * @return vo
      */
-    GetArticleAndCommentVo getArticleAndComment(String articleId);
+    GetArticleAndCommentVo getArticleAndComment(Long articleId);
 }

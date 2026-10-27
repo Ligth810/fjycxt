@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.fjycxt.pojo.Do.CommentDo;
 import com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo;
 import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
 
 @Mapper
@@ -17,5 +16,5 @@ public interface CommentMapper extends BaseMapper<CommentDo> {
      * @param articleId 文章id
      * @return vo
      */
-    List<GetCommentListByArticleIdVo> selectCommentListByArticleId(String articleId);
+    List<GetCommentListByArticleIdVo> selectCommentListByArticleId(Long articleId);
 }

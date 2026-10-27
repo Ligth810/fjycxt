@@ -11,7 +11,7 @@ public class GetArticleUserPageListVO implements Serializable {
     private static final long serialVersionUID = -1L;
 
     @Schema(description = "id")
-    private String id;
+    private Long id;
 
     @Schema(description = "标题")
     private String title;

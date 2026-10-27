@@ -1,7 +1,7 @@
 package com.fjycxt.pojo.Dto.article;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import java.io.Serializable;
 
@@ -10,8 +10,8 @@ import java.io.Serializable;
 public class UpdateArticleDto implements Serializable {
 
     @Schema(description = "文章id")
-    @NotBlank(message = "文章id不能为空")
-    private String id;
+    @NotNull(message = "文章id不能为空")
+    private Long id;
 
     @Schema(description = "标题")
     private String title;

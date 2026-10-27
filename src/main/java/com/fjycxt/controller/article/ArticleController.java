@@ -18,8 +18,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,13 +51,13 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<String> deleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<String> deleteArticle(@Valid @NotNull(message = "文章id不能为空") Long id) {
         return articleService.deleteArticle(id);
     }
 
     @PostMapping("/deleteArticleByIds")
     @Operation(summary = "删除文章（批量）")
-    public Result<String> deleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+    public Result<String> deleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<Long> ids) {
         return articleService.deleteArticleByIds(ids);
     }
 
@@ -66,13 +66,13 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<String> recoverArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<String> recoverArticle(@Valid @NotNull(message = "文章id不能为空") Long id) {
         return articleService.recoverArticle(id);
     }
 
     @PostMapping("/recoverArticleByIds")
     @Operation(summary = "恢复文章（批量）")
-    public Result<String> recoverArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+    public Result<String> recoverArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<Long> ids) {
         return articleService.recoverArticleByIds(ids);
     }
 
@@ -81,13 +81,13 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<String> cdDeleteArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<String> cdDeleteArticle(@Valid @NotNull(message = "文章id不能为空") Long id) {
         return articleService.cdDeleteArticle(id);
     }
 
     @PostMapping("/cdDeleteArticleByIds")
     @Operation(summary = "彻底删除文章（批量）")
-    public Result<String> cdDeleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<String> ids) {
+    public Result<String> cdDeleteArticleByIds(@RequestBody @NotEmpty(message = "文章id不能为空") List<Long> ids) {
         return articleService.cdDeleteArticleByIds(ids);
     }
 
@@ -122,7 +122,7 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<GetArticleVo> getArticleById(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<GetArticleVo> getArticleById(@Valid @NotNull(message = "文章id不能为空") Long id) {
         GetArticleVo article = articleService.getArticleById(id);
         return Result.success(article);
     }
@@ -132,7 +132,7 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<String> uploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<String> uploadArticle(@Valid @NotNull(message = "文章id不能为空") Long id) {
         return articleService.uploadArticle(id);
     }
 
@@ -141,7 +141,7 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<String> cancelUploadArticle(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<String> cancelUploadArticle(@Valid @NotNull(message = "文章id不能为空") Long id) {
         return articleService.cancelUploadArticle(id);
     }
 
@@ -156,7 +156,7 @@ public class ArticleController {
     @Parameters({
             @Parameter(name = "id", description = "文章id", required = true)
     })
-    public Result<GetArticleAndCommentVo> getArticleAndComment(@Valid @NotBlank(message = "文章id不能为空") String id) {
+    public Result<GetArticleAndCommentVo> getArticleAndComment(@Valid @NotNull(message = "文章id不能为空") Long id) {
         GetArticleAndCommentVo vo = articleService.getArticleAndComment(id);
         return Result.success(vo);
     }
