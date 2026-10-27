@@ -8,7 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fjycxt.common.enums.LogRateEnum;
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.tencentDW.TencentDWEnum;
 import com.fjycxt.common.tencentDW.TencentDWProperties;
@@ -139,7 +138,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Long typeDm = (Long) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
-            return Result.error("您的权限不足，无法恢复");
+            return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
@@ -197,7 +196,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Long typeDm = (Long) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
-            return Result.error("您的权限不足，无法恢复");
+            return Result.error("您的权限不足，无法删除");
         }
         // 批量恢复（deleted = 0）
         housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 0L));
