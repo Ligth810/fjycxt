@@ -14,6 +14,7 @@ import com.fjycxt.mapper.*;
 import com.fjycxt.pojo.Do.*;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
 import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
@@ -76,6 +77,12 @@ public class UserServiceImpl implements UserService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
         String keyword = dto.getKeyword();
+        if(pageParam == null){
+            List<GetUserListVo> list= userMapper.getUserList(dto);
+            Page<GetUserListVo> page = new Page<>();
+            page.setRecords(list);
+            return page;
+        }
         if (keyword != null && !keyword.isEmpty()) {
             List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.USER.getMsg());
             if (!keywords.contains(keyword)) {

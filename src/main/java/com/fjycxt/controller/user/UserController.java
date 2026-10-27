@@ -1,10 +1,19 @@
 package com.fjycxt.controller.user;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.file.FileUtils;
+import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.utils.BeanCopyUtils;
+import com.fjycxt.pojo.Dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.pojo.Dto.user.*;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.pojo.Vo.user.GetUserListVo;
 import com.fjycxt.pojo.Vo.user.UserInfoByUsernameVo;
 import com.fjycxt.pojo.Vo.user.UserInfoVo;
@@ -13,6 +22,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.constraints.URL;
@@ -20,6 +30,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Date;
+import java.util.List;
 
 @Validated
 @RestController
@@ -36,6 +49,26 @@ public class UserController {
         PageParam pageParam= BeanCopyUtils.copy(dto, new PageParam());
         IPage<GetUserListVo> page = userService.getUserList(pageParam, dto);
         return Result.success(page);
+    }
+
+    @PostMapping("/exportUserList")
+    @Operation(summary = "导出用户列表")
+    public void exportUserList(@Valid @RequestBody GetUserListDto dto) {
+        Page<GetUserListVo> page = userService.getUserList(null, dto);
+        List<GetUserListVo> data = page.getRecords();
+        try {
+            final HttpServletResponse response = ServletUtils.getResponse();
+            FileUtils.setAttachmentResponseHeader(response, "用户列表" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
+            EasyExcel.write(response.getOutputStream(), GetUserListVo.class)
+                    .excelType(ExcelTypeEnum.CSV)
+                    //一定要设置true，否则写入结束时不会自动关闭文件流
+                    .autoCloseStream(true)
+                    .sheet("Sheet1")
+                    .doWrite(data);
+        }catch (Exception e){
+            e.printStackTrace();
+            Result.error("导出失败",e.getMessage());
+        }
     }
 
     @PostMapping("/getUserRecycleList")
