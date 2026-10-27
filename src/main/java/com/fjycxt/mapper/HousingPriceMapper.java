@@ -184,10 +184,8 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @description 获取地区房价数据(回收站)
      * @author 黄家力
      * @date 2026/9/12 16:35
-     * @param page
-     * @param regionIds
      * @param dto
      * @return Page<HousingPriceDo>
      */
-    Page<HousingPriceDo> selectRecyclePricePageByRegionIds(Page<HousingPriceDo> page, List<Long> regionIds, GetFjPageListDto dto);
+    Page<GetFjxqByIdVo> selectRecyclePricePageByRegionIds(Page<HousingPriceDo> page,GetFjPageListDto dto);
 }

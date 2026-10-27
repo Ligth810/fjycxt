@@ -15,9 +15,7 @@ import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.mapper.BaseRegionMapper;
 import com.fjycxt.mapper.HousingPriceMapper;
 import com.fjycxt.mapper.UserTypeMapper;
-import com.fjycxt.pojo.Do.BaseRegionDo;
-import com.fjycxt.pojo.Do.HousingPriceDo;
-import com.fjycxt.pojo.Do.UserTypeDo;
+import com.fjycxt.pojo.Do.*;
 import com.fjycxt.pojo.Dto.housingPrice.*;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo;
@@ -29,6 +27,7 @@ import com.fjycxt.common.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -62,6 +61,9 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Resource
     private BaseRegionMapper baseRegionMapper;
+
+    @Resource
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
     public Result<String> addFj(AddFjDto dto) {
@@ -140,6 +142,11 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
         }
+        BaseRegionDo baseRegionDo = baseRegionMapper.selectById(fj.getRegionId());
+        if (baseRegionDo.getDeleted() == 1L) {
+            baseRegionDo.setDeleted(0L);
+            baseRegionMapper.updateById(baseRegionDo);
+        }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
         logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         HousingPriceDo fjdo = new HousingPriceDo();
@@ -198,11 +205,19 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
         }
-        // 批量恢复（deleted = 0）
         housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 0L));
-        // 记录日志
-        String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "恢复房价" + "[" + ids + "]" + "房价";
-        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        threadPoolTaskExecutor.execute(() -> {
+            List<Long> regionIds = housingPriceMapper.selectObjs(new LambdaQueryWrapper<HousingPriceDo>().select(HousingPriceDo::getRegionId).in(HousingPriceDo::getId, ids))
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(o -> Long.valueOf(o.toString()))
+                    .distinct()
+                    .collect(Collectors.toList());
+            baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, regionIds).set(BaseRegionDo::getDeleted, 0L));
+            // 记录日志
+            String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "恢复房价" + "[" + ids + "]" + "房价";
+            logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        });
         return Result.success("恢复成功，共恢复 " + ids.size() + " 条房价数据");
     }
 
@@ -248,32 +263,6 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             pricePage = housingPriceMapper.selectPricePageByRegionIds(pageParam.build(), regionIds, dto);
         }
 
-        Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());
-        result.setRecords(pricePage.getRecords().stream().map(hp -> {
-            GetFjxqByIdVo vo = new GetFjxqByIdVo();
-            BeanUtils.copyProperties(hp, vo);
-            BaseRegionDo r = regionMap.get(hp.getRegionId());
-            if (r != null) {
-                vo.setProvince(r.getProvince());
-                vo.setCity(r.getCity());
-                vo.setCounty(r.getCounty());
-                vo.setTown(r.getTown());
-            }
-            return vo;
-        }).collect(Collectors.toList()));
-        return result;
-    }
-
-    @Override
-    public Page<GetFjxqByIdVo> getFjRecyclePageList(PageParam pageParam, GetFjPageListDto dto) {
-        List<BaseRegionDo> regions = baseRegionMapper.getRecycleRegionList(dto);
-        if (regions == null || regions.isEmpty()) {
-            return new Page<>();
-        }
-        Map<Long, BaseRegionDo> regionMap = regions.stream()
-                .collect(Collectors.toMap(BaseRegionDo::getId, r -> r));
-        List<Long> regionIds = new ArrayList<>(regionMap.keySet());
-        Page<HousingPriceDo> pricePage = housingPriceMapper.selectRecyclePricePageByRegionIds(pageParam.build(), regionIds, dto);
         Page<GetFjxqByIdVo> result = new Page<>(pricePage.getCurrent(), pricePage.getSize(), pricePage.getTotal());
         result.setRecords(pricePage.getRecords().stream().map(hp -> {
             GetFjxqByIdVo vo = new GetFjxqByIdVo();

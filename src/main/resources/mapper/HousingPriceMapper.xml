@@ -162,25 +162,41 @@
         WHERE deleted = 0 AND region_id = #{regionId}
     </select>
 
-    <select id="selectRecyclePricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">
-        SELECT h.id, h.region_id, h.year, h.month, h.price, h.change_rate, h.deleted
+    <select id="selectRecyclePricePageByRegionIds" resultType="com.fjycxt.pojo.Vo.housingPrice.GetFjxqByIdVo">
+        SELECT h.id,h.year,h.month,h.price,h.change_rate,r.province,r.city,r.county,r.town
         FROM housing_price h
-        WHERE (h.deleted = 1
-        OR h.region_id IN
-        <foreach collection="regionIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>)
+        INNER JOIN base_region r ON h.region_id = r.id
+        WHERE 1=1 and h.deleted=1
+        <!-- 地区筛选条件 -->
+        <if test="dto.province != null and dto.province != ''">
+            AND r.province = #{dto.province}
+        </if>
+        <if test="dto.city != null and dto.city != ''">
+            AND r.city = #{dto.city}
+        </if>
+        <if test="dto.county != null and dto.county != ''">
+            AND r.county = #{dto.county}
+        </if>
+        <if test="dto.town != null and dto.town != ''">
+            AND r.town = #{dto.town}
+        </if>
+        <!-- 时间范围筛选 -->
         <if test="dto.startTime != null and dto.startTime != ''">
-            AND (h.year * 100 + h.month >=
+            AND (
+            h.year * 100 + h.month >=
             CAST(SUBSTRING(#{dto.startTime}, 1, 4) AS UNSIGNED) * 100 +
-            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED))
+            CAST(SUBSTRING(#{dto.startTime}, 6, 2) AS UNSIGNED)
+            )
         </if>
         <if test="dto.endTime != null and dto.endTime != ''">
-            AND (h.year * 100 + h.month &lt;=
+            AND (
+            h.year * 100 + h.month &lt;=
             CAST(SUBSTRING(#{dto.endTime}, 1, 4) AS UNSIGNED) * 100 +
-            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED))
+            CAST(SUBSTRING(#{dto.endTime}, 6, 2) AS UNSIGNED)
+            )
         </if>
-        ORDER BY region_id DESC
+        <!-- 排序 -->
+        ORDER BY r.province, r.city, r.county, r.town, h.year DESC, h.month DESC
     </select>
 
     <select id="selectPricePageByRegionIds" resultType="com.fjycxt.pojo.Do.HousingPriceDo">

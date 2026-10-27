@@ -92,7 +92,7 @@ public class HousingPriceController {
 
     @PostMapping("/recoverFjByIds")
     @Operation(summary = "批量恢复房价数据")
-    public Result<String> recoverFjByIds(@RequestBody @NotEmpty(message = "房价数据id不能为空") List<String> ids) {
+    public Result<String> recoverFjByIds(@RequestBody @NotEmpty(message = "请选择要恢复的数据") List<String> ids) {
         return housingPriceService.recoverFjByIds(ids);
     }
 
@@ -113,7 +113,7 @@ public class HousingPriceController {
     @Operation(summary = "获取回收站房价数据列表")
     public Result<Page<GetFjxqByIdVo>> getFjRecyclePageList(@Valid @RequestBody GetFjPageListDto dto) {
         PageParam pageParam = BeanCopyUtils.copy(dto, new PageParam());
-        return Result.success(housingPriceService.getFjRecyclePageList(pageParam, dto));
+        return Result.success(housingPriceMapper.selectRecyclePricePageByRegionIds(pageParam.build(), dto));
     }
 
     @GetMapping("/getFj")
