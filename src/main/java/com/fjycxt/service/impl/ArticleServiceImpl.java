@@ -67,7 +67,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         String title=dto.getTitle();
         Integer count=articleMapper.selectArticleIsExist(title,username);
@@ -93,7 +93,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
         String userId = article.getUserId();
@@ -116,7 +116,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
         String username = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
         // 批量查询文章
         List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
@@ -163,7 +163,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
         String userId = article.getUserId();
@@ -183,7 +183,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
         String username = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
         // 批量查询文章
         List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
@@ -221,7 +221,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
         String userId = article.getUserId();
@@ -253,7 +253,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId = (String) claims.get("id");
         String username = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
         // 批量查询文章（selectBatchIds 兼容旧版本）
         List<ArticleDo> articles = articleMapper.selectBatchIds(ids);
@@ -299,7 +299,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(dto.getId());
         String userId = article.getUserId();
@@ -386,7 +386,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
         article.setState("已发布");
@@ -403,7 +403,7 @@ public class ArticleServiceImpl implements ArticleService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String nowId= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
         article.setState("草稿");

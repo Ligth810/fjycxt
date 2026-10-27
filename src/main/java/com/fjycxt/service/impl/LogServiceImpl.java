@@ -21,9 +21,9 @@ public class LogServiceImpl implements LogService{
     @Override
     public Page<GetLogPageListVo> getLogPageList(GetLogPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long userTypeDm = (Long) claims.get("userTypeDm");
+        Integer userTypeDm = (Integer) claims.get("userTypeDm");
         String username = (String) claims.get("username");
         Page<GetLogPageListVo> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return logMapper.getLogPageList(page, dto, username, userTypeDm);
+        return logMapper.getLogPageList(page, dto, username, Long.valueOf(userTypeDm));
     }
 }

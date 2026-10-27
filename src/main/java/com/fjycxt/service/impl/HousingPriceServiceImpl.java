@@ -68,7 +68,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id= (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法添加");
@@ -98,7 +98,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -118,7 +118,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -135,7 +135,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -155,7 +155,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId = (String) claims.get("id");
         String adminUsername = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -174,7 +174,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId = (String) claims.get("id");
         String adminUsername = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -193,7 +193,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId = (String) claims.get("id");
         String adminUsername = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法删除");
@@ -211,7 +211,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId= (String) claims.get("id");
         String adminUsername= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm < 3) {
             return Result.error("您的权限不足，无法修改");

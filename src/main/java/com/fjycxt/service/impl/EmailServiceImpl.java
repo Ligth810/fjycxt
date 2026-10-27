@@ -105,7 +105,7 @@ public class EmailServiceImpl implements EmailService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
         String username= (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }
@@ -142,7 +142,7 @@ public class EmailServiceImpl implements EmailService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
         String username = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
             return Result.error("邮箱或验证码不能为空");
         }

@@ -315,7 +315,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> deleteUserByAdmin(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm != 3) {
@@ -334,7 +334,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> recoverUserByAdmin(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm != 3) {
@@ -351,7 +351,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> deleteUser(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         if (typeDm <=user.getUserTypeDm()) {
@@ -369,7 +369,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> deleteUsersByAdmin(List<String> ids) {
         // 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm != 3) {
             return Result.error("您没有权限");
@@ -396,7 +396,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> recoverUsersByAdmin(List<String> ids) {
         // 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         if (typeDm != 3) {
             return Result.error("您没有权限");
@@ -420,7 +420,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> deleteUsers(List<String> ids) {
         // 权限校验（管理员只能删比自己级别低的用户）
         Map<String, Object> claims = ThreadLocalUtil.get();
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
         // 批量查询用户
         List<UserDo> users = userMapper.selectBatchIds(ids);
@@ -455,7 +455,7 @@ public class UserServiceImpl implements UserService {
         // 从token中解析用户名
         Map<String,Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         // 查询用户
         LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
@@ -495,7 +495,7 @@ public class UserServiceImpl implements UserService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId = (String) claims.get("id");
         String adminUserName = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         if (typeDm < 3) {
             return Result.error("您没有权限");
         }
@@ -516,7 +516,7 @@ public class UserServiceImpl implements UserService {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String adminId = (String) claims.get("id");
         String adminUserName = (String) claims.get("username");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
@@ -536,7 +536,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> resetLoginFailure(String username) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id = (String) claims.get("id");
-        Long typeDm = (Long) claims.get("userTypeDm");
+        Integer typeDm = (Integer) claims.get("userTypeDm");
         String adminUsername = (String) claims.get("username");
 
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
@@ -628,7 +628,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> resetUserPassword(String username) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String id= (String) claims.get("id");
-        Long typeDmAdmin = (Long) claims.get("userTypeDm");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         String adminUsername = (String) claims.get("username");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDmAdmin);
         if (typeDmAdmin<2){
@@ -696,7 +696,7 @@ public class UserServiceImpl implements UserService {
         // 从token中解析用户名
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
-        Long typeDmAdmin = (Long) claims.get("userTypeDm");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
         if (user == null) {
             return Result.error("用户不存在");
@@ -730,7 +730,7 @@ public class UserServiceImpl implements UserService {
         // 从token中解析用户名
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username = (String) claims.get("username");
-        Long typeDmAdmin = (Long) claims.get("userTypeDm");
+        Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
         if (user == null) {
             return Result.error("用户不存在");
