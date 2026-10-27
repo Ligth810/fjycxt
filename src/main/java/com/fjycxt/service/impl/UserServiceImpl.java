@@ -148,7 +148,7 @@ public class UserServiceImpl implements UserService {
         claims.put("id", user.getId());
         claims.put("userTypeDm", user.getUserTypeDm());
         claims.put("username", user.getUsername());
-        String jwtToken = JwtUtil.generateToken("user",claims);
+        String jwtToken = JwtUtil.genToken(claims);
         UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
 
         // 将token存入Redis，设置过期时间12小时
@@ -200,7 +200,7 @@ public class UserServiceImpl implements UserService {
         claims.put("id", user.getId());
         claims.put("userTypeDm", user.getUserTypeDm());
         claims.put("username", user.getUsername());
-        String jwtToken = JwtUtil.generateToken("user",claims);
+        String jwtToken = JwtUtil.genToken(claims);
         UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
 
         // 将token存入Redis，设置过期时间12小时

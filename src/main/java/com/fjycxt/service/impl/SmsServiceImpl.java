@@ -146,7 +146,7 @@ public class SmsServiceImpl implements SmsService {
         claims.put("id", user.getId());
         claims.put("userTypeDm", user.getUserTypeDm());
         claims.put("username", user.getUsername());
-        String jwtToken = JwtUtil.generateToken("user",claims);
+        String jwtToken = JwtUtil.genToken(claims);
 
         // 查询用户类型名称
         UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());

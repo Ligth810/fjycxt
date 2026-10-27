@@ -48,6 +48,6 @@ public class PasswordLoginController {
     @PostMapping("/validateToken")
     @Operation(summary = "验证token")
     public Result<Boolean> validateToken(@RequestHeader("Authorization") String token) {
-        return Result.success(JwtUtil.validateToken(token));
+        return Result.success(JwtUtil.validateJwtToken(token));
     }
 }
