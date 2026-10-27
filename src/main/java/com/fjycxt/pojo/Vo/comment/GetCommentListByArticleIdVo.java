@@ -9,7 +9,7 @@ import java.io.Serializable;
 public class GetCommentListByArticleIdVo implements Serializable {
 
     @Schema(description = "评论id")
-    private String id;
+    private Long id;
 
     @Schema(description = "评论内容")
     private String content;

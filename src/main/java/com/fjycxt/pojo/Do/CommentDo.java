@@ -1,5 +1,7 @@
 package com.fjycxt.pojo.Do;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -16,10 +18,11 @@ import java.util.Date;
 public class CommentDo {
 
     @Schema(description = "id")
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     @Schema(description = "文章id")
-    private String articleId;
+    private Long articleId;
 
     @Schema(description = "评论内容")
     private String content;

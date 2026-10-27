@@ -21,5 +21,5 @@ public interface CommentService {
      * @param id
      * @return Result<String>
      */
-    Result<String> deleteComment(String id);
+    Result<String> deleteComment(Long id);
 }

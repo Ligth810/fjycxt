@@ -36,7 +36,6 @@ public class CommentServiceImpl implements CommentService {
         String userId = (String) claims.get("id");
         CommentDo comment = new CommentDo();
         BeanUtils.copyProperties(dto, comment);
-        comment.setId(UUID.randomUUID().toString());
         comment.setUserId(userId);
         comment.setUploadTime(new Date());
         commentMapper.insert(comment);
@@ -44,7 +43,7 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public Result<String> deleteComment(String id) {
+    public Result<String> deleteComment(Long id) {
         CommentDo comment = commentMapper.selectById(id);
         ArticleDo article = articleMapper.selectById(comment.getArticleId());
         Map<String, Object> claims = ThreadLocalUtil.get();

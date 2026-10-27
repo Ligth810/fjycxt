@@ -30,7 +30,7 @@ public class CommentController {
 
     @PostMapping("/deleteComment")
     @Operation(summary = "删除评论")
-    public Result<String> deleteComment(String id) {
+    public Result<String> deleteComment(Long id) {
         return commentService.deleteComment(id);
     }
 }

@@ -14,5 +14,5 @@ public class AddCommentDto implements Serializable {
     private String content;
 
     @Schema(description = "文章ID")
-    private String articleId;
+    private Long articleId;
 }
