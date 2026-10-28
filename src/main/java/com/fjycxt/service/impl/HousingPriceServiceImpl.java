@@ -213,7 +213,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
                     .map(o -> Long.valueOf(o.toString()))
                     .distinct()
                     .collect(Collectors.toList());
-            baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, regionIds).set(BaseRegionDo::getDeleted, 0L));
+            baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, regionIds).eq(BaseRegionDo::getDeleted, 1L).set(BaseRegionDo::getDeleted, 0L));
             // 记录日志
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "恢复房价" + "[" + ids + "]" + "房价";
             logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
