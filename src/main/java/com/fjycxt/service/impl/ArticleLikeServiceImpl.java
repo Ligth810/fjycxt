@@ -46,9 +46,11 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             articleLikeDo.setUpvote(1L);
             articleLikeDo.setCollect(0L);
             articleLikeMapper.insert(articleLikeDo);
-        } else {
+        } else if (myLikeDo.getUpvote() == 0L){
             myLikeDo.setUpvote(1L);
             articleLikeMapper.updateById(myLikeDo);
+        } else {
+            return Result.error("您已点赞该文章");
         }
         String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
         if (upvoteCountStr == null){
@@ -70,10 +72,12 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId)
                 .eq(ArticleLikeDo::getArticleId, articleId));
-        if (myLikeDo != null && myLikeDo.getCollect() == 1L){
+        if (myLikeDo == null || myLikeDo.getUpvote() == 0L){
+            return Result.error("您未点赞该文章");
+        } else if (myLikeDo.getUpvote() == 1L && myLikeDo.getCollect() == 1L){
             myLikeDo.setUpvote(0L);
             articleLikeMapper.updateById(myLikeDo);
-        } else if (myLikeDo != null && myLikeDo.getCollect() == 0L){
+        } else if (myLikeDo.getUpvote() == 1L && myLikeDo.getCollect() == 0L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
         String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
@@ -103,9 +107,11 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             articleLikeDo.setUpvote(0L);
             articleLikeDo.setCollect(1L);
             articleLikeMapper.insert(articleLikeDo);
-        } else {
+        } else if (myLikeDo.getCollect() == 0L){
             myLikeDo.setCollect(1L);
             articleLikeMapper.updateById(myLikeDo);
+        } else {
+            return Result.error("您已收藏该文章");
         }
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
         if (collectCountStr == null){
@@ -127,10 +133,12 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId)
                 .eq(ArticleLikeDo::getArticleId, articleId));
-        if (myLikeDo != null && myLikeDo.getUpvote() == 1L){
+        if (myLikeDo == null || myLikeDo.getCollect() == 0L){
+            return Result.error("您未收藏该文章");
+        } else if (myLikeDo.getUpvote() == 1L && myLikeDo.getCollect() == 1L){
             myLikeDo.setCollect(0L);
             articleLikeMapper.updateById(myLikeDo);
-        } else if (myLikeDo != null && myLikeDo.getUpvote() == 0L){
+        } else if (myLikeDo.getUpvote() == 0L && myLikeDo.getCollect() == 1L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
