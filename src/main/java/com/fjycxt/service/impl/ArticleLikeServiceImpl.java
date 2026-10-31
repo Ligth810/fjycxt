@@ -1,14 +1,17 @@
 package com.fjycxt.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import com.fjycxt.mapper.ArticleLikeMapper;
 import com.fjycxt.mapper.ArticleMapper;
+import com.fjycxt.mq.message.ArticleLikeMessage;
 import com.fjycxt.pojo.Do.ArticleDo;
 import com.fjycxt.pojo.Do.ArticleLikeDo;
 import com.fjycxt.service.ArticleLikeService;
 import jakarta.annotation.Resource;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import java.util.Map;
@@ -25,6 +28,9 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
 
     @Override
     public Result<String> upvoteArticle(Long articleId) {
@@ -44,17 +50,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             myLikeDo.setUpvote(1L);
             articleLikeMapper.updateById(myLikeDo);
         }
-        String upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-        if (upvoteCount == null){
+        String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+        if (upvoteCountStr == null){
             synchronized (this) {
-                upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-                if (upvoteCount != null){
-
-                }
                 ArticleDo article = articleMapper.selectById(articleId);
                 stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
             }
         }
+        Long newCount = stringRedisTemplate.opsForValue().increment("upvote:"+articleId);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:upvote", JSON.toJSONString(msg));
         return Result.success("点赞成功");
     }
 
@@ -71,6 +76,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else if (myLikeDo != null && myLikeDo.getCollect() == 0L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
+        String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+        if (upvoteCountStr == null){
+            synchronized (this) {
+                ArticleDo article = articleMapper.selectById(articleId);
+                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
+            }
+        }
+        Long newCount = stringRedisTemplate.opsForValue().decrement("upvote:"+articleId);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelUpvote", JSON.toJSONString(msg));
         return Result.success("取消点赞成功");
     }
 
@@ -92,6 +107,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             myLikeDo.setCollect(1L);
             articleLikeMapper.updateById(myLikeDo);
         }
+        String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+        if (collectCountStr == null){
+            synchronized (this) {
+                ArticleDo article = articleMapper.selectById(articleId);
+                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+            }
+        }
+        Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:collect", JSON.toJSONString(msg));
         return Result.success("收藏成功");
     }
 
@@ -108,6 +133,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else if (myLikeDo != null && myLikeDo.getUpvote() == 0L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
+        String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+        if (collectCountStr == null){
+            synchronized (this) {
+                ArticleDo article = articleMapper.selectById(articleId);
+                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+            }
+        }
+        Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(msg));
         return Result.success("取消收藏成功");
     }
 }
