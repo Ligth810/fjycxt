@@ -27,4 +27,13 @@ public class GetArticleTotalPageListVO implements Serializable {
 
     @Schema(description = "发布时间")
     private String uploadTime;
+
+    @Schema(description = "点赞数")
+    private Long upvoteCount;
+
+    @Schema(description = "收藏数")
+    private Long collectCount;
+
+    @Schema(description = "评论数")
+    private Long commentCount;
 }

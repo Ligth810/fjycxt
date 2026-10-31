@@ -42,6 +42,9 @@ public class SearchController {
 
     @PostMapping("/deleteSearchByIds")
     @Operation(summary = "删除菜单全部搜索词")
+    @Parameters({
+            @Parameter(name = "menu", description = "菜单", required = true)
+    })
     public Result<Void> deleteSearchByIds(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");
@@ -54,6 +57,9 @@ public class SearchController {
 
     @PostMapping("/getMySearchList")
     @Operation(summary = "获取菜单用户搜索词列表")
+    @Parameters({
+            @Parameter(name = "menu", description = "菜单", required = true)
+    })
     public Result<List<GetUserSearchVo>> getMySearchList(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String userId= (String) claims.get("id");

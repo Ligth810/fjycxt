@@ -29,6 +29,10 @@ spring:
           max-idle: 8
           min-idle: 0
 
+rocketmq:
+  # NameServer集群地址（必需）
+  name-server: 172.20.10.7:9876
+
 knife4j:
     enable: true
     production: true

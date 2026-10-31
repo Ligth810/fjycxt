@@ -49,4 +49,13 @@ public class ArticleDo {
 
     @Schema(description = "删除状态")
     private Long deleted;
+
+    @Schema(description = "点赞数")
+    private Long upvoteCount;
+
+    @Schema(description = "收藏数")
+    private Long collectCount;
+
+    @Schema(description = "评论数")
+    private Long commentCount;
 }

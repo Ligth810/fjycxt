@@ -2,6 +2,8 @@ package com.fjycxt.pojo.Vo.article;
 
 import java.io.Serializable;
 import java.util.List;
+
+import com.fjycxt.pojo.Vo.ArticleLike.ArticleLikeToXQVo;
 import com.fjycxt.pojo.Vo.comment.GetCommentListByArticleIdVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -18,8 +20,12 @@ public class GetArticleAndCommentVo implements Serializable {
     @Schema(description = "评论列表")
     private List<GetCommentListByArticleIdVo> commentList;
 
-    public GetArticleAndCommentVo(GetArticleVo article, List<GetCommentListByArticleIdVo> commentList) {
+    @Schema(description = "点赞详情")
+    private ArticleLikeToXQVo articleLikeToXQVo;
+
+    public GetArticleAndCommentVo(GetArticleVo article, List<GetCommentListByArticleIdVo> commentList, ArticleLikeToXQVo articleLikeToXQVo) {
         this.article = article;
         this.commentList = commentList;
+        this.articleLikeToXQVo = articleLikeToXQVo;
     }
 }

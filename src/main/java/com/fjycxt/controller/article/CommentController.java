@@ -4,6 +4,8 @@ import com.fjycxt.common.domain.Result;
 import com.fjycxt.pojo.Dto.comment.AddCommentDto;
 import com.fjycxt.service.CommentService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,9 @@ public class CommentController {
 
     @PostMapping("/deleteComment")
     @Operation(summary = "删除评论")
+    @Parameters({
+            @Parameter(name = "id", description = "评论ID", required = true)
+    })
     public Result<String> deleteComment(Long id) {
         return commentService.deleteComment(id);
     }

@@ -51,6 +51,24 @@ spring:
     suffix: .html # 模版后缀名 默认为ftl
     charset: UTF-8 # 文件编码
     template-loader-path: classpath:/templates/  # 存放模板的文件夹，以resource文件夹为相对路径
+rocketmq:
+  # ===== 生产者全局配置 =====
+  producer:
+    group: producer_group  # 生产者组名（同业务使用相同组）
+    send-message-timeout: 3000    # 发送超时(ms)
+    retry-times-when-send-failed: 2 # 发送失败重试次数
+    retryTimesWhenSendAsyncFailed: 2 # 异步发送失败重试次数
+    max-message-size: 4194304      # 最大消息大小(4MB)
+    #    access-key: ${ROCKETMQ_ACCESS_KEY} # ACL访问密钥
+    #    secret-key: ${ROCKETMQ_SECRET_KEY} # ACL安全密钥
+    compressMessageBodyThreshold: 4096     # 压缩消息阈值，默认4k(1024 * 4)
+    retryNextServer: false # 是否在内部发送失败时重试另一个broker，默认false
+    enable-msg-trace: true         # 开启消息轨迹追踪
+
+  # ===== 消费者全局配置 =====
+  consumer:
+    message-model: CLUSTERING     # 消费模式：集群/广播
+    pull-batch-size: 32           # 单次拉取消息数
 
 # MyBatis-Plus 配置
 mybatis-plus:

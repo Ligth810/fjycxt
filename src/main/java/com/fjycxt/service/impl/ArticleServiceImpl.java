@@ -14,6 +14,7 @@ import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.pojo.Dto.article.UpdateArticleDto;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Vo.ArticleLike.ArticleLikeToXQVo;
 import com.fjycxt.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
@@ -25,6 +26,7 @@ import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -58,6 +61,12 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Resource
     private UserTypeMapper userTypeMapper;
+
+    @Resource
+    private ArticleLikeMapper articleLikeMapper;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @Resource
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
@@ -415,29 +424,49 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public GetArticleAndCommentVo getArticleAndComment(Long articleId) {
-//        GetArticleAndCommentVo vo = new GetArticleAndCommentVo();
-//        ArticleDo article = articleMapper.selectById(articleId);
-//        // 查询用户
-//        UserDo user = userMapper.selectById(article.getUserId());
-//        GetArticleVo articleVo = new GetArticleVo();
-//        BeanUtils.copyProperties(article,articleVo);
-//        if (user.getName()!=null) {
-//            articleVo.setName(user.getName());
-//        }else {
-//            articleVo.setName("未知");
-//        }
-//        if (article.getUploadTime() != null) {
-//            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-//            articleVo.setUploadTime(sdf.format(article.getUploadTime()));
-//        }
-//        List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
-//        vo.setArticle(articleVo);
-//        vo.setCommentList(commentList);
-//        return vo;
         ArticleDo article = articleMapper.selectById(articleId);
         UserDo user = userMapper.selectById(article.getUserId());
         GetArticleVo articleVo = new GetArticleVo();
         BeanUtils.copyProperties(article,articleVo);
+        String upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+        if (upvoteCount==null) {
+            synchronized (this) {
+                upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+                if (upvoteCount !=null){
+                    articleVo.setUpvoteCount(Long.parseLong(upvoteCount));
+                }
+                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
+                articleVo.setUpvoteCount(article.getUpvoteCount());
+            }
+        } else {
+            articleVo.setUpvoteCount(Long.parseLong(upvoteCount));
+        }
+        String collectCount = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+        if (collectCount==null) {
+            synchronized (this) {
+                collectCount = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+                if (collectCount !=null){
+                    articleVo.setCollectCount(Long.parseLong(collectCount));
+                }
+                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+                articleVo.setCollectCount(article.getCollectCount());
+            }
+        } else {
+            articleVo.setCollectCount(Long.parseLong(collectCount));
+        }
+        String commentCount = stringRedisTemplate.opsForValue().get("comment:"+articleId);
+        if (commentCount==null) {
+            synchronized (this) {
+                commentCount = stringRedisTemplate.opsForValue().get("comment:"+articleId);
+                if (commentCount !=null){
+                    articleVo.setCommentCount(Long.parseLong(commentCount));
+                }
+                stringRedisTemplate.opsForValue().set("comment:"+articleId, String.valueOf(article.getCommentCount()),60, TimeUnit.SECONDS);
+                articleVo.setCommentCount(article.getCommentCount());
+            }
+        } else {
+            articleVo.setCommentCount(Long.parseLong(commentCount));
+        }
         if (user.getName()!=null) {
             articleVo.setName(user.getName());
         }else {
@@ -447,7 +476,21 @@ public class ArticleServiceImpl implements ArticleService {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             articleVo.setUploadTime(sdf.format(article.getUploadTime()));
         }
+
         List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
-        return new GetArticleAndCommentVo(articleVo,commentList);
+
+        ArticleLikeDo articleLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
+                .eq(ArticleLikeDo::getArticleId, articleId)
+                .eq(ArticleLikeDo::getUserId, user.getId()));
+        ArticleLikeToXQVo articleLikeToXQVo = new ArticleLikeToXQVo();
+        if (articleLikeDo!=null) {
+            articleLikeToXQVo.setIsUpvote(articleLikeDo.getUpvote());
+            articleLikeToXQVo.setIsCollect(articleLikeDo.getCollect());
+        } else {
+            articleLikeToXQVo.setIsUpvote(0L);
+            articleLikeToXQVo.setIsCollect(0L);
+        }
+
+        return new GetArticleAndCommentVo(articleVo,commentList,articleLikeToXQVo);
     }
 }
