@@ -29,9 +29,9 @@ public class UpvoteConsumer implements RocketMQListener<String> {
         try {
             ArticleLikeMessage msg = JSON.parseObject(message, ArticleLikeMessage.class);
             // 有并发覆盖风险：多条消息乱序到达时，旧值可能覆盖新值
-            // articleMapper.update(null, new LambdaUpdateWrapper<ArticleDo>()
-            //         .eq(ArticleDo::getId, msg.getArticleId())
-            //         .set(ArticleDo::getUpvoteCount, msg.getUpvoteCount()));
+//             articleMapper.update(null, new LambdaUpdateWrapper<ArticleDo>()
+//                     .eq(ArticleDo::getId, msg.getArticleId())
+//                     .set(ArticleDo::getUpvoteCount, msg.getNewCount()));
             articleMapper.update(new LambdaUpdateWrapper<ArticleDo>()
                     .eq(ArticleDo::getId, msg.getArticleId())
                     .setSql("upvote_count = upvote_count + 1"));

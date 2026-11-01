@@ -148,7 +148,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
                 stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
             }
         }
-        Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
+        Long newCount = stringRedisTemplate.opsForValue().decrement("collect:"+articleId);
         ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(msg));
         return Result.success("取消收藏成功");

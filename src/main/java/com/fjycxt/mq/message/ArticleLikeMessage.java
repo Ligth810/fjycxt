@@ -16,5 +16,5 @@ public class ArticleLikeMessage implements Serializable {
 
     private String userId;
 
-    private Long upvoteCount;
+    private Long newCount;
 }

@@ -31,7 +31,7 @@ public class CancelUpvoteConsumer implements RocketMQListener<String> {
             // 有并发覆盖风险：多条消息乱序到达时，旧值可能覆盖新值
             // articleMapper.update(null, new LambdaUpdateWrapper<ArticleDo>()
             //         .eq(ArticleDo::getId, msg.getArticleId())
-            //         .set(ArticleDo::getUpvoteCount, msg.getUpvoteCount()));
+            //         .set(ArticleDo::getUpvoteCount, msg.getNewCount()));
             articleMapper.update(new LambdaUpdateWrapper<ArticleDo>()
                     .eq(ArticleDo::getId, msg.getArticleId())
                     .setSql("upvote_count = upvote_count - 1"));
