@@ -422,7 +422,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public GetArticleAndCommentVo getArticleAndComment(Long articleId) {
         ArticleDo article = articleMapper.selectById(articleId);
-        UserDo user = userMapper.selectById(article.getUserId());
+        UserDo articleUser = userMapper.selectById(article.getUserId());
         GetArticleVo articleVo = new GetArticleVo();
         BeanUtils.copyProperties(article,articleVo);
         String upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
@@ -464,8 +464,8 @@ public class ArticleServiceImpl implements ArticleService {
         } else {
             articleVo.setCommentCount(Long.parseLong(commentCount));
         }
-        if (user.getName()!=null) {
-            articleVo.setName(user.getName());
+        if (articleUser.getName()!=null) {
+            articleVo.setName(articleUser.getName());
         }else {
             articleVo.setName("未知");
         }
@@ -476,9 +476,11 @@ public class ArticleServiceImpl implements ArticleService {
 
         List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
 
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String currentUserId = (String) claims.get("id");
         ArticleLikeDo articleLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getArticleId, articleId)
-                .eq(ArticleLikeDo::getUserId, user.getId()));
+                .eq(ArticleLikeDo::getUserId, currentUserId));
         ArticleLikeToXQVo articleLikeToXQVo = new ArticleLikeToXQVo();
         if (articleLikeDo!=null) {
             articleLikeToXQVo.setIsUpvote(articleLikeDo.getUpvote());
