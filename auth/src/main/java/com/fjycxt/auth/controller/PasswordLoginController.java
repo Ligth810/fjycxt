@@ -1,9 +1,9 @@
-package com.fjycxt.auth.controller.auth;
+package com.fjycxt.auth.controller;
 
+import com.fjycxt.auth.service.PasswordLoginService;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.JwtUtil;
 import com.fjycxt.user.pojo.Dto.PasswordLoginDto;
-import com.fjycxt.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,24 +19,24 @@ import org.springframework.web.bind.annotation.*;
 public class PasswordLoginController {
 
     @Autowired
-    private UserService userService;
+    private PasswordLoginService passwordLoginService;
 
     @PostMapping("/stream")
     @Operation(summary = "获取验证码")
     public void getLineCaptchaStream(HttpServletResponse response) {
-        userService.getLineCaptchaStream(response);
+        passwordLoginService.getLineCaptchaStream(response);
     }
 
     @PostMapping("/login")
     @Operation(summary = "用户登录")
     public Result<String> login(@Valid @RequestBody PasswordLoginDto dto) {
-        return userService.passwordLogin(dto);
+        return passwordLoginService.passwordLogin(dto);
     }
 
     @PostMapping("/simpleLogin")
     @Operation(summary = "用户登录（简单模式）")
     public Result<String> simpleLogin(String username, String password) {
-        return userService.simpleLogin(username, password);
+        return passwordLoginService.simpleLogin(username, password);
     }
 
     @PostMapping("/getTokenInfo")

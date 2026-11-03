@@ -1,9 +1,9 @@
-package com.fjycxt.auth.controller.auth;
+package com.fjycxt.auth.controller;
 
+import com.fjycxt.auth.service.SmsLoginService;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.comapi.pojo.Dto.sms.PhoneLoginDto;
 import com.fjycxt.comapi.pojo.Dto.sms.SendCodeDto;
-import com.fjycxt.comapi.service.SmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,17 +21,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class SmsLoginController {
 
     @Autowired
-    private SmsService smsService;
+    private SmsLoginService smsLoginService;
 
     @PostMapping("/sendCode")
     @Operation(summary = "发送验证码")
     public Result<String> sendVerificationCode(@Valid @RequestBody SendCodeDto dto) {
-        return smsService.sendCode(dto.getPhone());
+        return smsLoginService.sendCode(dto.getPhone());
     }
 
     @PostMapping("/login")
     @Operation(summary = "手机号登录")
     public Result<String> login(@Valid @RequestBody PhoneLoginDto dto) {
-        return smsService.login(dto);
+        return smsLoginService.login(dto);
     }
 }
