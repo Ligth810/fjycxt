@@ -2,6 +2,7 @@ package com.fjycxt.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import com.fjycxt.mapper.ArticleLikeMapper;
@@ -9,13 +10,18 @@ import com.fjycxt.mapper.ArticleMapper;
 import com.fjycxt.mq.message.ArticleLikeMessage;
 import com.fjycxt.pojo.Do.ArticleDo;
 import com.fjycxt.pojo.Do.ArticleLikeDo;
+import com.fjycxt.pojo.Dto.ArticleLike.GetLikeArticlePageListDto;
+import com.fjycxt.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.service.ArticleLikeService;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticleLikeServiceImpl implements ArticleLikeService {
@@ -152,5 +158,31 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(msg));
         return Result.success("取消收藏成功");
+    }
+
+    @Override
+    public Page<GetLikeArticlePageListVO> getLikeArticlePageList(GetLikeArticlePageListDto dto) {
+        Map<String, Object> claims = ThreadLocalUtil.get();
+        String userId = (String) claims.get("id");
+        List<ArticleLikeDo> articleLikeList = articleLikeMapper.selectList(new LambdaQueryWrapper<ArticleLikeDo>()
+                .eq(ArticleLikeDo::getUserId, userId));
+        List<Long> articleIdList = articleLikeList.stream().map(ArticleLikeDo::getArticleId).toList();
+        // articleId -> 点赞/收藏记录
+        Map<Long, ArticleLikeDo> likeMap = articleLikeList.stream()
+                .collect(Collectors.toMap(ArticleLikeDo::getArticleId, Function.identity(), (a, b) -> a));
+        Page<GetLikeArticlePageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        Page<GetLikeArticlePageListVO> result = articleMapper.getLikeArticlePageList(page, dto, articleIdList);
+
+        for (GetLikeArticlePageListVO vo : result.getRecords()) {
+            ArticleLikeDo like = likeMap.get(vo.getId());   // 用文章 id 去 Map 里查
+            if (like != null) {
+                vo.setIsUpvote(like.getUpvote());           // 有记录 → 用记录里的值
+                vo.setIsCollect(like.getCollect());
+            } else {
+                vo.setIsUpvote(0L);                         // 没记录 → 默认 0
+                vo.setIsCollect(0L);
+            }
+        }
+        return result;
     }
 }

@@ -1,6 +1,9 @@
 package com.fjycxt.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Dto.ArticleLike.GetLikeArticlePageListDto;
+import com.fjycxt.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 
 public interface ArticleLikeService {
 
@@ -39,4 +42,14 @@ public interface ArticleLikeService {
      * @return Result<String>
      */
     Result<String> cancelCollectArticle(Long articleId);
+
+
+    /**
+     * @description 获取个人喜欢的文章
+     * @author 黄家力
+     * @date 2026/11/3 21:44
+     * @param dto
+     * @return Page<GetLikeArticlePageListVO>
+     */
+    Page<GetLikeArticlePageListVO> getLikeArticlePageList(GetLikeArticlePageListDto dto);
 }

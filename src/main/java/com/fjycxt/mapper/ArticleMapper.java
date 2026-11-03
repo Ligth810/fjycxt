@@ -3,12 +3,16 @@ package com.fjycxt.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.pojo.Do.ArticleDo;
+import com.fjycxt.pojo.Dto.ArticleLike.GetLikeArticlePageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleTotalPageListDto;
 import com.fjycxt.pojo.Dto.article.GetArticleUserPageListDto;
+import com.fjycxt.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.pojo.Vo.article.GetArticleUserPageListVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 @Mapper
 public interface ArticleMapper extends BaseMapper<ArticleDo> {
@@ -56,4 +60,13 @@ public interface ArticleMapper extends BaseMapper<ArticleDo> {
      */
     @Select("select count(*) from article")
     Integer getArticleTotal();
+
+    /**
+     * @description 获取文章列表
+     * @author 黄家力
+     * @date 2026/1/3 下午2:46
+     * @param dto
+     * @return Page<GetLikeArticlePageListVO>
+     */
+    Page<GetLikeArticlePageListVO>  getLikeArticlePageList(Page<GetLikeArticlePageListVO> page, GetLikeArticlePageListDto dto, List<Long> articleIdList);
 }

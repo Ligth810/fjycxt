@@ -40,4 +40,24 @@
         </if>
         order by update_time desc
     </select>
+
+    <select id="getLikeArticlePageList" resultType="com.fjycxt.pojo.Vo.ArticleLike.GetLikeArticlePageListVO">
+        select a.*, u.name
+        from article a
+        inner join user u on a.user_id = u.id
+        where a.state = "已发布" and a.deleted=0
+        <if test="articleIdList != null and articleIdList.size() > 0">
+            and a.id in
+            <foreach collection="articleIdList" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="dto.keyword != null and dto.keyword != ''">
+            and (a.title like concat('%', #{dto.keyword}, '%')
+            or a.content like concat('%', #{dto.keyword}, '%')
+            or a.username like concat('%', #{dto.keyword}, '%')
+            or u.name like concat('%', #{dto.keyword}, '%'))
+        </if>
+        order by a.upload_time desc
+    </select>
 </mapper>

@@ -1,6 +1,9 @@
 package com.fjycxt.controller.article;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.domain.Result;
+import com.fjycxt.pojo.Dto.ArticleLike.GetLikeArticlePageListDto;
+import com.fjycxt.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.service.ArticleLikeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -11,6 +14,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,5 +61,11 @@ public class ArticleLikeController {
     })
     public Result<String> cancelCollectArticle(@Valid @NotNull(message = "文章ID不能为空") Long articleId) {
         return articleLikeService.cancelCollectArticle(articleId);
+    }
+
+    @PostMapping("/getLikeArticlePageList")
+    @Operation(summary = "获取个人喜欢的文章")
+    public Result<Page<GetLikeArticlePageListVO>> getLikeArticlePageList(@Valid @RequestBody GetLikeArticlePageListDto dto) {
+        return Result.success(articleLikeService.getLikeArticlePageList(dto));
     }
 }
