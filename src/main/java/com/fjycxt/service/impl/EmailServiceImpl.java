@@ -110,9 +110,7 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("邮箱或验证码不能为空");
         }
         // 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(UserDo::getEmail, email);
-        UserDo user1 = userMapper.selectOne(lambdaQueryWrapper);
+        UserDo user1 = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getEmail, email));
         if (user1 != null) {
             return Result.error("邮箱已与其他账号绑定");
         }

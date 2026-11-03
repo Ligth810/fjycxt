@@ -181,9 +181,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("账号已被锁定，请在" + expireTime + "秒后重试");
         }
         // 3. 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(UserDo::getUsername, username);
-        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, username));
         if(user == null){
             return Result.error("用户不存在");
         }
@@ -269,6 +267,7 @@ public class UserServiceImpl implements UserService {
         user.setId(uuid);
         user.setUserTypeName(userType.getTypeName());
         user.setUsername(dto.getUsername());
+        user.setName("用户"+DateUtils.dateTimeNow());
         user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
         user.setSex(2L);
         user.setCreateTime(now);

@@ -96,9 +96,7 @@ public class SmsServiceImpl implements SmsService {
     public Result<String> login(PhoneLoginDto dto) {
 
         // 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(UserDo::getPhone, dto.getPhone());
-        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getPhone, dto.getPhone()));
         if (user == null){
             return Result.error("该手机号尚未绑定账号");
         }
@@ -195,9 +193,7 @@ public class SmsServiceImpl implements SmsService {
         stringRedisTemplate.delete(key);
 
         // 6. 检查该手机号是否已被其他账号绑定
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(UserDo::getPhone, dto.getPhone());
-        UserDo existingUser = userMapper.selectOne(lambdaQueryWrapper);
+        UserDo existingUser = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getPhone, dto.getPhone()));
         if (existingUser != null) {
             return Result.error("该手机号已被其他账号绑定");
         }
