@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.api.mapper.LogMapper">
+
+    <select id="getLogPageList" resultType="com.fjycxt.api.pojo.Vo.log.GetLogPageListVo">
+        select * from event_log
+        where 1=1
+        <if test="username != null and username != ''">
+            <choose>
+                <when test="userTypeDm == 1">
+                    and username = #{username}
+                </when>
+                <when test="userTypeDm == 2">
+                    and (username = #{username} or user_type_dm = 1)
+                </when>
+            </choose>
+        </if>
+        <if test="dto.type != null and dto.type != ''">
+            and type=#{dto.type}
+        </if>
+        <if test="dto.keyword != null and dto.keyword != ''">
+            and (
+            username like concat('%', #{dto.keyword}, '%')
+            or user_type_name like concat('%', #{dto.keyword}, '%')
+            or event like concat('%', #{dto.keyword}, '%')
+            )
+        </if>
+        order by time desc
+    </select>
+
+    <select id="getMostPopularArea" resultType="com.fjycxt.api.pojo.Vo.log.MostPopularAreaVO">
+        WITH region_parts AS (
+            SELECT
+                -- 提取完整的地区信息
+                SUBSTRING_INDEX(
+                        SUBSTRING_INDEX(event, '[', -1),
+                        ']', 1
+                ) AS full_region
+            FROM event_log
+            WHERE type = 'predict'
+              AND event LIKE '%预测了%'
+              AND event LIKE '%[%]%'
+        ),
+             region_split AS (
+                 SELECT
+                     full_region,
+                     -- 拆分各个部分
+                     SUBSTRING_INDEX(full_region, '-', 1) AS province,
+                     SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 2), '-', -1) AS city,
+                     SUBSTRING_INDEX(SUBSTRING_INDEX(full_region, '-', 3), '-', -1) AS county,
+                     SUBSTRING_INDEX(full_region, '-', -1) AS town
+                 FROM region_parts
+                 WHERE full_region IS NOT NULL AND full_region != ''
+            )
+        SELECT
+            CASE
+                -- 如果有镇且不是"全部"，显示 市-县-镇
+                WHEN town != '' AND town != '全部' AND town IS NOT NULL
+                AND county != '' AND county IS NOT NULL
+                THEN CONCAT(city, '-', county, '-', town)
+            -- 如果有县且不是"全部"，显示 市-县
+            WHEN county != '' AND county != '全部' AND county IS NOT NULL
+                THEN CONCAT(city, '-', county)
+            -- 否则只显示市
+            ELSE city
+        END AS area,
+        COUNT(*) AS count
+    FROM region_split
+    WHERE city IS NOT NULL AND city != '' AND city != '全部'
+    GROUP BY area
+    ORDER BY count DESC
+    LIMIT 10
+    </select>
+</mapper>

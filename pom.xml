@@ -5,8 +5,15 @@
     <groupId>com.fjycxt</groupId>
     <artifactId>fjycxt</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
     <name>fjycxt</name>
     <description>fjycxt</description>
+    <modules>
+        <module>common</module>
+        <module>system</module>
+        <module>modules</module>
+        <module>auth</module>
+    </modules>
 
     <parent>
         <groupId>org.springframework.boot</groupId>

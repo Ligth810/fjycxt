@@ -1,0 +1,119 @@
+server:
+  ssl:
+    key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）
+    key-store-password: fjycxt # 证书生成时的密码
+    key-store-type: jks # 证书存储格式（与生成时的-storetype一致）
+    enabled: true # 是否启用SSL
+  netty:
+    connection-timeout: 30s # 连接超时时间
+    idle-timeout: 10m # 空闲连接最大存活时间
+  shutdown: graceful # 优雅关闭
+
+spring:
+  profiles:
+    active: @profiles.active@
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 3MB        # 单个文件最大大小
+      max-request-size: 30MB    # 整个请求最大大小
+
+  # 邮件配置
+  mail:
+    default-encoding: utf-8
+    # 协议服务器地址
+    host: smtp.qq.com
+    # SSL端口
+    port: 465
+    # 验证
+    auth: true
+    # 发送协议, 如果配置SSL端口，这里的发送协议改为 smtp
+    protocol: smtp
+    # 发送方，遵循RFC-822标准
+    from: 3398000671@qq.com
+    # 发送方的邮箱地址
+    username: 3398000671@qq.com
+    # 授权码 (非邮箱密码)
+    password: rkxkrkqiuexmchie
+    # 启用自定义邮件配置
+    enabled: true
+    # 使用 SSL安全连接
+    ssl-enable: true
+    # STARTTLS安全连接
+    starttls-enable: false
+    # 超时配置
+    timeout: 10000
+    connection-timeout: 10000
+  # HTML模板配置
+  freemarker:
+    cache: false # 缓存配置 开发阶段应该配置为false 因为经常会改
+    suffix: .html # 模版后缀名 默认为ftl
+    charset: UTF-8 # 文件编码
+    template-loader-path: classpath:/templates/  # 存放模板的文件夹，以resource文件夹为相对路径
+rocketmq:
+  # ===== 生产者全局配置 =====
+  producer:
+    group: producer_group  # 生产者组名（同业务使用相同组）
+    send-message-timeout: 3000    # 发送超时(ms)
+    retry-times-when-send-failed: 2 # 发送失败重试次数
+    retryTimesWhenSendAsyncFailed: 2 # 异步发送失败重试次数
+    max-message-size: 4194304      # 最大消息大小(4MB)
+    #    access-key: ${ROCKETMQ_ACCESS_KEY} # ACL访问密钥
+    #    secret-key: ${ROCKETMQ_SECRET_KEY} # ACL安全密钥
+    compressMessageBodyThreshold: 4096     # 压缩消息阈值，默认4k(1024 * 4)
+    retryNextServer: false # 是否在内部发送失败时重试另一个broker，默认false
+    enable-msg-trace: true         # 开启消息轨迹追踪
+
+  # ===== 消费者全局配置 =====
+  consumer:
+    message-model: CLUSTERING     # 消费模式：集群/广播
+    pull-batch-size: 32           # 单次拉取消息数
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapperPackage: com.fjycxt.**.mapper
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl  # 关闭 SQL日志，使用 p6spy 分析
+  global-config:
+    db-config:
+#      logic-delete-field: deleted # 全局逻辑删除字段名(deleted为实体类属性名称)
+#      logic-delete-value: 1 # 逻辑已删除值。可选，默认值为 1
+#      logic-not-delete-value: 0 # 逻辑未删除值。可选，默认值为 0
+      id-type: auto  # 主键策略
+
+# 日志配置
+logging:
+  level:
+    com.fjycxt.mapper: DEBUG
+
+aliyun:
+  accessKeyId: REMOVED_ACCESS_KEY_ID
+  accessKeySecret: REMOVED_ACCESS_KEY_SECRET
+
+#魔塔社区api
+#deepseek:
+#  api-key: ms-e9ff31bc-53c0-4ded-9643-dc6eedf50a4b
+#  base-url: https://api-inference.modelscope.cn/v1
+#  model: deepseek-ai/DeepSeek-V4-Pro
+#  chat-endpoint: /chat/completions
+#  max-tokens: 50000
+#  temperature: 0.7
+
+#deepseek官方api
+deepseek:
+  api-key: sk-211b96b42bb74392a17c9d506aac4480
+  base-url: https://api.deepseek.com/v1
+  model: deepseek-flash
+  chat-endpoint: /chat/completions
+  max-tokens: 50000
+  temperature: 0.7
+
+password:
+  context: "##password2026"
+
+tencendw:
+  key: JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4
+  url: https://apis.map.qq.com/ws/location/v1/ip
