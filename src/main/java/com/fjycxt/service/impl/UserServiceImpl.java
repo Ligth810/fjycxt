@@ -131,9 +131,7 @@ public class UserServiceImpl implements UserService {
         stringRedisTemplate.delete("captcha:" + dto.getCaptchaKey());
 
         // 3. 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(UserDo::getUsername, dto.getUsername());
-        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
+        UserDo user = userMapper.selectOne(new LambdaQueryWrapper<UserDo>().eq(UserDo::getUsername, dto.getUsername()));
         if(user == null){
             return Result.error("用户不存在");
         }
@@ -167,7 +165,7 @@ public class UserServiceImpl implements UserService {
         userMapper.updateById(user);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + dto.getUsername() + "登录系统";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
-        return Result.success("登录成功",jwtToken);
+        return Result.success(user.getName()+",欢迎登录房价预测系统",jwtToken);
     }
 
     @Override
@@ -219,7 +217,7 @@ public class UserServiceImpl implements UserService {
         userMapper.updateById(user);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username + "登录系统";
         logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
-        return Result.success("登录成功",jwtToken);
+        return Result.success(user.getName()+",欢迎登录房价预测系统",jwtToken);
     }
 
     @Override

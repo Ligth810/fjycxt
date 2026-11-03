@@ -161,7 +161,7 @@ public class SmsServiceImpl implements SmsService {
 
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + user.getUsername() + "使用手机号登录系统";
         logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
-        return Result.success("登录成功", jwtToken);
+        return Result.success(user.getName()+",欢迎登录房价预测系统",jwtToken);
     }
 
     @Override
