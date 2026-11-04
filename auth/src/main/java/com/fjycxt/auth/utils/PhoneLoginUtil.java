@@ -1,4 +1,4 @@
-package com.fjycxt.user.utils;
+package com.fjycxt.auth.utils;
 
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.enums.LogRateEnum;

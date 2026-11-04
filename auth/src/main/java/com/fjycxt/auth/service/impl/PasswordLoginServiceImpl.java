@@ -1,6 +1,5 @@
 package com.fjycxt.auth.service.impl;
 
-
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -15,7 +14,7 @@ import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.Do.UserDo;
 import com.fjycxt.user.pojo.Do.UserTypeDo;
 import com.fjycxt.user.pojo.Dto.PasswordLoginDto;
-import com.fjycxt.user.utils.PasswordLoginUtil;
+import com.fjycxt.auth.utils.PasswordLoginUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mindrot.jbcrypt.BCrypt;

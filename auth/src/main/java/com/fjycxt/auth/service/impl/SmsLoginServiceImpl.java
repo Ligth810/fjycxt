@@ -4,6 +4,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.auth.service.SmsLoginService;
+import com.fjycxt.auth.utils.PhoneLoginUtil;
 import com.fjycxt.comapi.pojo.Dto.sms.PhoneLoginDto;
 import com.fjycxt.common.domain.Result;
 import com.fjycxt.common.enums.LogRateEnum;
@@ -50,7 +51,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
     private AliyunSmsHelper aliyunSmsHelper;
 
     @Resource
-    private com.fjycxt.user.utils.PhoneLoginUtil phoneLoginUtil;
+    private PhoneLoginUtil phoneLoginUtil;
 
     @Override
     public Result<String> sendCode(String phone) {
