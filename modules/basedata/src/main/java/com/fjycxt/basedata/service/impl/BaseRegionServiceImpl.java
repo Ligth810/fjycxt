@@ -30,7 +30,6 @@ import com.fjycxt.basedata.service.BaseRegionService;
 import com.fjycxt.user.mapper.UserMapper;
 import com.fjycxt.user.pojo.Do.UserDo;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,7 +53,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Resource
     private HousingPriceMapper housingPriceMapper;
 
-    @Autowired
+    @Resource
     private StringRedisTemplate stringRedisTemplate;
 
     @Override

@@ -2,6 +2,7 @@ package com.fjycxt.common.enums;
 
 public enum RedisEnum {
 
+    LOCATION("location"),
     REGION_TREE_ALL("region:tree:all");
 
     private String key;

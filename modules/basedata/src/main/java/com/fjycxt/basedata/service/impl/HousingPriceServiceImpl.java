@@ -1,20 +1,24 @@
 package com.fjycxt.basedata.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fjycxt.basedata.pojo.Do.BaseRegionDo;
 import com.fjycxt.basedata.pojo.Do.HousingPriceDo;
 import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.enums.RedisEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.tencentDW.TencentDWEnum;
 import com.fjycxt.common.tencentDW.TencentDWProperties;
 import com.fjycxt.common.utils.DateUtils;
 import com.fjycxt.basedata.mapper.BaseRegionMapper;
 import com.fjycxt.basedata.mapper.HousingPriceMapper;
+import com.fjycxt.common.utils.JsonUtils;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.Do.*;
 import com.fjycxt.basedata.pojo.Dto.housingPrice.*;
@@ -28,6 +32,8 @@ import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +41,12 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @Transactional
 public class HousingPriceServiceImpl implements HousingPriceService {
@@ -65,6 +74,9 @@ public class HousingPriceServiceImpl implements HousingPriceService {
 
     @Resource
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Result<String> addFj(AddFjDto dto) {
@@ -367,36 +379,47 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Override
     public Result<TencentDWFWVo> getLocation() {
         try {
-            // 构建请求URL
-            String url = UriComponentsBuilder.fromUriString(tencentDWProperties.getUrl())
-                    .queryParam("key", tencentDWProperties.getKey())
-                    .queryParam("output", "json")
-                    .build()
-                    .toUriString();
+            Map<String, Object> claims = ThreadLocalUtil.get();
+            String userId= (String) claims.get("id");
+            // 从Redis中获取定位信息
+            String cachedLocation = stringRedisTemplate.opsForValue().get(RedisEnum.LOCATION.getKey()+userId);
+            if (StringUtils.isNotBlank(cachedLocation)) {
+                TencentDWFWVo adInfo = JSON.parseObject(cachedLocation, TencentDWFWVo.class);
+                return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+            } else {
+                // 构建请求URL
+                String url = UriComponentsBuilder.fromUriString(tencentDWProperties.getUrl())
+                        .queryParam("key", tencentDWProperties.getKey())
+                        .queryParam("output", "json")
+                        .build()
+                        .toUriString();
 
-            // 获取响应
-            String responseBody = webClient.get()
-                    .uri(url)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .block();  // 阻塞直到拿到结果
+                // 获取响应
+                String responseBody = webClient.get()
+                        .uri(url)
+                        .retrieve()
+                        .bodyToMono(String.class)
+                        .block();  // 阻塞直到拿到结果
 
-            JsonNode rootNode = objectMapper.readTree(responseBody);
-            JsonNode resultNode = rootNode.path("result");
+                JsonNode rootNode = objectMapper.readTree(responseBody);
+                JsonNode resultNode = rootNode.path("result");
 
-            // 提取各节点
-            String ipNode = resultNode.get("ip").asText();
-            JsonNode adInfoNode = resultNode.path("ad_info");
-            JsonNode locationNode = resultNode.path("location");
+                // 提取各节点
+                String ipNode = resultNode.get("ip").asText();
+                JsonNode adInfoNode = resultNode.path("ad_info");
+                JsonNode locationNode = resultNode.path("location");
 
-            // 方式1：先映射ad_info，再补充其他字段
-            TencentDWFWVo adInfo = objectMapper.treeToValue(adInfoNode, TencentDWFWVo.class);
-            adInfo.setIp(ipNode);
-            adInfo.setLat(locationNode.path("lat").asDouble());
-            adInfo.setLng(locationNode.path("lng").asDouble());
-            return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+                // 方式1：先映射ad_info，再补充其他字段
+                TencentDWFWVo adInfo = objectMapper.treeToValue(adInfoNode, TencentDWFWVo.class);
+                adInfo.setIp(ipNode);
+                adInfo.setLat(locationNode.path("lat").asDouble());
+                adInfo.setLng(locationNode.path("lng").asDouble());
+                stringRedisTemplate.opsForValue().set(RedisEnum.LOCATION.getKey()+userId, JSON.toJSONString(adInfo), Duration.ofHours(1));
+                return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+            }
         }
         catch (Exception e) {
+            log.error("getLocation 失败", e);
             return Result.error(TencentDWEnum.IPDW_ERROR.getMsg());
         }
     }
