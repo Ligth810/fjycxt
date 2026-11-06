@@ -420,7 +420,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         }
         catch (Exception e) {
             log.error("getLocation 失败", e);
-            return Result.error(TencentDWEnum.IPDW_ERROR.getMsg());
+            return Result.error(TencentDWEnum.IPDW_ERROR.getMsg(),e.getMessage());
         }
     }
 }

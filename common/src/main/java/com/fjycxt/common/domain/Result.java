@@ -35,4 +35,8 @@ public class Result<T>{
     public static <E> Result<E> error(String message,E data) {
         return new Result(1, message, data);
     }
+
+    public static <E> Result<E> error(String message,String data) {
+        return new Result(1, message, data);
+    }
 }
