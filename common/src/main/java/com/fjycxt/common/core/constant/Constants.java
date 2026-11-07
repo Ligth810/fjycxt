@@ -1,4 +1,4 @@
-package com.fjycxt.common.file;
+package com.fjycxt.common.core.constant;
 
 /**
  * 通用常量信息

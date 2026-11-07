@@ -1,4 +1,4 @@
-package com.fjycxt.common.core.utils;
+package com.fjycxt.common.core.constant;
 
 import cn.hutool.core.lang.RegexPool;
 

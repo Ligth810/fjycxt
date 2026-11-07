@@ -7,7 +7,7 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.file.FileUtils;
-import com.fjycxt.common.file.ServletUtils;
+import com.fjycxt.common.core.utils.ServletUtils;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.common.core.utils.BeanCopyUtils;
 import com.fjycxt.common.core.domain.Result;

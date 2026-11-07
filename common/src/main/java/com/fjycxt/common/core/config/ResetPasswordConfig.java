@@ -1,4 +1,4 @@
-package com.fjycxt.common.core.utils;
+package com.fjycxt.common.core.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

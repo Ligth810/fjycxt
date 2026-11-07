@@ -11,7 +11,7 @@ import com.fjycxt.api.pojo.Do.CommentDo;
 import com.fjycxt.api.pojo.Do.SearchDo;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.utils.DateUtils;
-import com.fjycxt.common.core.utils.ResetPasswordConfig;
+import com.fjycxt.common.core.config.ResetPasswordConfig;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.SearchEnum;
