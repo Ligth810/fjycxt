@@ -17,6 +17,10 @@ server:
       min-spare: 100
 
 spring:
+  threads:
+    # 开启虚拟线程 仅jdk21可用
+    virtual:
+      enabled: true
   profiles:
     active: @profiles.active@
 
@@ -90,6 +94,16 @@ mybatis-plus:
 #      logic-delete-value: 1 # 逻辑已删除值。可选，默认值为 1
 #      logic-not-delete-value: 0 # 逻辑未删除值。可选，默认值为 0
       id-type: auto  # 主键策略
+
+# 全局线程池相关配置
+# 如使用JDK21请直接使用虚拟线程 不要开启此配置
+thread-pool:
+  # 是否开启线程池
+  enabled: false
+  # 队列最大长度
+  queueCapacity: 128
+  # 线程池维护线程所允许的空闲时间
+  keepAliveSeconds: 300
 
 # 日志配置
 logging:

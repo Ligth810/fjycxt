@@ -20,11 +20,11 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -44,8 +44,8 @@ public class SmsLoginServiceImpl implements SmsLoginService {
     @Resource
     private LogUtils logUtils;
 
-    @Resource
-    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource(name = "taskExecutor")
+    private Executor taskExecutor;
 
     @Resource
     private AliyunSmsHelper aliyunSmsHelper;
@@ -71,7 +71,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
         String codeKey = SmsEnum.PREFIX_VERIFICATION_CODE.getMsg() + phone;
         stringRedisTemplate.delete(codeKey);
         // 4. 异步发送短信
-        threadPoolTaskExecutor.submit(() -> {
+        taskExecutor.execute(() -> {
             String signName = "速通互联验证码";
             String templateCode = "100001";
             String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);

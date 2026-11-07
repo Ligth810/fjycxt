@@ -22,11 +22,11 @@ import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.Map;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -42,8 +42,8 @@ public class EmailServiceImpl implements EmailService {
     @Resource
     private LogUtils logUtils;
 
-    @Resource
-    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource(name = "taskExecutor")
+    private Executor taskExecutor;
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
@@ -58,7 +58,7 @@ public class EmailServiceImpl implements EmailService {
             return Result.error("发送过于频繁，请稍后再试");
         }
         // 生成验证码
-        threadPoolTaskExecutor.submit(() -> {
+        taskExecutor.execute(() -> {
             String code = RandomUtil.randomNumbers(6);
             // 构建邮件内容
             String emailContent = MailUtil.buildEmailContent(code, businessType);

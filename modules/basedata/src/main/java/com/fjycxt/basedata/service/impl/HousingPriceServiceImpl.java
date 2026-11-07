@@ -33,7 +33,6 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -42,6 +41,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
@@ -71,8 +71,8 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Resource
     private BaseRegionMapper baseRegionMapper;
 
-    @Resource
-    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource(name = "taskExecutor")
+    private Executor taskExecutor;
 
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
@@ -217,7 +217,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             return Result.error("您的权限不足，无法删除");
         }
         housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 0L));
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             List<Long> regionIds = housingPriceMapper.selectObjs(new LambdaQueryWrapper<HousingPriceDo>().select(HousingPriceDo::getRegionId).in(HousingPriceDo::getId, ids))
                     .stream()
                     .filter(Objects::nonNull)

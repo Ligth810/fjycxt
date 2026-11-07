@@ -37,12 +37,12 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -75,8 +75,8 @@ public class ArticleServiceImpl implements ArticleService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
-    @Resource
-    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource(name = "taskExecutor")
+    private Executor taskExecutor;
 
     @Override
     public Result<String> addArticle(AddArticleDto dto) {
@@ -245,7 +245,7 @@ public class ArticleServiceImpl implements ArticleService {
             return Result.error("您没有删除权限");
         }
         articleMapper.deleteById(id);
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             try {
                 String coverImg = article.getCoverImg();
                 if (coverImg != null && !coverImg.isEmpty()) {
@@ -286,7 +286,7 @@ public class ArticleServiceImpl implements ArticleService {
         // 批量删除文章
         articleMapper.deleteBatchIds(ids);
         // 异步删除 OSS 上的封面图片
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             for (ArticleDo article : articles) {
                 try {
                     String coverImg = article.getCoverImg();

@@ -30,12 +30,12 @@ import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 @Service
@@ -66,8 +66,8 @@ public class UserServiceImpl implements UserService {
     @Resource
     private ResetPasswordConfig resetPasswordConfig;
 
-    @Resource
-    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource(name = "taskExecutor")
+    private Executor taskExecutor;
 
     @Override
     public Page<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
@@ -179,7 +179,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
             logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
@@ -573,7 +573,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("验证码错误");
         }
         stringRedisTemplate.delete("captcha:" + captchaKey);
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
             logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
@@ -607,7 +607,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("验证码错误");
         }
         stringRedisTemplate.delete(key);
-        threadPoolTaskExecutor.execute(() -> {
+        taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
             logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
