@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.api.pojo.Dto.ArticleLike.GetLikeArticlePageListDto;
 import com.fjycxt.api.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.article.service.ArticleLikeService;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;

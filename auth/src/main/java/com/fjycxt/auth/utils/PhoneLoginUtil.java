@@ -1,7 +1,7 @@
 package com.fjycxt.auth.utils;
 
-import com.fjycxt.common.domain.Result;
-import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.Do.UserDo;

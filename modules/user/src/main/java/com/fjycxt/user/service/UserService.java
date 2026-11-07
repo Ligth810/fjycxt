@@ -3,7 +3,7 @@ package com.fjycxt.user.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import com.fjycxt.user.pojo.Dto.*;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.user.pojo.Vo.GetUserListVo;
 import com.fjycxt.user.pojo.Vo.UserInfoByUsernameVo;
 import com.fjycxt.user.pojo.Vo.UserInfoVo;

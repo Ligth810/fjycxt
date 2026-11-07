@@ -5,7 +5,7 @@ import com.fjycxt.api.mapper.LogMapper;
 import com.fjycxt.api.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.api.pojo.Vo.log.GetLogPageListVo;
 import com.fjycxt.comapi.service.LogService;
-import com.fjycxt.common.utils.ThreadLocalUtil;
+import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

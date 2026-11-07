@@ -3,7 +3,7 @@ package com.fjycxt.comapi.controller;
 import com.fjycxt.comapi.pojo.Dto.sms.BindPhoneDto;
 import com.fjycxt.comapi.pojo.Dto.sms.PhoneResetPasswordDto;
 import com.fjycxt.comapi.pojo.Dto.sms.UnbindPhoneDto;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.comapi.service.SmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -1,8 +1,8 @@
 package com.fjycxt.article.service.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.fjycxt.common.domain.Result;
-import com.fjycxt.common.utils.ThreadLocalUtil;
+import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.api.mapper.ArticleMapper;
 import com.fjycxt.api.mapper.CommentMapper;
 import com.fjycxt.article.mq.message.ArticleLikeMessage;

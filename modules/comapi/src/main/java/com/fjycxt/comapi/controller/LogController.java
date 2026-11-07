@@ -1,7 +1,7 @@
 package com.fjycxt.comapi.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.api.mapper.LogMapper;
 import com.fjycxt.api.pojo.Dto.log.GetLogPageListDto;
 import com.fjycxt.api.pojo.Vo.log.GetLogPageListVo;

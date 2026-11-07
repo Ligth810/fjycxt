@@ -6,7 +6,7 @@ import com.fjycxt.api.pojo.Dto.article.GetArticleUserPageListDto;
 import com.fjycxt.api.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.api.pojo.Dto.article.AddArticleDto;
 import com.fjycxt.api.pojo.Dto.article.UpdateArticleDto;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.api.pojo.Vo.article.GetArticleTotalPageListVO;
 import com.fjycxt.api.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.api.pojo.Vo.article.GetArticleVo;

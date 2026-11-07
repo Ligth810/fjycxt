@@ -12,7 +12,7 @@ import com.fjycxt.api.pojo.Vo.article.GetArticleAndCommentVo;
 import com.fjycxt.api.pojo.Vo.article.GetArticleUserPageListVO;
 import com.fjycxt.api.pojo.Vo.article.GetArticleVo;
 import com.fjycxt.article.service.ArticleService;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;

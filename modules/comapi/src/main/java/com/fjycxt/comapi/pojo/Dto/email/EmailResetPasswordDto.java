@@ -1,6 +1,6 @@
 package com.fjycxt.comapi.pojo.Dto.email;
 
-import com.fjycxt.common.utils.RegexConstants;
+import com.fjycxt.common.core.utils.RegexConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

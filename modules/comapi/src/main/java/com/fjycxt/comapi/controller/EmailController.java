@@ -1,6 +1,6 @@
 package com.fjycxt.comapi.controller;
 
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.comapi.pojo.Dto.email.EmailCodeRequest;
 import com.fjycxt.comapi.pojo.Dto.email.EmailResetPasswordDto;
 import com.fjycxt.comapi.service.EmailService;

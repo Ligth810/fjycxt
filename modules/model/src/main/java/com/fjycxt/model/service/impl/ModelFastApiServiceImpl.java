@@ -1,7 +1,7 @@
 package com.fjycxt.model.service.impl;
 
-import com.fjycxt.common.enums.LogRateEnum;
-import com.fjycxt.common.utils.DateUtils;
+import com.fjycxt.common.core.enums.LogRateEnum;
+import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.model.pojo.Dto.CrawlerDto;
 import com.fjycxt.model.pojo.Dto.PredictDto;
 import com.fjycxt.model.pojo.Dto.RealAndPredictDto;
@@ -12,7 +12,7 @@ import com.fjycxt.model.pojo.Vo.ModelMetricsVo;
 import com.fjycxt.model.pojo.Vo.PredictVo;
 import com.fjycxt.model.service.ModelFastApiService;
 import com.fjycxt.api.utils.LogUtils;
-import com.fjycxt.common.utils.ThreadLocalUtil;
+import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.Do.UserTypeDo;
 import jakarta.annotation.Resource;

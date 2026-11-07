@@ -1,9 +1,9 @@
 package com.fjycxt.system.interceptor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fjycxt.common.utils.JwtUtil;
-import com.fjycxt.common.utils.ThreadLocalUtil;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.utils.JwtUtil;
+import com.fjycxt.common.core.utils.ThreadLocalUtil;
+import com.fjycxt.common.core.domain.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;

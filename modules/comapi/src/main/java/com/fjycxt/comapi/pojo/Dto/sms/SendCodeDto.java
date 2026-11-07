@@ -1,6 +1,6 @@
 package com.fjycxt.comapi.pojo.Dto.sms;
 
-import com.fjycxt.common.utils.RegexConstants;
+import com.fjycxt.common.core.utils.RegexConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

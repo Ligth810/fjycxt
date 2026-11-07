@@ -2,7 +2,7 @@ package com.fjycxt.api.utils;
 
 import com.fjycxt.api.mapper.LogMapper;
 import com.fjycxt.api.pojo.Do.LogDo;
-import com.fjycxt.common.enums.LogRateEnum;
+import com.fjycxt.common.core.enums.LogRateEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import java.util.Date;

@@ -1,7 +1,7 @@
 package com.fjycxt.comapi.service.impl;
 
 import com.fjycxt.common.deepseek.DeepSeekConfig;
-import com.fjycxt.common.enums.AiEnum;
+import com.fjycxt.common.core.enums.AiEnum;
 import com.fjycxt.comapi.pojo.Dto.deepseek.DeepSeekRequest;
 import com.fjycxt.comapi.pojo.Vo.deepseek.DeepSeekResponse;
 import com.fjycxt.comapi.service.AIService;

@@ -1,7 +1,7 @@
 package com.fjycxt.basedata.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.basedata.pojo.Dto.baseRegion.AddRegionDto;
 import com.fjycxt.basedata.pojo.Dto.baseRegion.GetRegionInfoDto;

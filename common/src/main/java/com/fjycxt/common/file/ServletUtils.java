@@ -2,7 +2,7 @@ package com.fjycxt.common.file;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.http.HttpStatus;
-import com.fjycxt.common.utils.StringUtils;
+import com.fjycxt.common.core.utils.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;

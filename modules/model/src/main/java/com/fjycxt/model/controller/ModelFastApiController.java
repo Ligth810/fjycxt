@@ -10,7 +10,7 @@ import com.fjycxt.common.file.ServletUtils;
 import com.fjycxt.model.pojo.Dto.CrawlerDto;
 import com.fjycxt.model.pojo.Dto.ExportCrawlerDataDto;
 import com.fjycxt.model.pojo.Dto.PredictDto;
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.model.pojo.Dto.RealAndPredictDto;
 import com.fjycxt.model.pojo.Vo.CrawlerVo;
 import com.fjycxt.model.pojo.Vo.ModelDetailsVo;

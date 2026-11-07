@@ -4,10 +4,17 @@ server:
     key-store-password: fjycxt # 证书生成时的密码
     key-store-type: jks # 证书存储格式（与生成时的-storetype一致）
     enabled: true # 是否启用SSL
-  netty:
-    connection-timeout: 30s # 连接超时时间
-    idle-timeout: 10m # 空闲连接最大存活时间
   shutdown: graceful # 优雅关闭
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
 
 spring:
   profiles:

@@ -1,6 +1,6 @@
 package com.fjycxt.system.exception;
 
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;

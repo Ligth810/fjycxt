@@ -1,8 +1,8 @@
 package com.fjycxt.comapi.controller;
 
 import com.aliyun.oss.model.OSSObjectSummary;
-import com.fjycxt.common.domain.Result;
-import com.fjycxt.common.utils.AliOssUtil;
+import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.utils.AliOssUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;

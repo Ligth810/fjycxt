@@ -1,6 +1,6 @@
 package com.fjycxt.auth.service;
 
-import com.fjycxt.common.domain.Result;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.user.pojo.Dto.PasswordLoginDto;
 import jakarta.servlet.http.HttpServletResponse;
 
