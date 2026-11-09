@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-本项目是一个集成机器学习预测模型与大语言模型智能分析的城市房价管理系统。采用前后端分离架构，后端基于 Spring Boot 3 构建，集成 XGBoost 与 ARIMA 混合模型进行房价趋势预测，并通过 DeepSeek 大模型提供智能分析解读。系统引入 RocketMQ 消息队列实现点赞/评论/收藏等高频操作的异步解耦，支持 HTTPS 安全传输、省/市/县/镇四级行政区划的房价数据管理、多维度统计分析、用户权限分级管理、社区文章点赞收藏评论等完整功能。
+本项目是一个集成机器学习预测模型与大语言模型智能分析的城市房价管理系统。系统采用前后端分离架构，本仓库提供后端服务；后端基于 Spring Boot 3.5.16 和 Java 21 构建，采用 Maven 多模块组织，集成 XGBoost 与 ARIMA 混合模型进行房价趋势预测，并通过 DeepSeek 大模型提供智能分析解读。系统引入 RocketMQ 消息队列实现点赞、评论和收藏操作的异步解耦，支持 HTTPS 安全传输、省/市/县/镇四级行政区划的房价数据管理、多维度统计分析、用户权限分级管理以及社区文章互动等功能。
 
 ## 核心功能
 
@@ -17,17 +17,16 @@
 ### 2. 房价预测分析
 - 基于 XGBoost + ARIMA 混合模型的房价预测
 - 支持预测未来 1~24 个月的房价走势
-- Python FastAPI 独立预测服务，通过 HTTP 接口调用
-- 爬虫服务实时采集最新房价数据
+- Python FastAPI 独立预测服务，通过 HTTP 接口调用（服务代码不在本仓库内）
+- 爬虫接口按行政区划和时间范围采集房价数据
 - 预测期限下拉框动态配置
+- 支持模型评估指标和预测明细查询
 
 ### 3. AI 智能对话分析
 - 集成 DeepSeek 大模型
 - 支持流式对话（SSE Server-Sent Events）实时输出
-- 支持 JSON 格式结构化响应
-- 支持 Markdown 格式响应
-- 内置房地产分析师系统提示词，自动结合历史数据与政策进行分析
-- 自动评估预测准确率，给出风险提示与投资建议
+- 支持普通 JSON 响应和 Markdown 响应
+- 流式接口内置房地产分析师提示词，要求结合历史数据和市场环境给出风险提示与投资建议
 
 ### 4. 统计分析可视化
 - 房价最高地区排行榜
@@ -89,11 +88,11 @@
 | 分类       | 技术                      | 版本         |
 | ---------- | ------------------------- | ------------ |
 | 语言       | Java                      | 21           |
-| 核心框架   | Spring Boot               | 3.5.7        |
+| 核心框架   | Spring Boot               | 3.5.16       |
 | ORM 框架   | MyBatis Plus              | 3.5.5        |
 | 数据库     | MySQL                     | 8.0+         |
 | 缓存中间件 | Redis                     | 6.0+         |
-| 消息队列   | RocketMQ                  | 2.3.6        |
+| 消息队列   | RocketMQ Spring Starter   | 2.3.6        |
 | 身份认证   | JWT (auth0 java-jwt)      | 4.4.0        |
 | 身份认证   | JJWT (io.jsonwebtoken)    | 0.12.3       |
 | 连接池     | HikariCP                  | Spring Boot 内置 |
@@ -130,191 +129,70 @@
 
 ## 项目结构
 
-```
-src/main/java/com/fjycxt/
-├── FjycxtApplication.java                # Spring Boot 启动入口类
-│
-├── controller/                            # 控制层（REST API 接口定义）
-│   ├── admin/
-│   │   └── AdminController.java           # 管理员接口：用户管理、角色分配、权限操作
-│   ├── article/
-│   │   ├── ArticleController.java         # 文章管理接口
-│   │   ├── ArticleLikeController.java     # 文章点赞/收藏接口（触发 RocketMQ 消息）
-│   │   ├── CommentController.java         # 评论管理接口
-│   │   └── SearchController.java          # 搜索历史接口
-│   ├── auth/
-│   │   ├── PasswordLoginController.java   # 密码登录认证接口
-│   │   └── SmsLoginController.java        # 短信验证码登录接口
-│   ├── baseData/
-│   │   ├── BaseRegionController.java      # 行政区划管理接口（省/市/县/镇）
-│   │   ├── HousingPriceController.java    # 房价管理接口：数据 CRUD、统计分析、导出
-│   │   └── LogController.java             # 操作日志管理接口
-│   ├── common/
-│   │   ├── EmailController.java           # 邮件发送接口
-│   │   ├── FileUploadController.java      # 文件上传接口（阿里云 OSS）
-│   │   └── SmsController.java             # 短信验证码接口
-│   ├── deepseek/
-│   │   └── ChatController.java            # DeepSeek AI 对话接口（流式/JSON/Markdown）
-│   ├── model/
-│   │   └── ModelFastApiController.java    # 房价预测与爬虫接口（FastAPI 调用）
-│   └── user/
-│       └── UserController.java            # 用户信息管理接口
-│
-├── service/                               # 业务逻辑层（接口 + impl 实现）
-│   ├── AIService.java
-│   ├── ArticleService.java
-│   ├── ArticleLikeService.java            # 文章点赞/收藏服务
-│   ├── BaseRegionService.java
-│   ├── CommentService.java
-│   ├── EmailService.java
-│   ├── HousingPriceService.java
-│   ├── LogService.java
-│   ├── ModelFastApiService.java
-│   ├── SmsService.java
-│   ├── UserService.java
-│   └── impl/                              # 服务实现类（含上述所有接口实现）
-│
-├── mapper/                                # 数据访问层（MyBatis Plus Mapper）
-│   ├── ArticleLikeMapper.java
-│   ├── ArticleMapper.java
-│   ├── BaseRegionMapper.java
-│   ├── CommentMapper.java
-│   ├── HousingPriceMapper.java
-│   ├── LogMapper.java
-│   ├── SearchMapper.java
-│   ├── UserMapper.java
-│   └── UserTypeMapper.java
-│
-├── mq/                                    # RocketMQ 消息队列
-│   ├── consumer/                          # 消息消费者
-│   │   ├── CancelCollectConsumer.java
-│   │   ├── CancelCommentConsumer.java
-│   │   ├── CancelUpvoteConsumer.java
-│   │   ├── CollectConsumer.java
-│   │   ├── CommentConsumer.java
-│   │   └── UpvoteConsumer.java
-│   └── message/
-│       └── ArticleLikeMessage.java        # 点赞/收藏消息体
-│
-├── pojo/                                  # 数据模型层
-│   ├── Do/                                # 数据库实体对象（Database Object）
-│   │   ├── ArticleDo.java
-│   │   ├── ArticleLikeDo.java
-│   │   ├── BaseRegionDo.java
-│   │   ├── CommentDo.java
-│   │   ├── HousingPriceDo.java
-│   │   ├── LogDo.java
-│   │   ├── SearchDo.java
-│   │   ├── UserDo.java
-│   │   └── UserTypeDo.java
-│   ├── Dto/                               # 数据传输对象（请求入参）
-│   └── Vo/                                # 视图对象（响应出参）
-│
-├── common/                                # 公共组件与工具
-│   ├── deepseek/                          # DeepSeek 配置类
-│   │   ├── DeepSeekConfig.java
-│   │   └── WebClientConfig.java
-│   ├── domain/
-│   │   ├── Result.java                    # 统一响应结果封装
-│   │   └── ServiceException.java          # 自定义业务异常
-│   ├── email/                             # 邮件配置与工具类
-│   ├── enums/                             # 枚举定义（AI、日志、邮件、Redis 等）
-│   ├── file/                              # 文件处理工具类
-│   ├── json/                              # Jackson JSON 序列化配置
-│   │   ├── config/
-│   │   │   └── JacksonConfig.java
-│   │   ├── handler/
-│   │   │   ├── BigNumberSerializer.java   # 大数字序列化（防止精度丢失）
-│   │   │   └── CustomDateDeserializer.java# 自定义日期反序列化
-│   │   └── utils/
-│   │       └── JsonUtils.java
-│   ├── knife4j/                           # Knife4j API 文档配置
-│   ├── mybatisplus/                       # MyBatis Plus 配置与分页工具
-│   ├── sms/                               # 阿里云短信配置与工具
-│   ├── ssl/                               # HTTPS/SSL 配置
-│   │   ├── HttpsConfig.java
-│   │   └── HttpsProperties.java
-│   ├── tencentDW/                         # 腾讯地图配置与枚举
-│   └── utils/                             # 通用工具类（JWT、加密、OSS、日期等）
-│
-└── system/                                # 系统级配置
-    ├── config/
-    │   └── WebConfig.java                 # Spring MVC 配置（CORS、拦截器注册等）
-    ├── exception/
-    │   └── GlobalExceptionHandler.java    # 全局异常处理器
-    └── interceptor/
-        └── LoginInterceptor.java          # JWT 登录鉴权拦截器
+项目采用 Maven 多模块结构，启动类只位于 `auth` 模块，其他业务模块作为依赖被聚合运行：
+
+```text
+fjycxt/
+├── pom.xml                     # 父 POM：版本、公共依赖、dev/prod Profile
+├── common/                     # 公共工具、统一响应、JWT、加密、邮件、短信、配置属性
+├── system/                     # Web 配置、登录拦截器、全局异常处理
+├── modules/
+│   ├── api/                    # 公共实体、MyBatis Mapper、文章/评论/搜索/日志模型
+│   ├── user/                   # 用户、管理员与权限相关业务
+│   ├── basedata/               # 行政区划与房价数据业务
+│   ├── article/                # 文章、评论、点赞/收藏、搜索历史和 RocketMQ 消费者
+│   ├── comapi/                 # 邮件、短信、OSS 文件、操作日志和 DeepSeek 接口
+│   └── model/                  # FastAPI 预测、爬虫、模型指标接口
+├── auth/
+│   ├── src/main/java/com/fjycxt/FjycxtApplication.java
+│   ├── src/main/java/com/fjycxt/auth/   # 密码登录与短信登录
+│   └── src/main/resources/              # 环境配置、JKS 证书、P6Spy、静态资源
+├── docs/                       # Docker、后端部署与 Nginx 文档
+└── README.md
 ```
 
-```
-src/main/resources/
-├── application.yml                        # 主配置文件（数据库/Redis/邮件/AI/第三方密钥/SSL/RocketMQ）
-├── application-dev.yml                   # 开发环境配置 Profile
-├── application-prod.yml                  # 生产环境配置 Profile
-├── fjycxt.jks                            # HTTPS 自签名证书文件
-├── spy.properties                        # P6Spy SQL 监控配置
-├── mapper/                                # MyBatis XML 映射文件
-│   ├── ArticleLikeMapper.xml
-│   ├── ArticleMapper.xml
-│   ├── BaseRegionMapper.xml
-│   ├── CommentMapper.xml
-│   ├── HousingPriceMapper.xml
-│   ├── LogMapper.xml
-│   ├── SearchMapper.xml
-│   ├── UserMapper.xml
-│   └── UserTypeMapper.xml
-└── static/
-    └── favicon.ico
-```
-
-```
-docs/
-├── Dockerfile                             # 后端 Docker 构建文件
-├── 后端部署.md                             # 后端部署文档
-├── 部署修改.md                             # 部署注意事项
-├── nginx/
-│   ├── nginx.md
-│   └── nginx搭建.md
-└── local-cert/                            # 本地 HTTPS 证书
-    ├── README.txt
-    ├── local.crt
-    └── local.key
-```
+模块源码分别位于各自的 `src/main/java/com/fjycxt/...` 目录下。MyBatis XML 映射文件位于对应业务模块的 `src/main/resources/mapper/` 中；运行配置统一放在 `auth/src/main/resources/`。
 
 ## 数据库设计（核心表）
 
 | 表名         | 说明               | 核心字段                                                                                               |
 | ------------ | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| housing_price | 房价数据表         | id, province(省), city(市), county(县), town(镇), year, month, price, changeRate(涨幅), deleted(逻辑删除) |
-| base_region  | 行政区划表         | id, province, city, county, town, level(层级), url(爬虫地址), deleted                                  |
-| user         | 用户表             | id, username, password, phone, email, avatar, userType(角色), deleted, disabled(禁用)                  |
-| user_type    | 用户类型表         | id, typeName(超级管理员/系统管理员/普通用户)                                                           |
-| article      | 文章表             | id, title, content, authorId, publishTime, status(发布状态), deleted                                    |
-| article_like | 文章点赞/收藏表     | id, articleId, userId, type(1点赞/2收藏), createTime, deleted                                            |
-| comment      | 评论表             | id, articleId, userId, content, createTime                                                             |
-| search       | 搜索历史表         | id, userId, keyword(搜索关键词), createTime                                                             |
-| event_log    | 操作日志表         | id, userId, operation, ip, location, createTime                                                        |
+| housing_price | 房价数据表 | `id, region_id, year, month, price, change_rate, deleted` |
+| base_region | 行政区划表 | `id, province, city, county, town, url, deleted` |
+| user | 用户表 | `id, username, name, password, phone, email, user_pic, disable, user_type_dm, user_type_name, deleted` 等 |
+| user_type | 用户类型表 | `id, type_dm, type_name` |
+| article | 文章表 | `id, title, content, cover_img, state, user_id, username, create_time, update_time, upload_time, deleted, upvote_count, collect_count, comment_count` |
+| article_like | 文章点赞/收藏关系表 | `id, article_id, user_id, upvote, collect` |
+| comment | 评论表 | `id, article_id, content, user_id, upload_time` |
+| search | 搜索历史表 | `id, user_id, keyword, menu` |
+| event_log | 操作日志表 | `id, user_id, username, user_type_dm, user_type_name, time, event, type, rate` |
+
+> 仓库当前未包含建库 SQL 或初始化数据脚本，首次运行前需要根据上述实体准备数据库结构和基础数据。
 
 ## 快速开始
 
 ### 环境要求
-- JDK 21+（Spring Boot 3.x 强制要求）
+
+- JDK 21
 - Maven 3.8+
 - MySQL 8.0+
 - Redis 6.0+
-- RocketMQ 5.0+（点赞/收藏/评论异步处理，可选关闭）
-- Python 3.9+（预测与爬虫服务，可选独立部署）
+- RocketMQ 5.0+（文章点赞、收藏、评论异步处理需要）
+- Python 3.9+ 与 FastAPI 预测/爬虫服务（仅使用预测、爬虫功能时需要，服务代码不在本仓库内）
 
 ### 1. 基础设施准备
+
 ```bash
-# 启动 MySQL 并创建数据库
+# 创建数据库（库名需与 application-dev.yml 中的数据源配置一致）
 CREATE DATABASE bishe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-# 导入数据库表结构与初始数据（需准备 SQL 脚本）
+
+# 导入自行准备的表结构与初始数据
+# 仓库目前未附带 SQL 初始化脚本
 
 # 启动 Redis（默认端口 6379）
 redis-server
 
-# 启动 RocketMQ（如需使用点赞/收藏功能）
+# 启动 RocketMQ（文章互动功能需要）
 # 1. 启动 NameServer（端口 9876）
 start mqnamesrv.cmd
 # 2. 启动 Broker（端口 10911）
@@ -322,47 +200,65 @@ start mqbroker.cmd -n 127.0.0.1:9876
 ```
 
 ### 2. 配置修改
-编辑 `src/main/resources/application.yml`，根据实际环境修改以下配置：
-- 数据库连接：`spring.datasource.url / username / password`
-- Redis 连接：`spring.data.redis.host / port`
-- RocketMQ：`rocketmq.name-server`（如需启用，默认 `127.0.0.1:9876`）
-- HTTPS 证书：`server.ssl.key-store / key-store-password`（证书路径与密码）
-- 阿里云 OSS：`aliyun.accessKeyId / accessKeySecret`
-- 阿里云短信：同上（与 OSS 共用 AccessKey）
-- 邮箱配置：`spring.mail.username / password（授权码）`
-- DeepSeek API：`deepseek.api-key`
-- 腾讯地图 Key：`tencendw.key`
-- Python 脚本路径：`python.script-path`（改为本地实际路径）
+
+配置文件位于 `auth/src/main/resources/`，常用配置项如下：
+
+- 数据源：`spring.datasource.*`
+- Redis：`spring.data.redis.*`
+- RocketMQ：`rocketmq.name-server`
+- HTTPS：`server.ssl.*`，仓库自带开发用的 JKS 自签名证书
+- 阿里云 OSS 与短信：`aliyun.accessKeyId / accessKeySecret`
+- 邮箱：`spring.mail.*`
+- DeepSeek：`deepseek.api-key / base-url / model / chat-endpoint`
+- 腾讯地图：`tencendw.key / url`
+
+`application-dev.yml` 中的 `server.address` 当前设置为 `172.20.10.5`，只适用于原开发网络。其他环境应改为实际监听地址，或注释该配置使用默认监听行为。
+
+预测和爬虫服务地址目前在 `modules/model/src/main/java/com/fjycxt/model/service/impl/ModelFastApiServiceImpl.java` 中固定为 `http://172.20.10.5:8000`。部署到其他主机前需要修改该地址，或将 `pythonUrl` 改为可配置属性。
+
+请勿将真实数据库密码、云服务 AccessKey、DeepSeek API Key 或邮箱授权码提交到仓库。
 
 #### 多环境 Profile
-项目使用 Maven Profile 切换环境（`pom.xml` 中已定义 `dev` 和 `prod`）：
-- **开发环境**（默认）：`mvn spring-boot:run -Pdev`，读取 `application-dev.yml`
-- **生产环境**：`mvn spring-boot:run -Pprod`，读取 `application-prod.yml`
-- 也可通过启动参数覆盖：`java -jar fjycxt.jar --spring.profiles.active=dev`
+
+父 `pom.xml` 提供 `dev` 和 `prod` 两个 Maven Profile，默认激活 `dev`。Maven 在构建时通过 `@profiles.active@` 将对应配置写入 `application.yml`。
+
+- 开发环境：`-Pdev`，读取 `application-dev.yml`
+- 生产环境：`-Pprod`，读取 `application-prod.yml`
+- 运行时也可用 `--spring.profiles.active=dev/prod` 覆盖
 
 ### 3. Python 服务
+
+预测和爬虫服务需要单独准备，后端默认访问 `8000` 端口：
+
 ```bash
-# 启动预测服务（端口 8000）
+# 在 FastAPI 项目目录中启动服务
 python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-### 4. 编译启动后端
+### 4. 构建并启动后端
+
+在项目根目录先安装全部模块，再从 `auth` 模块启动应用：
+
 ```bash
-# 项目根目录执行
+# 安装父 POM、公共模块和全部业务模块
 mvn clean install -DskipTests
 
-# 方式一：Maven 直接运行
-mvn spring-boot:run
+# 开发环境启动
+mvn -pl auth spring-boot:run -Pdev
 
-# 方式二：打包后运行
-mvn clean package -DskipTests
-java -jar target/fjycxt-0.0.1-SNAPSHOT.jar
+# 生产环境启动
+mvn -pl auth spring-boot:run -Pprod
 ```
 
+当前 `spring-boot-maven-plugin` 没有为 `auth` 模块绑定 `repackage`，所以 `mvn package` 生成的是普通模块 JAR，`auth/target/auth-0.0.1-SNAPSHOT.jar` 不含依赖，不能用 `java -jar` 直接启动。若需要可执行 JAR 或使用现有 `docs/Dockerfile`，需要先在 `auth/pom.xml` 中配置 Spring Boot Maven 插件的 `repackage` execution。
+
 ### 5. 验证启动
-- 后端服务端口：**8083**（HTTPS 自签名证书已启用，访问时需接受证书信任）
-- 如启动 HTTPS 失败，可在 `application.yml` 中临时设置 `server.ssl.enabled: false` 切换为 HTTP
-- API 文档地址（Knife4j）：https://localhost:8083/doc.html
+
+- 默认端口：`8083`
+- 默认启用 HTTPS 自签名证书，浏览器访问时需要确认证书信任
+- 临时切换到 HTTP：在启动参数中设置 `--server.ssl.enabled=false`
+- API 文档（Knife4j）：`https://localhost:8083/doc.html`
+- 除登录、注册、验证码、API 文档和 `/deepseek/**` 等放行路径外，请求需要携带 `Authorization` 请求头
 - 启动成功标志：控制台输出 `Started FjycxtApplication in X.XXs`
 
 ## 核心 API 速览
@@ -370,25 +266,37 @@ java -jar target/fjycxt-0.0.1-SNAPSHOT.jar
 | 模块         | 接口路径                          | 方法     | 说明                     |
 | ------------ | --------------------------------- | -------- | ------------------------ |
 | 密码登录     | /passwordLogin/login              | POST     | 密码登录获取 Token       |
+| 简化密码登录 | /passwordLogin/simpleLogin        | POST     | 简化登录流程             |
+| 获取令牌信息 | /passwordLogin/getTokenInfo       | POST     | 查询当前令牌信息         |
+| 校验令牌     | /passwordLogin/validateToken      | POST     | 校验令牌有效性           |
+| 发送短信验证码 | /smsLogin/sendCode              | POST     | 登录短信验证码           |
 | 短信登录     | /smsLogin/login                   | POST     | 短信验证码登录           |
 | 用户注册     | /user/register                    | POST     | 新用户注册               |
+| 当前用户信息 | /user/getUserInfo                 | POST     | 查询当前登录用户         |
 | 用户列表     | /user/getUserList                 | POST     | 用户分页列表             |
 | 房价列表     | /fj/getFjPageList                 | POST     | 分页查询房价数据         |
 | 添加房价     | /fj/addFj                         | POST     | 新增房价数据             |
 | 数据导出     | /fj/exportFjList                  | POST     | 导出房价 CSV             |
 | 房价预测     | /predictFastApi/predictFastApi    | POST     | XGBoost + ARIMA 预测     |
 | 爬虫采集     | /predictFastApi/crawler           | POST     | 爬虫获取最新数据         |
+| 模型指标     | /predictFastApi/getModelMetrics   | POST     | 计算模型评估指标         |
+| 预测明细     | /predictFastApi/getModelDetails   | POST     | 查询真实值与预测值明细   |
 | AI 流式对话  | /deepseek/chatStream              | POST     | SSE 流式输出分析         |
-| AI JSON 响应 | /deepseek/chatJson                | POST     | JSON 格式 AI 回答        |
+| AI JSON 响应 | /deepseek/chatJson                | POST     | 返回 DeepSeek 响应对象   |
 | AI MD 响应   | /deepseek/ChatMD                  | POST     | Markdown 格式 AI 回答    |
 | 文章列表     | /article/getArticleTotalPageList  | POST     | 全平台文章分页           |
 | 发布文章     | /article/addArticle               | POST     | 文章发布上线             |
-| 文章点赞     | /articleLike/upvote               | POST     | 文章点赞（RocketMQ 异步）|
-| 文章收藏     | /articleLike/collect              | POST     | 文章收藏（RocketMQ 异步）|
-| 搜索历史     | /search/getSearchPageList         | POST     | 搜索历史分页查询         |
+| 文章详情     | /article/getArticleAndComment     | POST     | 查询文章及评论           |
+| 文章点赞     | /articleLike/upvoteArticle        | POST     | 文章点赞（RocketMQ 异步）|
+| 取消点赞     | /articleLike/cancelUpvoteArticle  | POST     | 取消文章点赞             |
+| 文章收藏     | /articleLike/collectArticle       | POST     | 文章收藏（RocketMQ 异步）|
+| 取消收藏     | /articleLike/cancelCollectArticle | POST     | 取消文章收藏             |
+| 搜索历史     | /search/getMySearchList           | POST     | 查询当前用户搜索历史     |
 | 添加评论     | /comment/addComment               | POST     | 发表文章评论             |
 | 管理员禁用   | /admin/disableUser                | POST     | 管理员禁用账号           |
 | 日志查询     | /log/getLogPageList               | POST     | 操作日志分页             |
+| 邮件验证码   | /email/sendCode                   | POST     | 发送邮箱验证码           |
+| 文件上传     | /upload/upload                    | POST     | 上传文件到阿里云 OSS     |
 | IP 定位      | /fj/ipdw                          | GET      | 腾讯地图 IP 定位         |
 | 行政区划树   | /baseRegion/tree                  | GET      | 四级行政区划树形结构     |
 
@@ -396,14 +304,22 @@ java -jar target/fjycxt-0.0.1-SNAPSHOT.jar
 
 - **密码加密**：BCrypt 强哈希加密存储用户密码
 - **国密加密**：SM4 对称加密支持敏感数据保护
-- **JWT 鉴权**：双重 JWT 实现（auth0 java-jwt + io.jsonwebtoken JJWT），基于 Token 的无状态身份认证，Redis 存储实现主动失效
-- **HTTPS 加密传输**：自签名 JKS 证书，全链路 HTTPS 保障数据传输安全
+- **JWT 鉴权**：使用 auth0 java-jwt 签发和解析 Token，并通过 Redis 保存有效 Token；登录拦截器校验 `Authorization` 请求头及 Redis 中的令牌记录
+- **HTTPS 加密传输**：服务端使用自签名 JKS 证书，浏览器与后端之间通过 HTTPS 通信
 - **登录保护**：登录失败次数限制，管理员可手动清零
 - **逻辑删除**：核心业务表均支持逻辑删除与回收站恢复
 - **分级权限**：三级角色隔离，管理员操作独立接口
 - **参数校验**：Jakarta Validation 全局入参校验
 - **全局异常**：统一异常捕获，敏感信息脱敏返回
-- **消息队列安全**：RocketMQ 集群消费模式，消息发送失败自动重试，支持 ACL 访问控制（可配置）
+- **消息队列可靠性**：RocketMQ 使用集群消费模式，发送失败自动重试并开启消息轨迹
+
+登录拦截器当前放行登录、注册、邮箱验证码、API 文档和 `/deepseek/**` 等路径。生产部署时应确认这些公开接口符合实际安全要求。
+
+## 部署注意事项
+
+- `docs/后端部署.md` 和 `docs/Dockerfile` 依赖一个可直接执行的 Spring Boot JAR。当前 Maven 构建默认只生成普通模块 JAR，使用 Docker 前需要先为 `auth` 模块启用 `spring-boot-maven-plugin:repackage`。
+- 生产环境必须先创建数据库并导入表结构，当前仓库不包含 SQL 脚本。
+- 部署前应替换开发证书、数据库与中间件地址、第三方服务密钥，并修改写死的 Python 服务地址。
 
 ## 毕业设计信息
 
