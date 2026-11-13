@@ -86,7 +86,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
             stringRedisTemplate.opsForValue().set(frequencyKey, "1", 1, TimeUnit.MINUTES);
             log.info("短信发送成功，手机号: {}, 验证码: {}", phone, verificationCode);
         });
-        return Result.success("验证码发送中");
+        return Result.success("已向手机号 "+phone+" 发送短信验证码");
     }
 
     @Override
