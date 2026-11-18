@@ -41,7 +41,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/10/20 下午8:51
      * @param dto
-     * @return GetFjxqByIdVo
+     * @return List<HousingPriceDo>
      */
     Page<HousingPriceDo> selectPricePageByRegionIds(Page<HousingPriceDo> page, List<Long> regionIds, GetFjPageListDto dto);
 
@@ -50,7 +50,7 @@ public interface HousingPriceMapper extends BaseMapper<HousingPriceDo> {
      * @author 黄家力
      * @date 2026/10/20 下午8:51
      * @param dto
-     * @return GetFjxqByIdVo
+     * @return List<HousingPriceDo>
      */
     List<HousingPriceDo> selectPricePageByRegionIds(List<Long> regionIds, GetFjPageListDto dto);
 
