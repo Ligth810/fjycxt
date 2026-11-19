@@ -17,6 +17,8 @@ import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -41,7 +43,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Override
     public Result<String> upvoteArticle(Long articleId) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                          .eq(ArticleLikeDo::getUserId, userId)
                          .eq(ArticleLikeDo::getArticleId, articleId));
@@ -74,7 +76,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Override
     public Result<String> cancelUpvoteArticle(Long articleId) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId)
                 .eq(ArticleLikeDo::getArticleId, articleId));
@@ -102,7 +104,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Override
     public Result<String> collectArticle(Long articleId) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId)
                 .eq(ArticleLikeDo::getArticleId, articleId));
@@ -135,7 +137,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Override
     public Result<String> cancelCollectArticle(Long articleId) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId)
                 .eq(ArticleLikeDo::getArticleId, articleId));
@@ -163,10 +165,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Override
     public Page<GetLikeArticlePageListVO> getLikeArticlePageList(GetLikeArticlePageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         List<ArticleLikeDo> articleLikeList = articleLikeMapper.selectList(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getUserId, userId));
         List<Long> articleIdList = articleLikeList.stream().map(ArticleLikeDo::getArticleId).toList();
+        if (articleIdList.isEmpty()) {
+            Page<GetLikeArticlePageListVO> emptyPage = new Page<>(dto.getPageNum(), dto.getPageSize());
+            emptyPage.setRecords(Collections.emptyList());
+            emptyPage.setTotal(0L);
+            return emptyPage;
+        }
         // articleId -> 点赞/收藏记录
         Map<Long, ArticleLikeDo> likeMap = articleLikeList.stream()
                 .collect(Collectors.toMap(ArticleLikeDo::getArticleId, Function.identity(), (a, b) -> a));

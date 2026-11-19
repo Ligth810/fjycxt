@@ -81,7 +81,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> addArticle(AddArticleDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id= (String) claims.get("id");
+        Long id= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
@@ -107,12 +107,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> deleteArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
-        String userId = article.getUserId();
+        Long userId = article.getUserId();
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
@@ -130,7 +130,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Result<String> deleteArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId = (String) claims.get("id");
+        Long nowId = (Long) claims.get("id");
         String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
@@ -177,14 +177,14 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> recoverArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
-        String userId = article.getUserId();
+        Long userId = article.getUserId();
         if (!userId.equals(nowId)) {
-            return Result.error("您没有删除权限");
+            return Result.error("您没有恢复权限");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + username  + "恢复文章"+ "["+article.getTitle()+"]";
         logUtils.insertLog(nowId,username,logStr,userType.getTypeDm(),userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
@@ -197,7 +197,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Result<String> recoverArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId = (String) claims.get("id");
+        Long nowId = (Long) claims.get("id");
         String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
@@ -235,12 +235,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> cdDeleteArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(id);
-        String userId = article.getUserId();
+        Long userId = article.getUserId();
         if (!userId.equals(nowId)) {
             return Result.error("您没有删除权限");
         }
@@ -267,7 +267,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Result<String> cdDeleteArticleByIds(List<Long> ids) {
         // 获取当前登录用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId = (String) claims.get("id");
+        Long nowId = (Long) claims.get("id");
         String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType = userTypeMapper.selectById(typeDm);
@@ -313,12 +313,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> updateArticle(UpdateArticleDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         ArticleDo article = articleMapper.selectById(dto.getId());
-        String userId = article.getUserId();
+        Long userId = article.getUserId();
         if (!userId.equals(nowId)) {
             return Result.error("您没有修改权限");
         }
@@ -334,7 +334,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Page<GetArticleTotalPageListVO> getArticleTotalPageList(GetArticleTotalPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId= (String) claims.get("id");
+        Long userId= (Long) claims.get("id");
         String keyword = dto.getKeyword();
         if (keyword != null && !keyword.isEmpty()) {
             List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.CHAT.getMsg());
@@ -354,7 +354,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Page<GetArticleUserPageListVO> getArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
-        String userId= (String) claims.get("id");
+        Long userId= (Long) claims.get("id");
         String keyword = dto.getTitle();
         if (keyword != null && !keyword.isEmpty()) {
             List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.ARTICLE.getMsg());
@@ -400,7 +400,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> uploadArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
@@ -417,7 +417,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public Result<String> cancelUploadArticle(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String nowId= (String) claims.get("id");
+        Long nowId= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
@@ -487,7 +487,7 @@ public class ArticleServiceImpl implements ArticleService {
         List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
 
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String currentUserId = (String) claims.get("id");
+        Long currentUserId = (Long) claims.get("id");
         ArticleLikeDo articleLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
                 .eq(ArticleLikeDo::getArticleId, articleId)
                 .eq(ArticleLikeDo::getUserId, currentUserId));

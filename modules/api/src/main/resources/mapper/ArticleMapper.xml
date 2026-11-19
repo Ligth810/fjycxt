@@ -46,12 +46,17 @@
         from article a
         inner join user u on a.user_id = u.id
         where a.state = "已发布" and a.deleted=0
-        <if test="articleIdList != null and articleIdList.size() > 0">
-            and a.id in
-            <foreach collection="articleIdList" item="id" open="(" separator="," close=")">
-                #{id}
-            </foreach>
-        </if>
+        <choose>
+            <when test="articleIdList != null and articleIdList.size() > 0">
+                and a.id in
+                <foreach collection="articleIdList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </when>
+            <otherwise>
+                and 1 = 0
+            </otherwise>
+        </choose>
         <if test="dto.keyword != null and dto.keyword != ''">
             and (a.title like concat('%', #{dto.keyword}, '%')
             or a.content like concat('%', #{dto.keyword}, '%')

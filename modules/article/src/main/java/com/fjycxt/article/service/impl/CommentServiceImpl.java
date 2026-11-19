@@ -43,7 +43,7 @@ public class CommentServiceImpl implements CommentService {
             return Result.error("文章状态异常");
         }
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         CommentDo comment = new CommentDo();
         BeanUtils.copyProperties(dto, comment);
         comment.setUserId(userId);
@@ -66,7 +66,7 @@ public class CommentServiceImpl implements CommentService {
         CommentDo comment = commentMapper.selectById(id);
         ArticleDo article = articleMapper.selectById(comment.getArticleId());
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         if(!comment.getUserId().equals(userId) && !article.getUserId().equals(userId)){
             return Result.error("您没有权限删除该评论");
         }

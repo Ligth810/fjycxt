@@ -100,7 +100,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Override
     public Result<String> addRegion(AddRegionDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo region = baseRegionMapper.selectOne(new LambdaQueryWrapper<BaseRegionDo>()
                 .eq(BaseRegionDo::getProvince, dto.getProvince())
@@ -121,7 +121,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Override
     public Result<String> updateRegionById(UpdateRegionByIdDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo baseRegionDo = baseRegionMapper.selectById(dto.getId());
         baseRegionDo.setUrl(dto.getUrl());
@@ -134,7 +134,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Override
     public Result<String> deleteRegionById(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
         baseRegionDo.setDeleted(1L);
@@ -152,7 +152,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Override
     public Result<String> recoverRegionById(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
         baseRegionDo.setDeleted(0L);
@@ -170,7 +170,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     @Override
     public Result<String> cddeleteRegionById(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         BaseRegionDo baseRegionDo = baseRegionMapper.selectById(id);
         baseRegionMapper.deleteById(baseRegionDo);
@@ -184,7 +184,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     public Result<String> deleteRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId = (String) claims.get("id");
+        Long AdminId = (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         // 批量查询区域
         List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);
@@ -207,7 +207,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     public Result<String> recoverRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId = (String) claims.get("id");
+        Long AdminId = (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         // 批量查询区域
         List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);
@@ -230,7 +230,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
     public Result<String> cddeleteRegionByIds(List<String> ids) {
         // 当前登录管理员
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId = (String) claims.get("id");
+        Long AdminId = (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         // 批量查询区域
         List<BaseRegionDo> regionList = baseRegionMapper.selectBatchIds(ids);

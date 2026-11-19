@@ -20,7 +20,7 @@ public class LogUtils {
      * @param userTypeName 用户类型名称
      * @param type 日志类型
      */
-    public void insertLog(String id,String username,String event, Long userTypeDm, String userTypeName, String type,String rate) {
+    public void insertLog(Long id,String username,String event, Long userTypeDm, String userTypeName, String type,String rate) {
         // 创建日志对象
         LogDo logDo = new LogDo();
         logDo.setUserId(id);

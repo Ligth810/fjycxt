@@ -28,7 +28,7 @@ public class CommentDo {
     private String content;
 
     @Schema(description = "用户id")
-    private String userId;
+    private Long userId;
 
     @Schema(description = "发布时间")
     private Date uploadTime;

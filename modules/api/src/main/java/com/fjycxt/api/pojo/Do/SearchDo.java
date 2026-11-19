@@ -20,7 +20,7 @@ public class SearchDo {
     private Long id;
 
     @Schema(description = "搜索词用户id")
-    private String userId;
+    private Long userId;
 
     @Schema(description = "搜索词")
     private String keyword;

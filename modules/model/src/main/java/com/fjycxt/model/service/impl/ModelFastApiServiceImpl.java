@@ -198,7 +198,7 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     private void logInsert(PredictDto dto){
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id= (String) claims.get("id");
+        Long id= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);

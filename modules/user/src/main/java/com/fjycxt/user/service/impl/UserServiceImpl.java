@@ -73,7 +73,7 @@ public class UserServiceImpl implements UserService {
     public Page<GetUserListVo> getUserList(PageParam pageParam, GetUserListDto dto) {
         // 创建分页对象
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId= (String) claims.get("id");
+        Long userId= (Long) claims.get("id");
         String keyword = dto.getKeyword();
         if(pageParam == null){
             List<GetUserListVo> list= userMapper.getUserList(dto);
@@ -117,8 +117,6 @@ public class UserServiceImpl implements UserService {
         user = new UserDo();
         Date now = new Date();
         BeanUtils.copyProperties(dto, user);
-        String uuid = UUID.randomUUID().toString();
-        user.setId(uuid);
         user.setUserTypeName(userType.getTypeName());
         user.setUsername(dto.getUsername());
         user.setName("用户"+ DateUtils.dateTimeNow());
@@ -146,7 +144,7 @@ public class UserServiceImpl implements UserService {
     public UserInfoVo getUserInfo() {
         // 从ThreadLocal中获取用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         UserDo user = userMapper.selectById(userId);
         UserInfoVo vo = new UserInfoVo();
         BeanUtils.copyProperties(user, vo);
@@ -157,7 +155,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> updateUserInfo(UpdateInfoDto dto) {
         // 从ThreadLocal中获取用户信息
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId = (String) claims.get("id");
+        Long userId = (Long) claims.get("id");
         UserDo user = userMapper.selectById(userId);
         BeanUtils.copyProperties(dto, user);
         if (dto.getBirthday() != null) {
@@ -342,7 +340,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateAvatar(String avatarUrl) {
         Map<String,Object> map = ThreadLocalUtil.get();
-        String id = (String) map.get("id");
+        Long id = (Long) map.get("id");
         UserDo user = userMapper.selectById(id);
         user.setUserPic(avatarUrl);
         userMapper.updateById(user);
@@ -351,7 +349,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> addSystemAdmin(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId = (String) claims.get("id");
+        Long adminId = (Long) claims.get("id");
         String adminUserName = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         if (typeDm < 3) {
@@ -372,7 +370,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> removeSystemAdmin(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId = (String) claims.get("id");
+        Long adminId = (Long) claims.get("id");
         String adminUserName = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         if (typeDm != 3) {
@@ -393,7 +391,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> resetLoginFailure(String username) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id = (String) claims.get("id");
+        Long id = (Long) claims.get("id");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         String adminUsername = (String) claims.get("username");
 
@@ -439,7 +437,7 @@ public class UserServiceImpl implements UserService {
     public Result<String> addUser(AddUserDto dto) {
         try {
             Map<String, Object> claims = ThreadLocalUtil.get();
-            String id= (String) claims.get("id");
+            Long id= (Long) claims.get("id");
             Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
             String adminUsername = (String) claims.get("username");
             UserTypeDo userTypeAdmin= userTypeMapper.selectById(Long.valueOf(typeDmAdmin));
@@ -465,7 +463,6 @@ public class UserServiceImpl implements UserService {
                 String birthdayStr = sdf.format(dto.getBirthday());
                 user.setBirthday(birthdayStr);
             }
-            user.setId(UUID.randomUUID().toString());
             user.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt()));
             user.setCreateTime(now);
             user.setUpdateTime(now);
@@ -485,7 +482,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> resetUserPassword(String username) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id= (String) claims.get("id");
+        Long id= (Long) claims.get("id");
         Integer typeDmAdmin = (Integer) claims.get("userTypeDm");
         String adminUsername = (String) claims.get("username");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDmAdmin);
@@ -512,7 +509,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> disableUser(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
         if(admin.getUserTypeDm()<= user.getUserTypeDm()){
@@ -528,7 +525,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Result<String> cancelDisableUser(String id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String AdminId= (String) claims.get("id");
+        Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
         UserDo user = userMapper.selectById(id);
         if(admin.getUserTypeDm()<= user.getUserTypeDm()){

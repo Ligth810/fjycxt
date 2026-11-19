@@ -102,7 +102,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public Result<String> changeEmail(String email, String code) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id = (String) claims.get("id");
+        Long id = (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {
@@ -137,7 +137,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public Result<String> deleteEmail(String email, String code) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id = (String) claims.get("id");
+        Long id = (Long) claims.get("id");
         String username = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         if (StrUtil.isBlank(email) || StrUtil.isBlank(code)) {

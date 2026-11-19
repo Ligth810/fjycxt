@@ -80,7 +80,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Override
     public Result<String> addFj(AddFjDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String id= (String) claims.get("id");
+        Long id= (Long) claims.get("id");
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
@@ -109,7 +109,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> deleteFj(String id) {
         GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId= (String) claims.get("id");
+        Long adminId= (Long) claims.get("id");
         String adminUsername= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
@@ -129,7 +129,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> cdDeleteFj(String id) {
         GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId= (String) claims.get("id");
+        Long adminId= (Long) claims.get("id");
         String adminUsername= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
@@ -146,7 +146,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> recoverFj(String id) {
         GetFjxqByIdVo fj = housingPriceMapper.getFjxqById(id);
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId= (String) claims.get("id");
+        Long adminId= (Long) claims.get("id");
         String adminUsername= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
@@ -171,7 +171,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> deleteFjByIds(List<String> ids) {
         // 当前登录管理员 + 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId = (String) claims.get("id");
+        Long adminId = (Long) claims.get("id");
         String adminUsername = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
@@ -190,7 +190,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> cdDeleteFjByIds(List<String> ids) {
         // 当前登录管理员 + 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId = (String) claims.get("id");
+        Long adminId = (Long) claims.get("id");
         String adminUsername = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
@@ -209,7 +209,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<String> recoverFjByIds(List<String> ids) {
         // 当前登录管理员 + 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId = (String) claims.get("id");
+        Long adminId = (Long) claims.get("id");
         String adminUsername = (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin = userTypeMapper.selectById(typeDm);
@@ -235,7 +235,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     @Override
     public Result<String> updateFj(UpdateFjDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String adminId= (String) claims.get("id");
+        Long adminId= (Long) claims.get("id");
         String adminUsername= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
@@ -379,7 +379,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     public Result<TencentDWFWVo> getLocation() {
         try {
             Map<String, Object> claims = ThreadLocalUtil.get();
-            String userId= (String) claims.get("id");
+            Long userId= (Long) claims.get("id");
             // 从Redis中获取定位信息
             String cachedLocation = stringRedisTemplate.opsForValue().get(RedisEnum.LOCATION.getKey()+userId);
             if (StringUtils.isNotBlank(cachedLocation)) {

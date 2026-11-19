@@ -47,7 +47,7 @@ public class SearchController {
     })
     public Result<Void> deleteSearchByIds(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId= (String) claims.get("id");
+        Long userId= (Long) claims.get("id");
         searchMapper.delete(new LambdaQueryWrapper<SearchDo>()
                 .eq(SearchDo::getUserId, userId)
                 .eq(SearchDo::getMenu, menu));
@@ -62,7 +62,7 @@ public class SearchController {
     })
     public Result<List<GetUserSearchVo>> getMySearchList(@Valid @NotBlank(message = "菜单不能为空") String menu) {
         Map<String, Object> claims = ThreadLocalUtil.get();
-        String userId= (String) claims.get("id");
+        Long userId= (Long) claims.get("id");
         return Result.success(searchMapper.getMySearchList(userId, menu));
     }
 }

@@ -23,7 +23,7 @@ public class ArticleLikeDo {
     private Long articleId;
 
     @Schema(description = "用户id")
-    private String userId;
+    private Long userId;
 
     @Schema(description = "点赞状态")
     private Long upvote;
