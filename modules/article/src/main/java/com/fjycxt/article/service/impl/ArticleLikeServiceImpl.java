@@ -15,13 +15,14 @@ import com.fjycxt.api.pojo.Vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.article.service.ArticleLikeService;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -90,9 +91,13 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         }
         String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
         if (upvoteCountStr == null){
-            synchronized (this) {
+            ReentrantLock lock = new ReentrantLock();
+            lock.lock();
+            try {
                 ArticleDo article = articleMapper.selectById(articleId);
                 stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
+            } finally {
+                lock.unlock();
             }
         }
         Long newCount = stringRedisTemplate.opsForValue().decrement("upvote:"+articleId);
@@ -123,9 +128,13 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         }
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
         if (collectCountStr == null){
-            synchronized (this) {
+            ReentrantLock lock = new ReentrantLock();
+            lock.lock();
+            try {
                 ArticleDo article = articleMapper.selectById(articleId);
                 stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+            } finally {
+                lock.unlock();
             }
         }
         Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
@@ -151,9 +160,13 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         }
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
         if (collectCountStr == null){
-            synchronized (this) {
+            ReentrantLock lock = new ReentrantLock();
+            lock.lock();
+            try {
                 ArticleDo article = articleMapper.selectById(articleId);
                 stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+            } finally {
+                lock.unlock();
             }
         }
         Long newCount = stringRedisTemplate.opsForValue().decrement("collect:"+articleId);
