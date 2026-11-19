@@ -29,6 +29,12 @@ import java.util.stream.Collectors;
 @Service
 public class ArticleLikeServiceImpl implements ArticleLikeService {
 
+    private static final DefaultRedisScript<Long> UPVOTE_INCREMENT_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('exists', KEYS[1]) == 0 then " +
+                    "redis.call('set', KEYS[1], ARGV[1], 'EX', 60) " +
+                    "end " +
+                    "return redis.call('incr', KEYS[1])", Long.class);
+
     @Resource
     private ArticleLikeMapper articleLikeMapper;
 
@@ -61,14 +67,16 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else {
             return Result.error("您已点赞该文章");
         }
-        String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-        if (upvoteCountStr == null){
-            synchronized (this) {
-                ArticleDo article = articleMapper.selectById(articleId);
-                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
-            }
+        String upvoteKey = "upvote:" + articleId;
+        String upvoteCountStr = stringRedisTemplate.opsForValue().get(upvoteKey);
+        if (upvoteCountStr == null) {
+            ArticleDo article = articleMapper.selectById(articleId);
+            upvoteCountStr = String.valueOf(article.getUpvoteCount());
         }
-        Long newCount = stringRedisTemplate.opsForValue().increment("upvote:"+articleId);
+        Long newCount = stringRedisTemplate.execute(
+                UPVOTE_INCREMENT_SCRIPT,
+                Collections.singletonList(upvoteKey),
+                upvoteCountStr);
         ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:upvote", JSON.toJSONString(msg));
         return Result.success("点赞成功");
