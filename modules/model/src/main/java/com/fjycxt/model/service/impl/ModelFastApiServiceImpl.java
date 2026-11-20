@@ -13,10 +13,12 @@ import com.fjycxt.model.pojo.vo.PredictVo;
 import com.fjycxt.model.service.ModelFastApiService;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
+import com.fjycxt.prize.utils.PointUtil;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.entity.UserTypeDo;
 import jakarta.annotation.Resource;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
@@ -196,7 +198,8 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
     }
 
 
-    private void logInsert(PredictDto dto){
+    @Async
+    protected void logInsert(PredictDto dto){
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long id= (Long) claims.get("id");
         String username= (String) claims.get("username");
@@ -206,5 +209,6 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
                 "预测了"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"]"+"未来"+
                 dto.getMonths()+"个月的"+"房价走势";
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
+        PointUtil.tryAddPoint(id);
     }
 }
