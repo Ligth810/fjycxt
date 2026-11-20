@@ -1,6 +1,6 @@
 package com.fjycxt.comapi.service;
 
-import com.fjycxt.comapi.pojo.Vo.deepseek.DeepSeekResponse;
+import com.fjycxt.comapi.pojo.vo.deepseek.DeepSeekResponse;
 
 public interface AIService {
 

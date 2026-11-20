@@ -3,7 +3,7 @@ package com.fjycxt.auth.controller;
 import com.fjycxt.auth.service.PasswordLoginService;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.utils.JwtUtil;
-import com.fjycxt.user.pojo.Dto.PasswordLoginDto;
+import com.fjycxt.user.pojo.dto.PasswordLoginDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;

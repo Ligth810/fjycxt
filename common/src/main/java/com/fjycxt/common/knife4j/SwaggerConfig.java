@@ -69,4 +69,12 @@ public class SwaggerConfig {
                 .packagesToScan("com.fjycxt.user.controller")
                 .build();
     }
+
+    @Bean
+    public GroupedOpenApi prizeApi() {
+        return GroupedOpenApi.builder()
+                .group("prize")
+                .packagesToScan("com.fjycxt.prize.controller")
+                .build();
+    }
 }

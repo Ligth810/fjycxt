@@ -1,7 +1,7 @@
 package com.fjycxt.api.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.fjycxt.api.pojo.Do.ArticleLikeDo;
+import com.fjycxt.api.pojo.entity.ArticleLikeDo;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

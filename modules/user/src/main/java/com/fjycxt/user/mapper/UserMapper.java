@@ -2,9 +2,9 @@ package com.fjycxt.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.user.pojo.Do.UserDo;
-import com.fjycxt.user.pojo.Dto.GetUserListDto;
-import com.fjycxt.user.pojo.Vo.GetUserListVo;
+import com.fjycxt.user.pojo.entity.UserDo;
+import com.fjycxt.user.pojo.dto.GetUserListDto;
+import com.fjycxt.user.pojo.vo.GetUserListVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

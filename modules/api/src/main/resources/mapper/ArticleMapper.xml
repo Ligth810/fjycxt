@@ -3,7 +3,7 @@
 <mapper namespace="com.fjycxt.api.mapper.ArticleMapper">
 
 
-    <select id="getArticleTotalPageList" resultType="com.fjycxt.api.pojo.Vo.article.GetArticleTotalPageListVO">
+    <select id="getArticleTotalPageList" resultType="com.fjycxt.api.pojo.vo.article.GetArticleTotalPageListVO">
         select a.*, u.name
         from article a
         inner join user u on a.user_id = u.id
@@ -17,7 +17,7 @@
         order by a.upload_time desc
     </select>
 
-    <select id="getArticleUserPageList" resultType="com.fjycxt.api.pojo.Vo.article.GetArticleUserPageListVO">
+    <select id="getArticleUserPageList" resultType="com.fjycxt.api.pojo.vo.article.GetArticleUserPageListVO">
         select * from article where 1=1
         and username=#{username} and deleted=0
         <if test="dto.title != null and dto.title != ''">
@@ -29,7 +29,7 @@
         order by update_time desc
     </select>
 
-    <select id="getRecycleArticleUserPageList" resultType="com.fjycxt.api.pojo.Vo.article.GetArticleUserPageListVO">
+    <select id="getRecycleArticleUserPageList" resultType="com.fjycxt.api.pojo.vo.article.GetArticleUserPageListVO">
         select * from article where 1=1
         and username=#{username} and deleted=1
         <if test="dto.title != null and dto.title != ''">
@@ -41,7 +41,7 @@
         order by update_time desc
     </select>
 
-    <select id="getLikeArticlePageList" resultType="com.fjycxt.api.pojo.Vo.ArticleLike.GetLikeArticlePageListVO">
+    <select id="getLikeArticlePageList" resultType="com.fjycxt.api.pojo.vo.ArticleLike.GetLikeArticlePageListVO">
         select a.*, u.name
         from article a
         inner join user u on a.user_id = u.id

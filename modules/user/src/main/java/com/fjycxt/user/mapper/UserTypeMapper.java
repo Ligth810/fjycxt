@@ -1,7 +1,7 @@
 package com.fjycxt.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.fjycxt.user.pojo.Do.UserTypeDo;
+import com.fjycxt.user.pojo.entity.UserTypeDo;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

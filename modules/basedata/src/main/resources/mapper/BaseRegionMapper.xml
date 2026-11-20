@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.fjycxt.basedata.mapper.BaseRegionMapper">
 
-    <select id="getUrl" resultType="com.fjycxt.basedata.pojo.Vo.baseRegion.GetUrlVo">
+    <select id="getUrl" resultType="com.fjycxt.basedata.pojo.vo.baseRegion.GetUrlVo">
         select id,url from base_region where province = #{province} and city = #{city} and county = #{county} and town = #{town}
     </select>
 
@@ -177,7 +177,7 @@
         ORDER BY province, city, county
     </select>
 
-    <select id="getRegionPageList" resultType="com.fjycxt.basedata.pojo.Vo.baseRegion.GetRegionPageVo">
+    <select id="getRegionPageList" resultType="com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionPageVo">
         select
             *
         from base_region
@@ -195,7 +195,7 @@
             AND town = #{dto.town}
         </if>
     </select>
-    <select id="getRecycleRegionPageList" resultType="com.fjycxt.basedata.pojo.Vo.baseRegion.GetRecycleRegionPageVo">
+    <select id="getRecycleRegionPageList" resultType="com.fjycxt.basedata.pojo.vo.baseRegion.GetRecycleRegionPageVo">
         select
         *
         from base_region
@@ -214,7 +214,7 @@
         </if>
     </select>
 
-    <select id="getRecycleRegionList" resultType="com.fjycxt.basedata.pojo.Do.BaseRegionDo">
+    <select id="getRecycleRegionList" resultType="com.fjycxt.basedata.pojo.entity.BaseRegionDo">
         SELECT id, province, city, county, town FROM base_region
         WHERE deleted = 1 AND 1=1
         <if test="province != null and province != ''">
@@ -231,7 +231,7 @@
         </if>
     </select>
 
-    <select id="getRegionListByCondition" resultType="com.fjycxt.basedata.pojo.Do.BaseRegionDo">
+    <select id="getRegionListByCondition" resultType="com.fjycxt.basedata.pojo.entity.BaseRegionDo">
         SELECT id, province, city, county, town FROM base_region
         WHERE deleted = 0 AND 1=1
         <if test="dto.province != null and dto.province != ''">

@@ -2,8 +2,8 @@ package com.fjycxt.comapi.service.impl;
 
 import com.fjycxt.common.deepseek.DeepSeekConfig;
 import com.fjycxt.common.core.enums.AiEnum;
-import com.fjycxt.comapi.pojo.Dto.deepseek.DeepSeekRequest;
-import com.fjycxt.comapi.pojo.Vo.deepseek.DeepSeekResponse;
+import com.fjycxt.comapi.pojo.dto.deepseek.DeepSeekRequest;
+import com.fjycxt.comapi.pojo.vo.deepseek.DeepSeekResponse;
 import com.fjycxt.comapi.service.AIService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

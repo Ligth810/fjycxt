@@ -16,6 +16,7 @@
         <module>comapi</module>
         <module>model</module>
         <module>api</module>
+        <module>prize</module>
     </modules>
     <dependencies>
         <dependency>

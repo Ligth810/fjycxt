@@ -1,7 +1,7 @@
 package com.fjycxt.user.controller;
 
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.user.pojo.Dto.AddUserDto;
+import com.fjycxt.user.pojo.dto.AddUserDto;
 import com.fjycxt.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

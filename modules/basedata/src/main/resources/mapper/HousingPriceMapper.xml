@@ -2,14 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.fjycxt.basedata.mapper.HousingPriceMapper">
 
-    <select id="getFj" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetFjxqByIdVo">
+    <select id="getFj" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetFjxqByIdVo">
         select *
         from housing_price h
         inner join base_region r on h.region_id=r.id
         where r.province=#{province} and r.city=#{city} and r.county=#{county} and r.town=#{town} and h.year=#{year} and h.month=#{month}
     </select>
 
-    <select id="getFjxqById" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetFjxqByIdVo">
+    <select id="getFjxqById" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetFjxqByIdVo">
         SELECT
             *
         FROM housing_price h
@@ -18,7 +18,7 @@
     </select>
 
     <!-- 查询最高峰值的地区 -->
-    <select id="getMostHeightFjArea" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetMostHeightFjAreaVo">
+    <select id="getMostHeightFjArea" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetMostHeightFjAreaVo">
         SELECT
             r.province,
             r.city,
@@ -32,7 +32,7 @@
     </select>
 
     <!-- 查询年份跨度 -->
-    <select id="getYearSpan" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetYearSpanVo">
+    <select id="getYearSpan" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetYearSpanVo">
         SELECT
             MIN(year) AS startYear,
             MAX(year) AS endYear,
@@ -101,7 +101,7 @@
         END
     </select>
 
-    <select id="getMostChangeRateFjArea" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetMostChangeRateAreaVo">
+    <select id="getMostChangeRateFjArea" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetMostChangeRateAreaVo">
         SELECT
             r.city,
             r.county,
@@ -113,7 +113,7 @@
         ORDER BY h.change_rate DESC LIMIT 10
     </select>
 
-    <select id="getLowChangeRateFjArea" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetLowChangeRateAreaVo">
+    <select id="getLowChangeRateFjArea" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetLowChangeRateAreaVo">
         SELECT
             r.city,
             r.county,
@@ -125,14 +125,14 @@
         ORDER BY h.change_rate ASC LIMIT 10
     </select>
 
-    <select id="getFjdb" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetFjdbVo">
+    <select id="getFjdb" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetFjdbVo">
         SELECT price
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
         WHERE r.province=#{province} and r.city= #{city} and r.county= #{county} and r.town= #{town} and h.year = #{year} and h.month = #{month}
     </select>
 
-    <select id="getLastYearMonth" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetLatestYearMonthVo">
+    <select id="getLastYearMonth" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetLatestYearMonthVo">
         SELECT year, month
         FROM housing_price
         WHERE deleted = 0
@@ -140,7 +140,7 @@
         LIMIT 1
     </select>
 
-    <select id="getLatestYearMonthByRegionId" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetLatestYearMonthByRegionIdVo">
+    <select id="getLatestYearMonthByRegionId" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetLatestYearMonthByRegionIdVo">
         SELECT year, month
         FROM housing_price
         WHERE deleted = 0 AND region_id = #{regionId}
@@ -148,7 +148,7 @@
         LIMIT 1
     </select>
 
-    <select id="getLastYearMonthByRegionId" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetLastYearMonthByRegionIdVo">
+    <select id="getLastYearMonthByRegionId" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetLastYearMonthByRegionIdVo">
         SELECT year, month
         FROM housing_price
         WHERE deleted = 0 AND region_id = #{regionId}
@@ -162,7 +162,7 @@
         WHERE deleted = 0 AND region_id = #{regionId}
     </select>
 
-    <select id="selectRecyclePricePageByRegionIds" resultType="com.fjycxt.basedata.pojo.Vo.housingPrice.GetFjxqByIdVo">
+    <select id="selectRecyclePricePageByRegionIds" resultType="com.fjycxt.basedata.pojo.vo.housingPrice.GetFjxqByIdVo">
         SELECT h.id,h.year,h.month,h.price,h.change_rate,r.province,r.city,r.county,r.town
         FROM housing_price h
         INNER JOIN base_region r ON h.region_id = r.id
@@ -199,7 +199,7 @@
         ORDER BY r.id DESC
     </select>
 
-    <select id="selectPricePageByRegionIds" resultType="com.fjycxt.basedata.pojo.Do.HousingPriceDo">
+    <select id="selectPricePageByRegionIds" resultType="com.fjycxt.basedata.pojo.entity.HousingPriceDo">
         SELECT id, region_id, year, month, price, change_rate
         FROM housing_price
         WHERE deleted = 0

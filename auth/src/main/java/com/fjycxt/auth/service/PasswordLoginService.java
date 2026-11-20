@@ -1,7 +1,7 @@
 package com.fjycxt.auth.service;
 
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.user.pojo.Dto.PasswordLoginDto;
+import com.fjycxt.user.pojo.dto.PasswordLoginDto;
 import jakarta.servlet.http.HttpServletResponse;
 
 public interface PasswordLoginService {

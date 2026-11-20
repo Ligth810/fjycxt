@@ -1,0 +1,44 @@
+package com.fjycxt.user.pojo.dto;
+
+import com.fjycxt.common.core.constant.RegexConstants;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.*;
+import lombok.Data;
+import java.io.Serializable;
+import java.util.Date;
+
+@Data
+@Schema(description = "添加用户DTO")
+public class AddUserDto implements Serializable {
+
+    @Schema(description = "用户名")
+    @NotBlank(message = "用户名不能为空")
+    @Pattern(regexp = RegexConstants.USERNAME, message = "用户名只能包含字母、数字或特殊字符，长度为6-10个字符")
+    private String username;
+
+    @Schema(description = "用户昵称")
+    @Size(min = 2, max = 10, message = "用户昵称长度为2-10字符")
+    private String name;
+
+    @Schema(description = "密码")
+    @NotBlank(message = "密码不能为空")
+    @Size(min = 8, message = "密码长度不能少于8位")
+    @Size(max = 20, message = "密码长度不能超过20位")
+    @Pattern(regexp = RegexConstants.PASSWORD, message = "密码必须包含大写字母、小写字母、数字和特殊字符(@$!%*?&)")
+    private String password;
+
+    @Schema(description = "性别")
+    private Long sex;
+
+    @Schema(description = "地址")
+    private String address;
+
+    @Schema(description = "用户头像")
+    private String userPic;
+
+    @Schema(description = "用户生日")
+    private Date birthday;
+
+    @Schema(description = "个人介绍")
+    private String presentation;
+}

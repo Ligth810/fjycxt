@@ -2,12 +2,12 @@ package com.fjycxt.basedata.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.basedata.pojo.Do.HousingPriceDo;
-import com.fjycxt.basedata.pojo.Dto.housingPrice.AddFjDto;
-import com.fjycxt.basedata.pojo.Dto.housingPrice.GetFjPageListDto;
-import com.fjycxt.basedata.pojo.Dto.housingPrice.GetFjdbDto;
-import com.fjycxt.basedata.pojo.Dto.housingPrice.GetJgqjzbDto;
-import com.fjycxt.basedata.pojo.Vo.housingPrice.*;
+import com.fjycxt.basedata.pojo.entity.HousingPriceDo;
+import com.fjycxt.basedata.pojo.dto.housingPrice.AddFjDto;
+import com.fjycxt.basedata.pojo.dto.housingPrice.GetFjPageListDto;
+import com.fjycxt.basedata.pojo.dto.housingPrice.GetFjdbDto;
+import com.fjycxt.basedata.pojo.dto.housingPrice.GetJgqjzbDto;
+import com.fjycxt.basedata.pojo.vo.housingPrice.*;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

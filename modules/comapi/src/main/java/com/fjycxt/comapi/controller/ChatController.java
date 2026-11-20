@@ -1,7 +1,7 @@
 package com.fjycxt.comapi.controller;
 
 import com.fjycxt.common.deepseek.DeepSeekConfig;
-import com.fjycxt.comapi.pojo.Vo.deepseek.DeepSeekResponse;
+import com.fjycxt.comapi.pojo.vo.deepseek.DeepSeekResponse;
 import com.fjycxt.comapi.service.AIService;
 import io.github.pigmesh.ai.deepseek.core.DeepSeekClient;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionRequest;

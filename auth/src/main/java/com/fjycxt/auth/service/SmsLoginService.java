@@ -1,6 +1,6 @@
 package com.fjycxt.auth.service;
 
-import com.fjycxt.comapi.pojo.Dto.sms.PhoneLoginDto;
+import com.fjycxt.comapi.pojo.dto.sms.PhoneLoginDto;
 import com.fjycxt.common.core.domain.Result;
 
 public interface SmsLoginService {

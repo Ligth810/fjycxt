@@ -16,6 +16,11 @@
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
         <dependency>
+            <groupId>com.fjycxt.modules.prize</groupId>
+            <artifactId>prize</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
             <groupId>com.fjycxt.modules.comapi</groupId>
             <artifactId>comapi</artifactId>
             <version>0.0.1-SNAPSHOT</version>

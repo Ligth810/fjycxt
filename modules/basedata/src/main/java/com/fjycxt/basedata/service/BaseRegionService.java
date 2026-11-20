@@ -3,13 +3,13 @@ package com.fjycxt.basedata.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
-import com.fjycxt.basedata.pojo.Dto.baseRegion.AddRegionDto;
-import com.fjycxt.basedata.pojo.Dto.baseRegion.GetRegionInfoDto;
-import com.fjycxt.basedata.pojo.Dto.baseRegion.GetRegionPageDto;
-import com.fjycxt.basedata.pojo.Dto.baseRegion.UpdateRegionByIdDto;
-import com.fjycxt.basedata.pojo.Vo.baseRegion.GetRegionInfoVo;
-import com.fjycxt.basedata.pojo.Vo.baseRegion.GetRegionPageVo;
-import com.fjycxt.basedata.pojo.Vo.baseRegion.RegionTreeVo;
+import com.fjycxt.basedata.pojo.dto.baseRegion.AddRegionDto;
+import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionInfoDto;
+import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionPageDto;
+import com.fjycxt.basedata.pojo.dto.baseRegion.UpdateRegionByIdDto;
+import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionInfoVo;
+import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionPageVo;
+import com.fjycxt.basedata.pojo.vo.baseRegion.RegionTreeVo;
 import java.util.List;
 
 public interface BaseRegionService {

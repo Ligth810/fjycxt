@@ -2,10 +2,10 @@ package com.fjycxt.api.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.Do.LogDo;
-import com.fjycxt.api.pojo.Dto.log.GetLogPageListDto;
-import com.fjycxt.api.pojo.Vo.log.GetLogPageListVo;
-import com.fjycxt.api.pojo.Vo.log.MostPopularAreaVO;
+import com.fjycxt.api.pojo.entity.LogDo;
+import com.fjycxt.api.pojo.dto.log.GetLogPageListDto;
+import com.fjycxt.api.pojo.vo.log.GetLogPageListVo;
+import com.fjycxt.api.pojo.vo.log.MostPopularAreaVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;

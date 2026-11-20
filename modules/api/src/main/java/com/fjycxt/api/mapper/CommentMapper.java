@@ -1,8 +1,8 @@
 package com.fjycxt.api.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.fjycxt.api.pojo.Do.CommentDo;
-import com.fjycxt.api.pojo.Vo.comment.GetCommentListByArticleIdVo;
+import com.fjycxt.api.pojo.entity.CommentDo;
+import com.fjycxt.api.pojo.vo.comment.GetCommentListByArticleIdVo;
 import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 

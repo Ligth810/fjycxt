@@ -1,8 +1,8 @@
 package com.fjycxt.comapi.controller;
 
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.comapi.pojo.Dto.email.EmailCodeRequest;
-import com.fjycxt.comapi.pojo.Dto.email.EmailResetPasswordDto;
+import com.fjycxt.comapi.pojo.dto.email.EmailCodeRequest;
+import com.fjycxt.comapi.pojo.dto.email.EmailResetPasswordDto;
 import com.fjycxt.comapi.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

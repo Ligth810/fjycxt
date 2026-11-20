@@ -1,13 +1,13 @@
 package com.fjycxt.model.service;
 
-import com.fjycxt.basedata.pojo.Vo.housingPrice.GetMonthsXlVo;
-import com.fjycxt.model.pojo.Dto.CrawlerDto;
-import com.fjycxt.model.pojo.Dto.PredictDto;
-import com.fjycxt.model.pojo.Dto.RealAndPredictDto;
-import com.fjycxt.model.pojo.Vo.CrawlerVo;
-import com.fjycxt.model.pojo.Vo.ModelMetricsVo;
-import com.fjycxt.model.pojo.Vo.ModelDetailsVo;
-import com.fjycxt.model.pojo.Vo.PredictVo;
+import com.fjycxt.basedata.pojo.vo.housingPrice.GetMonthsXlVo;
+import com.fjycxt.model.pojo.dto.CrawlerDto;
+import com.fjycxt.model.pojo.dto.PredictDto;
+import com.fjycxt.model.pojo.dto.RealAndPredictDto;
+import com.fjycxt.model.pojo.vo.CrawlerVo;
+import com.fjycxt.model.pojo.vo.ModelMetricsVo;
+import com.fjycxt.model.pojo.vo.ModelDetailsVo;
+import com.fjycxt.model.pojo.vo.PredictVo;
 import java.util.List;
 
 public interface ModelFastApiService {

@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fjycxt.api.mapper.ArticleMapper;
 import com.fjycxt.article.mq.message.ArticleLikeMessage;
-import com.fjycxt.api.pojo.Do.ArticleDo;
+import com.fjycxt.api.pojo.entity.ArticleDo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;

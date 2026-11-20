@@ -1,8 +1,8 @@
 package com.fjycxt.api.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.fjycxt.api.pojo.Do.SearchDo;
-import com.fjycxt.api.pojo.Vo.search.GetUserSearchVo;
+import com.fjycxt.api.pojo.entity.SearchDo;
+import com.fjycxt.api.pojo.vo.search.GetUserSearchVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;

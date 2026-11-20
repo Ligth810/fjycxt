@@ -1,15 +1,15 @@
 package com.fjycxt.article.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.Dto.article.GetArticleTotalPageListDto;
-import com.fjycxt.api.pojo.Dto.article.GetArticleUserPageListDto;
-import com.fjycxt.api.pojo.Vo.article.GetArticleAndCommentVo;
-import com.fjycxt.api.pojo.Dto.article.AddArticleDto;
-import com.fjycxt.api.pojo.Dto.article.UpdateArticleDto;
+import com.fjycxt.api.pojo.dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.api.pojo.dto.article.GetArticleUserPageListDto;
+import com.fjycxt.api.pojo.vo.article.GetArticleAndCommentVo;
+import com.fjycxt.api.pojo.dto.article.AddArticleDto;
+import com.fjycxt.api.pojo.dto.article.UpdateArticleDto;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.api.pojo.Vo.article.GetArticleTotalPageListVO;
-import com.fjycxt.api.pojo.Vo.article.GetArticleUserPageListVO;
-import com.fjycxt.api.pojo.Vo.article.GetArticleVo;
+import com.fjycxt.api.pojo.vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.api.pojo.vo.article.GetArticleUserPageListVO;
+import com.fjycxt.api.pojo.vo.article.GetArticleVo;
 import java.util.List;
 
 public interface ArticleService {

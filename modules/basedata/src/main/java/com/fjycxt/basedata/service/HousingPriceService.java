@@ -2,12 +2,12 @@ package com.fjycxt.basedata.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.mybatisplus.page.PageParam;
-import com.fjycxt.basedata.pojo.Dto.housingPrice.*;
+import com.fjycxt.basedata.pojo.dto.housingPrice.*;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.basedata.pojo.Vo.housingPrice.GetFjxqByIdVo;
-import com.fjycxt.basedata.pojo.Vo.housingPrice.GetJgqjzbVo;
-import com.fjycxt.basedata.pojo.Vo.housingPrice.GetMostHeightFjAreaVo;
-import com.fjycxt.basedata.pojo.Vo.housingPrice.TencentDWFWVo;
+import com.fjycxt.basedata.pojo.vo.housingPrice.GetFjxqByIdVo;
+import com.fjycxt.basedata.pojo.vo.housingPrice.GetJgqjzbVo;
+import com.fjycxt.basedata.pojo.vo.housingPrice.GetMostHeightFjAreaVo;
+import com.fjycxt.basedata.pojo.vo.housingPrice.TencentDWFWVo;
 import java.util.List;
 
 public interface HousingPriceService {

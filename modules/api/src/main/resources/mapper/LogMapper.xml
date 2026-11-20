@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.fjycxt.api.mapper.LogMapper">
 
-    <select id="getLogPageList" resultType="com.fjycxt.api.pojo.Vo.log.GetLogPageListVo">
+    <select id="getLogPageList" resultType="com.fjycxt.api.pojo.vo.log.GetLogPageListVo">
         select * from event_log
         where 1=1
         <if test="username != null and username != ''">
@@ -28,7 +28,7 @@
         order by time desc
     </select>
 
-    <select id="getMostPopularArea" resultType="com.fjycxt.api.pojo.Vo.log.MostPopularAreaVO">
+    <select id="getMostPopularArea" resultType="com.fjycxt.api.pojo.vo.log.MostPopularAreaVO">
         WITH region_parts AS (
             SELECT
                 -- 提取完整的地区信息
