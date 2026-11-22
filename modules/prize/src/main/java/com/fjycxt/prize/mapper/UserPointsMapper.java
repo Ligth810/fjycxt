@@ -18,18 +18,4 @@ public interface UserPointsMapper extends BaseMapper<UserPointsDo> {
      * @return Page<UserPointsDo>
      */
     Page<UserPointsDo> getUserPointsPage(Page<UserPointsDo> page, @Param("dto") GetUserPointsPageDto dto);
-
-    /**
-     * @description 统计用户已使用的积分总和（已抢购、已落实的订单，不含已取消）
-     * @author 黄家力
-     * @date 2026/11/22 16:19
-     * @param userId
-     * @return Integer
-     */
-    Integer sumUsedPoints(Long userId);
-
-    /**
-     * 查询用户积分记录
-     */
-    UserPointsDo selectUserPoints(Long userId);
 }

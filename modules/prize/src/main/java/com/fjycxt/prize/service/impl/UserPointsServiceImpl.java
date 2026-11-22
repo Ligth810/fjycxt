@@ -8,11 +8,15 @@ import com.fjycxt.prize.service.UserPointsService;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Map;
 
 @Service
 @Transactional
 public class UserPointsServiceImpl implements UserPointsService {
+
+    private static final ZoneId BIZ_ZONE = ZoneId.of("Asia/Shanghai");
 
     @Resource
     private UserPointsMapper userPointsMapper;
@@ -24,16 +28,19 @@ public class UserPointsServiceImpl implements UserPointsService {
         UserPointsDo userPointsDo = userPointsMapper.selectById(userId);
         UserPointsVo userPointsVo = new UserPointsVo();
         if (userPointsDo == null) {
-            userPointsVo.setTodayPoints(0);
             userPointsVo.setTotalPoints(0);
-            userPointsVo.setBalancePoints(0);
+            userPointsVo.setTodayPoints(0);
             userPointsVo.setUsedPoints(0);
-        } else {
-            userPointsVo.setTodayPoints(userPointsDo.getTodayPoints());
-            userPointsVo.setTotalPoints(userPointsDo.getTotalPoints());
-            userPointsVo.setBalancePoints(userPointsDo.getBalancePoints());
-            userPointsVo.setUsedPoints(userPointsDo.getUsedPoints());
+            userPointsVo.setBalancePoints(0);
+            return userPointsVo;
         }
+
+        // last_claim_time 不是今天时，今日获得视为 0
+        boolean isToday = LocalDate.now(BIZ_ZONE).equals(userPointsDo.getLastClaimTime());
+        userPointsVo.setTotalPoints(userPointsDo.getTotalPoints());
+        userPointsVo.setTodayPoints(isToday ? userPointsDo.getTodayPoints() : 0);
+        userPointsVo.setUsedPoints(userPointsDo.getUsedPoints());
+        userPointsVo.setBalancePoints(userPointsDo.getBalancePoints());
         return userPointsVo;
     }
 }

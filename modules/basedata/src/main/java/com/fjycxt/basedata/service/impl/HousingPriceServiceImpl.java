@@ -13,8 +13,8 @@ import com.fjycxt.basedata.pojo.entity.HousingPriceDo;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.RedisEnum;
 import com.fjycxt.common.mybatisplus.page.PageParam;
-import com.fjycxt.common.tencentDW.TencentDWEnum;
-import com.fjycxt.common.tencentDW.TencentDWProperties;
+import com.fjycxt.common.location.LocationEnum;
+import com.fjycxt.common.location.LocationProperties;
 import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.basedata.mapper.BaseRegionMapper;
 import com.fjycxt.basedata.mapper.HousingPriceMapper;
@@ -63,7 +63,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
     private ObjectMapper objectMapper;
 
     @Resource
-    private TencentDWProperties tencentDWProperties;
+    private LocationProperties locationProperties;
 
     @Resource
     private WebClient webClient;
@@ -384,11 +384,11 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             String cachedLocation = stringRedisTemplate.opsForValue().get(RedisEnum.LOCATION.getKey()+userId);
             if (StringUtils.isNotBlank(cachedLocation)) {
                 TencentDWFWVo adInfo = JSON.parseObject(cachedLocation, TencentDWFWVo.class);
-                return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+                return Result.success(LocationEnum.IPDW_OK.getMsg(), adInfo);
             } else {
                 // 构建请求URL
-                String url = UriComponentsBuilder.fromUriString(tencentDWProperties.getUrl())
-                        .queryParam("key", tencentDWProperties.getKey())
+                String url = UriComponentsBuilder.fromUriString(locationProperties.getUrl())
+                        .queryParam("key", locationProperties.getKey())
                         .queryParam("output", "json")
                         .build()
                         .toUriString();
@@ -414,12 +414,12 @@ public class HousingPriceServiceImpl implements HousingPriceService {
                 adInfo.setLat(locationNode.path("lat").asDouble());
                 adInfo.setLng(locationNode.path("lng").asDouble());
                 stringRedisTemplate.opsForValue().set(RedisEnum.LOCATION.getKey()+userId, JSON.toJSONString(adInfo), Duration.ofHours(1));
-                return Result.success(TencentDWEnum.IPDW_OK.getMsg(), adInfo);
+                return Result.success(LocationEnum.IPDW_OK.getMsg(), adInfo);
             }
         }
         catch (Exception e) {
             log.error("getLocation 失败", e);
-            return Result.error(TencentDWEnum.IPDW_ERROR.getMsg(),e.getMessage());
+            return Result.error(LocationEnum.IPDW_ERROR.getMsg(),e.getMessage());
         }
     }
 }

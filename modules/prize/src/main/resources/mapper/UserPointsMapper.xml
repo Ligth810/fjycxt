@@ -15,17 +15,4 @@
         order by up.last_claim_time desc
     </select>
 
-    <select id="selectUserPoints" resultType="com.fjycxt.prize.pojo.entity.UserPointsDo">
-        SELECT *
-        FROM user_points
-        WHERE user_id = #{userId}
-    </select>
-
-    <select id="sumUsedPoints" resultType="java.lang.Integer">
-        SELECT COALESCE(SUM(points), 0)
-        FROM prize_order
-        WHERE user_id = #{userId}
-          AND status IN (0, 2)
-    </select>
-
 </mapper>

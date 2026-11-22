@@ -21,7 +21,7 @@ public class PointUtil {
         LocalDate today = LocalDate.now(BIZ_ZONE);
 
         // 第一步：查
-        UserPointsDo row = userPointsMapper.selectUserPoints(userId);
+        UserPointsDo row = userPointsMapper.selectById(userId);
 
         // 第二步：没有就插
         if (row == null) {
@@ -30,6 +30,8 @@ public class PointUtil {
             userPointsDo.setLastClaimTime(today);
             userPointsDo.setTodayPoints(PointRuleEnum.AMOUNT.getNumber());
             userPointsDo.setTotalPoints(PointRuleEnum.AMOUNT.getNumber());
+            userPointsDo.setBalancePoints(PointRuleEnum.AMOUNT.getNumber());
+            userPointsDo.setUsedPoints(0);
             userPointsMapper.insert(userPointsDo);
             return;
         }
@@ -38,12 +40,14 @@ public class PointUtil {
         if (!isToday) {
             row.setTodayPoints(PointRuleEnum.AMOUNT.getNumber());
             row.setTotalPoints(row.getTotalPoints() + PointRuleEnum.AMOUNT.getNumber());
+            row.setBalancePoints(row.getBalancePoints() + PointRuleEnum.AMOUNT.getNumber());
             row.setLastClaimTime(today);
             userPointsMapper.updateById(row);
         }
         if (isToday && row.getTodayPoints() < PointRuleEnum.DAILYLIMIT.getNumber()) {
             row.setTodayPoints(row.getTodayPoints() + PointRuleEnum.AMOUNT.getNumber());
             row.setTotalPoints(row.getTotalPoints() + PointRuleEnum.AMOUNT.getNumber());
+            row.setBalancePoints(row.getBalancePoints() + PointRuleEnum.AMOUNT.getNumber());
             row.setLastClaimTime(today);
             userPointsMapper.updateById(row);
         }
