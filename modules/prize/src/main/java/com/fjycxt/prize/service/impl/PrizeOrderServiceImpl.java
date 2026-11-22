@@ -1,6 +1,5 @@
 package com.fjycxt.prize.service.impl;
 
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -12,6 +11,7 @@ import com.fjycxt.prize.mapper.PrizeMapper;
 import com.fjycxt.prize.mapper.PrizeOrderMapper;
 import com.fjycxt.prize.mapper.PrizeUserQuotaMapper;
 import com.fjycxt.prize.mapper.UserPointsMapper;
+import com.fjycxt.prize.mq.message.AddPrizeOrderMessage;
 import com.fjycxt.prize.pojo.dto.CancelOrderDto;
 import com.fjycxt.prize.pojo.dto.GetAdminOrderPageDto;
 import com.fjycxt.prize.pojo.dto.GetPrizePageDto;
@@ -73,16 +73,12 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
 
         PrizeDo prize = prizeMapper.selectById(dto.getPrizeId());
         PrizeStatusEnum status = PrizeStatusEnum.compute(prize, now);
-        if (PrizeStatusEnum.PENDING.equals(status)) {
-            return Result.error("抢购尚未开始");
+        if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
+            return Result.error("奖品已售罄");
         }
         if (PrizeStatusEnum.ENDED.equals(status)) {
             return Result.error("抢购已结束");
         }
-        if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
-            return Result.error("奖品已售罄");
-        }
-        int personLimit = prize.getPersonLimit() == null ? 1 : prize.getPersonLimit();
         // 限购计数行不存在时初始化，并发场景下重复插入由唯一索引兜底
         if (quotaMapper.selectQuota(prize.getId(), userId) == null) {
             PrizeUserQuotaDo newQuota = new PrizeUserQuotaDo();
@@ -97,18 +93,17 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 .set(PrizeUserQuotaDo::getUpdateTime, now)
                 .eq(PrizeUserQuotaDo::getPrizeId, prize.getId())
                 .eq(PrizeUserQuotaDo::getUserId, userId)
-                .le(PrizeUserQuotaDo::getQuantity, personLimit - 1));
+                .le(PrizeUserQuotaDo::getQuantity, prize.getPersonLimit() - 1));
         if (quotaRows == 0) {
             return Result.error("已超过每人限购数量");
         }
 
-        int price = prize.getPrice() == null ? 0 : prize.getPrice();
-        if (price > 0) {
+        if (prize.getPrice() > 0) {
             int pointRows = userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
-                    .setSql("balance_points = balance_points - {0}", price)
-                    .setSql("used_points = used_points + {0}", price)
+                    .setSql("balance_points = balance_points - {0}", prize.getPrice())
+                    .setSql("used_points = used_points + {0}", prize.getPrice())
                     .eq(UserPointsDo::getUserId, userId)
-                    .ge(UserPointsDo::getBalancePoints, price));
+                    .ge(UserPointsDo::getBalancePoints, prize.getPrice()));
             if (pointRows == 0) {
                 return Result.error("积分不足");
             }
@@ -116,16 +111,9 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
 
         // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
         rocketMQTemplate.convertAndSend("fjycxt-prize-topic:prizeReduce", JSON.toJSONString(prize.getId()));
-
-        PrizeOrderDo order = new PrizeOrderDo();
-        order.setOrderNo("PO" + IdUtil.fastSimpleUUID());
-        order.setPrizeId(prize.getId());
-        order.setUserId(userId);
-        order.setPoints(price);
-        order.setStatus(OrderStatusEnum.PURCHASED.getCode());
-        order.setCreateTime(now);
-        order.setUpdateTime(now);
-        prizeOrderMapper.insert(order);
+        // 插入订单
+        AddPrizeOrderMessage message = new AddPrizeOrderMessage(prize.getId(), userId, prize.getPrice());
+        rocketMQTemplate.convertAndSend("fjycxt-prize-topic:AddPrizeOrder", JSON.toJSONString(message));
         return Result.success("抢购成功");
     }
 
