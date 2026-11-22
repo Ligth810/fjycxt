@@ -8,7 +8,6 @@ import com.fjycxt.prize.pojo.dto.GetAdminOrderPageDto;
 import com.fjycxt.prize.pojo.dto.SeckillDto;
 import com.fjycxt.prize.pojo.vo.AdminOrderVo;
 import com.fjycxt.prize.pojo.vo.OrderVo;
-import com.fjycxt.prize.pojo.vo.SeckillResultVo;
 
 public interface PrizeOrderService {
 
@@ -19,7 +18,7 @@ public interface PrizeOrderService {
      * @param dto
      * @return Result<SeckillResultVo>
      */
-    Result<SeckillResultVo> seckill(SeckillDto dto);
+    Result<String> seckill(SeckillDto dto);
 
     /**
      * @description 取消订单，退积分、退库存、退限购额度

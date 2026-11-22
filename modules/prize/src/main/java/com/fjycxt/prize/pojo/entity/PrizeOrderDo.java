@@ -15,6 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("prize_order")
+@Schema(description = "奖品抢购订单表")
 public class PrizeOrderDo implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -35,9 +36,6 @@ public class PrizeOrderDo implements Serializable {
     @Schema(description = "下单时积分单价快照", name = "points", implementation = Integer.class)
     private Integer points;
 
-    /**
-     * 0-已抢购 1-已取消 2-已落实
-     */
     @Schema(description = "状态: 0-已抢购, 1-已取消, 2-已落实", name = "status", implementation = Long.class)
     private Long status;
 

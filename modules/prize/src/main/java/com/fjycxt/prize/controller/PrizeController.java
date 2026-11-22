@@ -98,7 +98,7 @@ public class PrizeController {
 
     @PostMapping("seckill")
     @Operation(summary = "抢购")
-    public Result<SeckillResultVo> seckill(@Valid @RequestBody SeckillDto dto) {
+    public Result<String> seckill(@Valid @RequestBody SeckillDto dto) {
         return prizeOrderService.seckill(dto);
     }
 

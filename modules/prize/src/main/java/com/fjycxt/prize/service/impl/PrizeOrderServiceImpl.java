@@ -2,6 +2,7 @@ package com.fjycxt.prize.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
@@ -23,9 +24,9 @@ import com.fjycxt.prize.pojo.enums.OrderStatusEnum;
 import com.fjycxt.prize.pojo.enums.PrizeStatusEnum;
 import com.fjycxt.prize.pojo.vo.AdminOrderVo;
 import com.fjycxt.prize.pojo.vo.OrderVo;
-import com.fjycxt.prize.pojo.vo.SeckillResultVo;
 import com.fjycxt.prize.service.PrizeOrderService;
 import jakarta.annotation.Resource;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,9 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
     private PrizeMapper prizeMapper;
 
     @Resource
+    private RocketMQTemplate rocketMQTemplate;
+
+    @Resource
     private PrizeOrderMapper prizeOrderMapper;
 
     @Resource
@@ -53,7 +57,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
     private StringRedisTemplate stringRedisTemplate;
 
     @Override
-    public Result<SeckillResultVo> seckill(SeckillDto dto) {
+    public Result<String> seckill(SeckillDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         Date now = new Date();
@@ -98,22 +102,9 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
             return Result.error("已超过每人限购数量");
         }
 
-        // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
-        prizeMapper.update(null, new LambdaUpdateWrapper<PrizeDo>()
-                .setSql("status = CASE WHEN stock = 1 THEN 2 ELSE status END")
-                .setSql("sold_count = sold_count + 1")
-                .setSql("stock = stock - 1")
-                .set(PrizeDo::getUpdateTime, now)
-                .eq(PrizeDo::getId, prize.getId())
-                .eq(PrizeDo::getDeleted, 0L)
-                .in(PrizeDo::getStatus, PrizeStatusEnum.PENDING.getCode(), PrizeStatusEnum.ON_SALE.getCode())
-                .le(PrizeDo::getPublishTime, now)
-                .gt(PrizeDo::getEndTime, now)
-                .gt(PrizeDo::getStock, 0));
-
         int price = prize.getPrice() == null ? 0 : prize.getPrice();
         if (price > 0) {
-            int pointRows = userPointsMapper.update(null, new LambdaUpdateWrapper<UserPointsDo>()
+            int pointRows = userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
                     .setSql("balance_points = balance_points - {0}", price)
                     .setSql("used_points = used_points + {0}", price)
                     .eq(UserPointsDo::getUserId, userId)
@@ -122,6 +113,9 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 return Result.error("积分不足");
             }
         }
+
+        // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
+        rocketMQTemplate.convertAndSend("fjycxt-prize-topic:prizeReduce", JSON.toJSONString(prize.getId()));
 
         PrizeOrderDo order = new PrizeOrderDo();
         order.setOrderNo("PO" + IdUtil.fastSimpleUUID());
@@ -132,13 +126,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         order.setCreateTime(now);
         order.setUpdateTime(now);
         prizeOrderMapper.insert(order);
-
-        SeckillResultVo vo = new SeckillResultVo();
-        vo.setOrderId(order.getId());
-        vo.setOrderNo(order.getOrderNo());
-        vo.setPoints(price);
-        vo.setStatus(order.getStatus());
-        return Result.success("抢购成功", vo);
+        return Result.success("抢购成功");
     }
 
     @Override
@@ -209,9 +197,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
     public Result<Page<OrderVo>> getMyOrders(GetPrizePageDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
-        int pageNum = dto.getPageNum() <= 0 ? 1 : dto.getPageNum();
-        int pageSize = dto.getPageSize() <= 0 ? 10 : dto.getPageSize();
-        Page<OrderVo> page = prizeOrderMapper.selectMyOrderPage(new Page<>(pageNum, pageSize), userId);
+        Page<OrderVo> page = prizeOrderMapper.selectMyOrderPage(new Page<>(dto.getPageNum(), dto.getPageSize()), userId);
         for (OrderVo vo : page.getRecords()) {
             vo.setStatusDesc(OrderStatusEnum.descOf(vo.getStatus()));
         }
@@ -225,9 +211,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         if (typeDm != 3) {
             return Result.error("没有权限访问奖品管理");
         }
-        int pageNum = dto.getPageNum() <= 0 ? 1 : dto.getPageNum();
-        int pageSize = dto.getPageSize() <= 0 ? 10 : dto.getPageSize();
-        Page<AdminOrderVo> page = prizeOrderMapper.selectAdminOrderPage(new Page<>(pageNum, pageSize), dto);
+        Page<AdminOrderVo> page = prizeOrderMapper.selectAdminOrderPage(new Page<>(dto.getPageNum(), dto.getPageSize()), dto);
         for (AdminOrderVo vo : page.getRecords()) {
             vo.setStatusDesc(OrderStatusEnum.descOf(vo.getStatus()));
         }
@@ -241,14 +225,11 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         if (typeDm != 3) {
             return Result.error("没有权限访问奖品管理");
         }
-        int rows = prizeOrderMapper.update(new LambdaUpdateWrapper<PrizeOrderDo>()
+        prizeOrderMapper.update(new LambdaUpdateWrapper<PrizeOrderDo>()
                 .set(PrizeOrderDo::getStatus, OrderStatusEnum.ISSUED.getCode())
                 .set(PrizeOrderDo::getUpdateTime, new Date())
                 .eq(PrizeOrderDo::getId, orderId)
                 .eq(PrizeOrderDo::getStatus, OrderStatusEnum.PURCHASED.getCode()));
-        if (rows == 0) {
-            return Result.error("只有已抢购的订单可以发放");
-        }
         return Result.success("发放成功");
     }
 }

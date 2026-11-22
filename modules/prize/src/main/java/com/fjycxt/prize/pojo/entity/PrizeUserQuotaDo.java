@@ -15,6 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("prize_user_quota")
+@Schema(description = "奖品每人限购计数表")
 public class PrizeUserQuotaDo implements Serializable {
 
     private static final long serialVersionUID = 1L;
