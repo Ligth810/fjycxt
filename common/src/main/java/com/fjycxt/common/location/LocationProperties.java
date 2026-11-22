@@ -1,4 +1,4 @@
-package com.fjycxt.common.tencentDW;
+package com.fjycxt.common.location;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -6,8 +6,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "tencendw")
-public class TencentDWProperties {
+@ConfigurationProperties(prefix = "location")
+public class LocationProperties {
 
     /**
      * 密钥

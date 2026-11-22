@@ -1,13 +1,13 @@
-package com.fjycxt.common.tencentDW;
+package com.fjycxt.common.location;
 
-public enum TencentDWEnum {
+public enum LocationEnum {
 
     IPDW_OK("获取IP定位信息成功！"),
     IPDW_ERROR("获取IP定位信息失败！");
 
     private String msg;
 
-    TencentDWEnum(String msg){this.msg=msg;}
+    LocationEnum(String msg){this.msg=msg;}
 
     public String getMsg() {
         return msg;

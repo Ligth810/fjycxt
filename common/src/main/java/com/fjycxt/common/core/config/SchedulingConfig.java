@@ -1,0 +1,12 @@
+package com.fjycxt.common.core.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+/**
+ * 开启定时任务支持
+ */
+@Configuration
+@EnableScheduling
+public class SchedulingConfig {
+}
