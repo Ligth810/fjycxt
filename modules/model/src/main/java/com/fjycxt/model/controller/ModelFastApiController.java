@@ -81,13 +81,9 @@ public class ModelFastApiController {
                     .filter(s -> !"全部".equals(s))
                     .filter(s -> !s.isEmpty())
                     .collect(Collectors.joining("-"));
-            String fileName = areaPrefix
-                    + first.getYear() + "-" + first.getMonth()
-                    + "至"
+            String fileName = areaPrefix + first.getYear() + "-" + first.getMonth() + "至"
                     + data.get(data.size() - 1).getYear() + "-" + data.get(data.size() - 1).getMonth()
-                    + "爬虫数据"
-                    + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN)
-                    + ".csv";
+                    + "爬虫数据" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv";
             FileUtils.setAttachmentResponseHeader(response, fileName);
             EasyExcel.write(response.getOutputStream(), ExportCrawlerDataDto.class)
                     .excelType(ExcelTypeEnum.CSV)

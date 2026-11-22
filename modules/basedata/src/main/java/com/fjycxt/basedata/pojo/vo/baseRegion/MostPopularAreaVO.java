@@ -1,4 +1,4 @@
-package com.fjycxt.api.pojo.vo.log;
+package com.fjycxt.basedata.pojo.vo.baseRegion;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

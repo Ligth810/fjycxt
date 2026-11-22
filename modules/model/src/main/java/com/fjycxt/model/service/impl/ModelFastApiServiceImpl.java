@@ -1,5 +1,6 @@
 package com.fjycxt.model.service.impl;
 
+import com.fjycxt.basedata.service.PredictCountService;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.model.pojo.dto.CrawlerDto;
@@ -34,6 +35,9 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     @Resource
     private UserTypeMapper userTypeMapper;
+
+    @Resource
+    private PredictCountService predictCountService;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -206,18 +210,21 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
         String logStr;
-        if (dto.getTown().equals("全部")){
-            String region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty();
-            logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
-                    "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
-        } else if (dto.getCounty().equals("全部")){
+        if (dto.getCounty().equals("全部")){
             String region= dto.getProvince()+"-"+dto.getCity();
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
+            predictCountService.insertPredictCount(region);
+        } else if (dto.getTown().equals("全部")){
+            String region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty();
+            logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
+                    "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
+            predictCountService.insertPredictCount(region);
         } else {
             String region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown();
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
+            predictCountService.insertPredictCount(region);
         }
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
         PointUtil.tryAddPoint(id);

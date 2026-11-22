@@ -10,6 +10,7 @@ import com.fjycxt.basedata.pojo.dto.baseRegion.GetUrlDto;
 import com.fjycxt.basedata.pojo.vo.baseRegion.GetRecycleRegionPageVo;
 import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.basedata.pojo.vo.baseRegion.GetUrlVo;
+import com.fjycxt.basedata.pojo.vo.baseRegion.MostPopularAreaVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

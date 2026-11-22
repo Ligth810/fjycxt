@@ -5,6 +5,8 @@ import cn.hutool.core.date.DateUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.basedata.mapper.PredictCountMapper;
+import com.fjycxt.basedata.pojo.vo.baseRegion.MostPopularAreaVO;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.core.utils.ServletUtils;
@@ -33,6 +35,9 @@ import java.util.List;
 @RequestMapping("/baseRegion")
 @Tag(name = "区域接口", description = "区域相关接口")
 public class BaseRegionController {
+
+    @Autowired
+    private PredictCountMapper predictCountMapper;
 
     @Autowired
     private BaseRegionMapper baseRegionMapper;
@@ -266,5 +271,19 @@ public class BaseRegionController {
     @Operation(summary = "获取区域数据信息")
     public Result<GetRegionInfoVo> getRegionInfo(@Valid @RequestBody GetRegionInfoDto dto) {
         return baseRegionService.getRegionInfo(dto);
+    }
+
+    @PostMapping("/getMostPopularArea")
+    @Operation(summary = "获取最受欢迎的地区")
+    public Result<List<MostPopularAreaVO>> getMostPopularArea() {
+        List<MostPopularAreaVO> list = predictCountMapper.getMostPopularArea();
+        return Result.success(list);
+    }
+
+    @PostMapping("/getPredictCount")
+    @Operation(summary = "获取预测次数")
+    public Result<Integer> getPredictCount() {
+        Integer count = predictCountMapper.getPredictCount();
+        return Result.success(count);
     }
 }
