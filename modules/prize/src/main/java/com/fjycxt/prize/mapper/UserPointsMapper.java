@@ -26,5 +26,10 @@ public interface UserPointsMapper extends BaseMapper<UserPointsDo> {
      * @param userId
      * @return Integer
      */
-    Integer sumUsedPoints(@Param("userId") Long userId);
+    Integer sumUsedPoints(Long userId);
+
+    /**
+     * 查询用户积分记录
+     */
+    UserPointsDo selectUserPoints(Long userId);
 }

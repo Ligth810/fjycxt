@@ -37,5 +37,5 @@ public interface PrizeMapper extends BaseMapper<PrizeDo> {
      * @param now
      * @return PrizeDo
      */
-    PrizeDo selectNextStartPrize(@Param("now") Date now);
+    PrizeDo selectNextStartPrize(Date now);
 }

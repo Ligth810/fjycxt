@@ -1,6 +1,7 @@
 package com.fjycxt.system.exception;
 
 import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.domain.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -59,6 +60,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public <T> Result<T> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e) {
         return Result.error("文件大小不能超过3MB");
+    }
+
+    /**
+     * 业务异常，保留业务错误码与附加数据（如服务端时间戳）
+     */
+    @ExceptionHandler(ServiceException.class)
+    public Result<Object> handleServiceException(ServiceException e) {
+        Integer code = e.getCode() == null ? 1 : e.getCode();
+        return new Result<>(code, e.getMessage(), e.getData());
     }
 
     @ExceptionHandler(Exception.class)
