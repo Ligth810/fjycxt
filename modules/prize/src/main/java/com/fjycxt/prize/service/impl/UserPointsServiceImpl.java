@@ -26,9 +26,13 @@ public class UserPointsServiceImpl implements UserPointsService {
         if (userPointsDo == null) {
             userPointsVo.setTodayPoints(0);
             userPointsVo.setTotalPoints(0);
+            userPointsVo.setBalancePoints(0);
+            userPointsVo.setUsedPoints(0);
         } else {
             userPointsVo.setTodayPoints(userPointsDo.getTodayPoints());
             userPointsVo.setTotalPoints(userPointsDo.getTotalPoints());
+            userPointsVo.setBalancePoints(userPointsDo.getBalancePoints());
+            userPointsVo.setUsedPoints(userPointsDo.getUsedPoints());
         }
         return userPointsVo;
     }

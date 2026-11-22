@@ -28,6 +28,10 @@ public class Result<T>{
         return new Result<>(1, "操作失败", data);
     }
 
+    public static <E> Result<E> error(Integer code,String message,E data) {
+        return new Result<>(code, message, data);
+    }
+
     public static Result error(String message) {
         return new Result(1, message, null);
     }

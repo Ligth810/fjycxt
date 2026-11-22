@@ -17,7 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class UserPointsDo implements Serializable {
 
     private static final long serialVersionUID = 992141674717829615L;
-    
+
     /**
      * 用户ID
      */
@@ -34,6 +34,16 @@ public class UserPointsDo implements Serializable {
      */
     @Schema(description = "总积分",name="totalPoints",implementation = Integer.class)
     private Integer totalPoints;
+    /**
+     * 积分余额
+     */
+    @Schema(description = "积分余额",name="balancePoints",implementation = Integer.class)
+    private Integer balancePoints;
+    /**
+     * 使用积分总和
+     */
+    @Schema(description = "使用积分总和",name="usedPoints",implementation = Integer.class)
+    private Integer usedPoints;
     /**
      * 最后一次领取日期(Asia/Shanghai)
      */

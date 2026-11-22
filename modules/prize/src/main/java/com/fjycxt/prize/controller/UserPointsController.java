@@ -1,6 +1,7 @@
 package com.fjycxt.prize.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.prize.mapper.UserPointsMapper;
 import com.fjycxt.prize.pojo.dto.GetUserPointsPageDto;
@@ -26,15 +27,15 @@ public class UserPointsController {
 
     @PostMapping("getUserPoints")
     @Operation(summary = "用户积分查询")
-    public UserPointsVo getUserPoints() {
-        return userPointsService.getUserPoints();
+    public Result<UserPointsVo> getUserPoints() {
+        return Result.success(userPointsService.getUserPoints());
     }
 
     @PostMapping("getUserPointsPage")
     @Operation(summary = "查询用户积分列表")
-    public Page<UserPointsDo> getUserPointsPage(@RequestBody GetUserPointsPageDto dto) {
+    public Result<Page<UserPointsDo>> getUserPointsPage(@RequestBody GetUserPointsPageDto dto) {
         PageDto pageDto=new PageDto();
         BeanUtils.copyProperties(dto,pageDto);
-        return userPointsMapper.getUserPointsPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),dto);
+        return Result.success(userPointsMapper.getUserPointsPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),dto));
     }
 }

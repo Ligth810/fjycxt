@@ -13,27 +13,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@TableName(value = "product" )
-@Schema(description = "商品表")
+@TableName(value = "prize" )
+@Schema(description = "奖品表")
 public class PrizeDo implements Serializable {
 
     private static final long serialVersionUID = -96493890022433725L;
 
     /**
-     * 商品ID
+     * 奖品ID
      */
-    @Schema(description = "商品ID",name="id",implementation = Long.class)
+    @Schema(description = "奖品ID",name="id",implementation = Long.class)
     @TableId
     private Long id;
     /**
-     * 商品名称
+     * 奖品名称
      */
-    @Schema(description = "商品名称",name="name",implementation = String.class)
+    @Schema(description = "奖品名称",name="name",implementation = String.class)
     private String name;
     /**
-     * 商品描述
+     * 奖品描述
      */
-    @Schema(description = "商品描述",name="description",implementation = String.class)
+    @Schema(description = "奖品描述",name="description",implementation = String.class)
     private String description;
     /**
      * 封面图

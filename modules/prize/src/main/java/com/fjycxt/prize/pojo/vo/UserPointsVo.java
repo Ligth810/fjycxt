@@ -13,6 +13,12 @@ public class UserPointsVo implements Serializable {
     @Schema(description = "当天已获得积分")
     private Integer todayPoints;
 
+    @Schema(description = "积分余额")
+    private Integer balancePoints;
+
+    @Schema(description = "使用积分总和")
+    private Integer usedPoints;
+
     @Schema(description = "总积分")
     private Integer totalPoints;
 }
