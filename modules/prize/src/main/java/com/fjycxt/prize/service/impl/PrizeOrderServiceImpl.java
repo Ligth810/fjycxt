@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.common.core.domain.ServiceException;
 import com.fjycxt.common.core.enums.RedisEnum;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.prize.mapper.PrizeMapper;
@@ -69,7 +68,16 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         }
 
         PrizeDo prize = prizeMapper.selectById(dto.getPrizeId());
-        checkBuyable(prize, now);
+        PrizeStatusEnum status = PrizeStatusEnum.compute(prize, now);
+        if (PrizeStatusEnum.PENDING.equals(status)) {
+            return Result.error("抢购尚未开始");
+        }
+        if (PrizeStatusEnum.ENDED.equals(status)) {
+            return Result.error("抢购已结束");
+        }
+        if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
+            return Result.error("奖品已售罄");
+        }
         int personLimit = prize.getPersonLimit() == null ? 1 : prize.getPersonLimit();
         // 限购计数行不存在时初始化，并发场景下重复插入由唯一索引兜底
         if (quotaMapper.selectQuota(prize.getId(), userId) == null) {
@@ -80,7 +88,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
             newQuota.setUpdateTime(now);
             quotaMapper.insert(newQuota);
         }
-        int quotaRows = quotaMapper.update(null, new LambdaUpdateWrapper<PrizeUserQuotaDo>()
+        int quotaRows = quotaMapper.update(new LambdaUpdateWrapper<PrizeUserQuotaDo>()
                 .setSql("quantity = quantity + 1")
                 .set(PrizeUserQuotaDo::getUpdateTime, now)
                 .eq(PrizeUserQuotaDo::getPrizeId, prize.getId())
@@ -91,7 +99,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         }
 
         // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
-        int stockRows = prizeMapper.update(null, new LambdaUpdateWrapper<PrizeDo>()
+        prizeMapper.update(null, new LambdaUpdateWrapper<PrizeDo>()
                 .setSql("status = CASE WHEN stock = 1 THEN 2 ELSE status END")
                 .setSql("sold_count = sold_count + 1")
                 .setSql("stock = stock - 1")
@@ -102,12 +110,6 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 .le(PrizeDo::getPublishTime, now)
                 .gt(PrizeDo::getEndTime, now)
                 .gt(PrizeDo::getStock, 0));
-        if (stockRows == 0) {
-            // 并发生效：以最新状态给出准确错误
-            PrizeDo latest = prizeMapper.selectById(prize.getId());
-            checkBuyable(latest, now);
-            return Result.error("抢购失败，请稍后重试");
-        }
 
         int price = prize.getPrice() == null ? 0 : prize.getPrice();
         if (price > 0) {
@@ -169,15 +171,14 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 .gt(PrizeUserQuotaDo::getQuantity, 0));
 
         // 2. 回补库存；已售罄且未到结束时间则重新上架，否则保持已结束
-        int stockRows = prizeMapper.update(null, new LambdaUpdateWrapper<PrizeDo>()
+        int stockRows = prizeMapper.update(new LambdaUpdateWrapper<PrizeDo>()
                 .setSql("status = CASE WHEN status = 2 AND end_time > {0} THEN 1 WHEN status = 2 THEN 3 ELSE status END", now)
                 .setSql("sold_count = CASE WHEN sold_count > 0 THEN sold_count - 1 ELSE 0 END")
                 .setSql("stock = stock + 1")
                 .set(PrizeDo::getUpdateTime, now)
                 .eq(PrizeDo::getId, order.getPrizeId())
                 .eq(PrizeDo::getDeleted, 0L)
-                .in(PrizeDo::getStatus, PrizeStatusEnum.ON_SALE.getCode(),
-                        PrizeStatusEnum.SOLD_OUT.getCode(), PrizeStatusEnum.ENDED.getCode()));
+                .in(PrizeDo::getStatus, PrizeStatusEnum.ON_SALE.getCode(), PrizeStatusEnum.SOLD_OUT.getCode(), PrizeStatusEnum.ENDED.getCode()));
         if (stockRows == 0) {
             return Result.error("奖品状态异常，无法取消订单");
         }
@@ -185,14 +186,14 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         // 3. 退还积分
         int points = order.getPoints() == null ? 0 : order.getPoints();
         if (points > 0) {
-            userPointsMapper.update(null, new LambdaUpdateWrapper<UserPointsDo>()
+            userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
                     .setSql("balance_points = balance_points + {0}", points)
                     .setSql("used_points = CASE WHEN used_points > {0} THEN used_points - {0} ELSE 0 END", points)
                     .eq(UserPointsDo::getUserId, userId));
         }
 
         // 4. 订单置为已取消，作为最终闸门
-        int updated = prizeOrderMapper.update(null, new LambdaUpdateWrapper<PrizeOrderDo>()
+        int updated = prizeOrderMapper.update(new LambdaUpdateWrapper<PrizeOrderDo>()
                 .eq(PrizeOrderDo::getId, order.getId())
                 .eq(PrizeOrderDo::getUserId, userId)
                 .eq(PrizeOrderDo::getStatus, OrderStatusEnum.PURCHASED.getCode())
@@ -240,7 +241,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         if (typeDm != 3) {
             return Result.error("没有权限访问奖品管理");
         }
-        int rows = prizeOrderMapper.update(null, new LambdaUpdateWrapper<PrizeOrderDo>()
+        int rows = prizeOrderMapper.update(new LambdaUpdateWrapper<PrizeOrderDo>()
                 .set(PrizeOrderDo::getStatus, OrderStatusEnum.ISSUED.getCode())
                 .set(PrizeOrderDo::getUpdateTime, new Date())
                 .eq(PrizeOrderDo::getId, orderId)
@@ -249,24 +250,5 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
             return Result.error("只有已抢购的订单可以发放");
         }
         return Result.success("发放成功");
-    }
-
-    /**
-     * 抢购准入校验，不通过直接抛业务异常
-     *
-     * @return
-     */
-    private Result checkBuyable(PrizeDo prize, Date now) {
-        PrizeStatusEnum status = PrizeStatusEnum.compute(prize, now);
-        if (PrizeStatusEnum.PENDING.equals(status)) {
-            return Result.error("抢购尚未开始");
-        }
-        if (PrizeStatusEnum.ENDED.equals(status)) {
-            return Result.error("抢购已结束");
-        }
-        if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
-            return Result.error("奖品已售罄");
-        }
-        return null;
     }
 }
