@@ -14,4 +14,12 @@
         </if>
         order by up.last_claim_time desc
     </select>
+
+    <select id="sumUsedPoints" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(points), 0)
+        FROM prize_order
+        WHERE user_id = #{userId}
+          AND status IN (0, 2)
+    </select>
+
 </mapper>

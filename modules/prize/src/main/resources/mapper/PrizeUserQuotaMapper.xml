@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.prize.mapper.PrizeUserQuotaMapper">
+
+    <select id="selectQuota" resultType="com.fjycxt.prize.pojo.entity.PrizeUserQuotaDo">
+        SELECT *
+        FROM prize_user_quota
+        WHERE prize_id = #{prizeId}
+          AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <select id="selectQuotaList" resultType="com.fjycxt.prize.pojo.entity.PrizeUserQuotaDo">
+        SELECT *
+        FROM prize_user_quota
+        WHERE user_id = #{userId}
+          AND prize_id IN
+        <foreach collection="prizeIds" item="prizeId" open="(" separator="," close=")">
+            #{prizeId}
+        </foreach>
+    </select>
+
+</mapper>

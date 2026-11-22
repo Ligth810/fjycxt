@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fjycxt.prize.mapper.PrizeOrderMapper">
+
+    <!-- 我的抢购记录分页 -->
+    <select id="selectMyOrderPage" resultType="com.fjycxt.prize.pojo.vo.OrderVo">
+        SELECT o.id,
+               o.order_no,
+               o.prize_id,
+               o.points,
+               o.status,
+               o.create_time,
+               p.name AS prize_name,
+               p.cover_img
+        FROM prize_order o
+        LEFT JOIN prize p ON p.id = o.prize_id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 管理端兑换订单分页 -->
+    <select id="selectAdminOrderPage" resultType="com.fjycxt.prize.pojo.vo.AdminOrderVo">
+        SELECT o.id,
+               o.order_no,
+               o.prize_id,
+               o.points,
+               o.status,
+               o.create_time,
+               p.name AS prize_name,
+               p.cover_img,
+               u.id AS user_id,
+               u.username,
+               u.name AS user_name
+        FROM prize_order o
+        LEFT JOIN prize p ON p.id = o.prize_id
+        LEFT JOIN user u ON u.id = o.user_id
+        <where>
+            <if test="dto.status != null">
+                AND o.status = #{dto.status}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != ''">
+                AND o.create_time &gt;= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != ''">
+                AND o.create_time &lt;= #{dto.endTime}
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+</mapper>
