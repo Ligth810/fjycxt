@@ -82,7 +82,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         String requestKey = null;
         if (StrUtil.isNotBlank(dto.getRequestId())) {
             requestKey = RedisEnum.SECKILL_REQUEST.getKey() + userId + ":" + dto.getRequestId();
-            Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(requestKey, "1", 60, TimeUnit.SECONDS);
+            Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(requestKey, "1", 3, TimeUnit.SECONDS);
             if (!Boolean.TRUE.equals(first)) {
                 return Result.error("请勿重复提交");
             }
