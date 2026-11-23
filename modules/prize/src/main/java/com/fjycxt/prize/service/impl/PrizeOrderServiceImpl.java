@@ -40,6 +40,21 @@ import java.util.concurrent.TimeUnit;
 @Transactional(rollbackFor = Exception.class)
 public class PrizeOrderServiceImpl implements PrizeOrderService {
 
+    @Resource
+    private PrizeMapper prizeMapper;
+
+    @Resource
+    private PrizeOrderMapper prizeOrderMapper;
+
+    @Resource
+    private PrizeUserQuotaMapper quotaMapper;
+
+    @Resource
+    private UserPointsMapper userPointsMapper;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 秒杀库存预扣：缓存不存在返回 -1，已售罄返回 -2，否则返回扣减后的剩余库存
      */
@@ -56,21 +71,6 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
     private static final DefaultRedisScript<Long> RESTORE_STOCK_SCRIPT = new DefaultRedisScript<>(
             "if redis.call('exists', KEYS[1]) == 1 then return redis.call('incr', KEYS[1]) end return 0",
             Long.class);
-
-    @Resource
-    private PrizeMapper prizeMapper;
-
-    @Resource
-    private PrizeOrderMapper prizeOrderMapper;
-
-    @Resource
-    private PrizeUserQuotaMapper quotaMapper;
-
-    @Resource
-    private UserPointsMapper userPointsMapper;
-
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Result<String> seckill(SeckillDto dto) {
