@@ -56,7 +56,7 @@ public class CommentServiceImpl implements CommentService {
             }
         }
         Long newCount = stringRedisTemplate.opsForValue().increment("comment:"+dto.getArticleId());
-        ArticleLikeMessage msg = new ArticleLikeMessage(dto.getArticleId(), userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(dto.getArticleId(), newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:comment", JSON.toJSONString(msg));
         return Result.success("评论成功");
     }
@@ -78,7 +78,7 @@ public class CommentServiceImpl implements CommentService {
             }
         }
         Long newCount = stringRedisTemplate.opsForValue().decrement("comment:"+article.getId());
-        ArticleLikeMessage msg = new ArticleLikeMessage(article.getId(), userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(article.getId(), newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelComment", JSON.toJSONString(msg));
         return Result.success("删除成功");
     }
