@@ -3,6 +3,7 @@ package com.fjycxt.prize.service.impl;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.enums.RedisEnum;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.prize.mapper.PrizeMapper;
 import com.fjycxt.prize.mapper.PrizeUserQuotaMapper;
@@ -24,6 +25,7 @@ import com.fjycxt.prize.pojo.vo.pointRuleVo;
 import com.fjycxt.prize.service.PrizeService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
@@ -46,6 +48,9 @@ public class PrizeServiceImpl implements PrizeService {
 
     @Resource
     private UserPointsMapper userPointsMapper;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Result<String> addPrize(AddPrizeDto dto) {
@@ -192,6 +197,7 @@ public class PrizeServiceImpl implements PrizeService {
                 .eq(PrizeDo::getId, id)
                 .eq(PrizeDo::getDeleted, 0L)
                 .eq(PrizeDo::getStatus, PrizeStatusEnum.PENDING.getCode()));
+        stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + id);
         return Result.success("取消成功");
     }
 
@@ -216,6 +222,7 @@ public class PrizeServiceImpl implements PrizeService {
                 .eq(PrizeDo::getId, dto.getId())
                 .eq(PrizeDo::getDeleted, 0L)
                 .eq(PrizeDo::getStatus, PrizeStatusEnum.PENDING.getCode()));
+        stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + dto.getId());
         return Result.success("改期成功");
     }
 
@@ -235,6 +242,7 @@ public class PrizeServiceImpl implements PrizeService {
                 .eq(PrizeDo::getDeleted, 0L)
                 .eq(PrizeDo::getStatus, PrizeStatusEnum.PENDING.getCode())
                 .gt(PrizeDo::getEndTime, now));
+        stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + id);
         return Result.success("已开始抢购");
     }
 
@@ -252,6 +260,7 @@ public class PrizeServiceImpl implements PrizeService {
                 .eq(PrizeDo::getId, id)
                 .eq(PrizeDo::getDeleted, 0L)
                 .eq(PrizeDo::getStatus, PrizeStatusEnum.ON_SALE.getCode()));
+        stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + id);
         return Result.success("已结束抢购");
     }
 

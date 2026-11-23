@@ -1,17 +1,17 @@
 package com.fjycxt.prize.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
+import com.fjycxt.common.core.domain.ServiceException;
 import com.fjycxt.common.core.enums.RedisEnum;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.prize.mapper.PrizeMapper;
 import com.fjycxt.prize.mapper.PrizeOrderMapper;
 import com.fjycxt.prize.mapper.PrizeUserQuotaMapper;
 import com.fjycxt.prize.mapper.UserPointsMapper;
-import com.fjycxt.prize.mq.message.AddPrizeOrderMessage;
 import com.fjycxt.prize.pojo.dto.CancelOrderDto;
 import com.fjycxt.prize.pojo.dto.GetAdminOrderPageDto;
 import com.fjycxt.prize.pojo.dto.GetPrizePageDto;
@@ -26,24 +26,39 @@ import com.fjycxt.prize.pojo.vo.AdminOrderVo;
 import com.fjycxt.prize.pojo.vo.OrderVo;
 import com.fjycxt.prize.service.PrizeOrderService;
 import jakarta.annotation.Resource;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class PrizeOrderServiceImpl implements PrizeOrderService {
 
-    @Resource
-    private PrizeMapper prizeMapper;
+    /**
+     * 秒杀库存预扣：缓存不存在返回 -1，已售罄返回 -2，否则返回扣减后的剩余库存
+     */
+    private static final DefaultRedisScript<Long> RESERVE_STOCK_SCRIPT = new DefaultRedisScript<>(
+            "local stock = redis.call('get', KEYS[1]) "
+                    + "if not stock then return -1 end "
+                    + "if tonumber(stock) <= 0 then return -2 end "
+                    + "return redis.call('decr', KEYS[1])",
+            Long.class);
+
+    /**
+     * 秒杀失败回补库存：缓存已过期时不重建，避免把流量重新放进来
+     */
+    private static final DefaultRedisScript<Long> RESTORE_STOCK_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('exists', KEYS[1]) == 1 then return redis.call('incr', KEYS[1]) end return 0",
+            Long.class);
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private PrizeMapper prizeMapper;
 
     @Resource
     private PrizeOrderMapper prizeOrderMapper;
@@ -59,72 +74,197 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
 
     @Override
     public Result<String> seckill(SeckillDto dto) {
-        String upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
-        PrizeDo prize = new PrizeDo();
-        if (upckillOrderCountStr == null){
-            ReentrantLock lock = new ReentrantLock();
-            lock.lock();
-            try {
-                upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
-                if (upckillOrderCountStr == null){
-                    prize = prizeMapper.selectById(dto.getPrizeId());
-                    stringRedisTemplate.opsForValue().set("seckill:"+dto.getPrizeId(), String.valueOf(prize.getStock()),60, TimeUnit.SECONDS);
-                }
-            } finally {
-                lock.unlock();
-            }
-        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
-        // 幂等：防止连点产生两笔订单
+        Long prizeId = dto.getPrizeId();
+
+        // 幂等：同一用户同一 requestId 只处理一次，业务失败时释放以便重试
+        String requestKey = null;
         if (StrUtil.isNotBlank(dto.getRequestId())) {
-            String key = RedisEnum.SECKILL_REQUEST.getKey() + userId + ":" + dto.getRequestId();
-            Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", 3, TimeUnit.SECONDS);
+            requestKey = RedisEnum.SECKILL_REQUEST.getKey() + userId + ":" + dto.getRequestId();
+            Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(requestKey, "1", 60, TimeUnit.SECONDS);
             if (!Boolean.TRUE.equals(first)) {
                 return Result.error("请勿重复提交");
             }
         }
-        upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
-        if (upckillOrderCountStr != null && Integer.parseInt(upckillOrderCountStr) == 0) {
-            return Result.error("奖品已售罄");
-        }
+
         Date now = new Date();
-        // 限购计数行不存在时初始化，并发场景下重复插入由唯一索引兜底
-        if (quotaMapper.selectQuota(prize.getId(), userId) == null) {
+        boolean reserved = false;
+        try {
+            // 1. 校验奖品状态与时间，避免缓存还有库存但活动已结束/未开始
+            PrizeDo prize = prizeMapper.selectById(prizeId);
+            if (prize == null || !Long.valueOf(0L).equals(prize.getDeleted())) {
+                throw new ServiceException("奖品不存在或已下架");
+            }
+            PrizeStatusEnum status = PrizeStatusEnum.compute(prize, now);
+            if (PrizeStatusEnum.PENDING.equals(status)) {
+                throw new ServiceException("抢购尚未开始");
+            }
+            if (PrizeStatusEnum.ENDED.equals(status)) {
+                throw new ServiceException("抢购已结束");
+            }
+            if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
+                throw new ServiceException("奖品已售罄");
+            }
+
+            // 2. Redis 原子预扣库存，挡住瞬时流量
+            reserveStock(prize, now);
+            reserved = true;
+
+            // 3. 限购、积分、库存、订单在同一个本地事务里，要么全部成功要么全部回滚
+            deductQuota(prize, userId, now);
+            deductPoints(prize, userId);
+            deductStock(prize, now);
+            createOrder(prize, userId, now);
+            return Result.success("抢购成功");
+        } catch (RuntimeException e) {
+            // 数据库事务回滚后，把 Redis 预扣的库存还回去
+            if (reserved) {
+                restoreStock(prizeId);
+            }
+            if (requestKey != null) {
+                stringRedisTemplate.delete(requestKey);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * 原子预扣 Redis 库存；缓存缺失时按数据库库存回源后再扣
+     */
+    private void reserveStock(PrizeDo prize, Date now) {
+        int stock = prize.getStock() == null ? 0 : prize.getStock();
+        if (stock <= 0) {
+            throw new ServiceException("奖品已售罄");
+        }
+        String key = RedisEnum.SECKILL_STOCK.getKey() + prize.getId();
+        long ttl = stockCacheTtl(prize, now);
+        for (int i = 0; i < 2; i++) {
+            Long remain = stringRedisTemplate.execute(RESERVE_STOCK_SCRIPT, Collections.singletonList(key));
+            if (remain == null) {
+                break;
+            }
+            if (remain == -2L) {
+                throw new ServiceException("奖品已售罄");
+            }
+            if (remain >= 0L) {
+                return;
+            }
+            // 返回 -1 说明缓存不存在或已过期，回源初始化后由下一轮脚本原子扣减
+            stringRedisTemplate.opsForValue()
+                    .setIfAbsent(key, String.valueOf(stock), ttl, TimeUnit.SECONDS);
+        }
+        throw new ServiceException("系统繁忙，请稍后重试");
+    }
+
+    private long stockCacheTtl(PrizeDo prize, Date now) {
+        if (prize.getEndTime() == null) {
+            return TimeUnit.HOURS.toSeconds(1);
+        }
+        long seconds = (prize.getEndTime().getTime() - now.getTime()) / 1000 + 60;
+        return Math.max(seconds, 60);
+    }
+
+    private void restoreStock(Long prizeId) {
+        stringRedisTemplate.execute(RESTORE_STOCK_SCRIPT,
+                Collections.singletonList(RedisEnum.SECKILL_STOCK.getKey() + prizeId));
+    }
+
+    /**
+     * 限购 +1：计数行不存在时初始化，更新时用 quantity 做条件避免并发覆盖
+     */
+    private void deductQuota(PrizeDo prize, Long userId, Date now) {
+        PrizeUserQuotaDo quota = quotaMapper.selectQuota(prize.getId(), userId);
+        if (quota == null) {
             PrizeUserQuotaDo newQuota = new PrizeUserQuotaDo();
             newQuota.setPrizeId(prize.getId());
             newQuota.setUserId(userId);
             newQuota.setQuantity(0);
             newQuota.setUpdateTime(now);
-            quotaMapper.insert(newQuota);
+            try {
+                quotaMapper.insert(newQuota);
+            } catch (DuplicateKeyException ignored) {
+                // 并发下其他请求已插入，回查即可
+            }
+            quota = quotaMapper.selectQuota(prize.getId(), userId);
+            if (quota == null) {
+                throw new ServiceException("系统繁忙，请稍后重试");
+            }
         }
-        int quotaRows = quotaMapper.update(new LambdaUpdateWrapper<PrizeUserQuotaDo>()
-                .setSql("quantity = quantity + 1")
+        int quantity = quota.getQuantity() == null ? 0 : quota.getQuantity();
+        int personLimit = prize.getPersonLimit() == null ? 1 : prize.getPersonLimit();
+        if (quantity >= personLimit) {
+            throw new ServiceException("已超过每人限购数量");
+        }
+        int rows = quotaMapper.update(new LambdaUpdateWrapper<PrizeUserQuotaDo>()
+                .set(PrizeUserQuotaDo::getQuantity, quantity + 1)
                 .set(PrizeUserQuotaDo::getUpdateTime, now)
                 .eq(PrizeUserQuotaDo::getPrizeId, prize.getId())
                 .eq(PrizeUserQuotaDo::getUserId, userId)
-                .le(PrizeUserQuotaDo::getQuantity, prize.getPersonLimit() - 1));
-        if (quotaRows == 0) {
-            return Result.error("已超过每人限购数量");
+                .eq(PrizeUserQuotaDo::getQuantity, quantity));
+        if (rows == 0) {
+            throw new ServiceException("抢购人数过多，请稍后重试");
         }
+    }
 
-        if (prize.getPrice() > 0) {
-            int pointRows = userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
-                    .setSql("balance_points = balance_points - {0}", prize.getPrice())
-                    .setSql("used_points = used_points + {0}", prize.getPrice())
-                    .eq(UserPointsDo::getUserId, userId)
-                    .ge(UserPointsDo::getBalancePoints, prize.getPrice()));
-            if (pointRows == 0) {
-                return Result.error("积分不足");
-            }
+    /**
+     * 扣减积分：余额不足直接失败，更新时用余额做条件避免并发扣成负数
+     */
+    private void deductPoints(PrizeDo prize, Long userId) {
+        int price = prize.getPrice() == null ? 0 : prize.getPrice();
+        if (price <= 0) {
+            return;
         }
-        stringRedisTemplate.opsForValue().decrement("seckill:"+dto.getPrizeId());
-        // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
-        rocketMQTemplate.convertAndSend("fjycxt-prize-topic:prizeReduce", JSON.toJSONString(prize.getId()));
-        // 插入订单
-        AddPrizeOrderMessage message = new AddPrizeOrderMessage(prize.getId(), userId, prize.getPrice());
-        rocketMQTemplate.convertAndSend("fjycxt-prize-topic:AddPrizeOrder", JSON.toJSONString(message));
-        return Result.success("抢购成功");
+        UserPointsDo points = userPointsMapper.selectById(userId);
+        int balance = points == null || points.getBalancePoints() == null ? 0 : points.getBalancePoints();
+        if (balance < price) {
+            throw new ServiceException("积分不足");
+        }
+        int used = points.getUsedPoints() == null ? 0 : points.getUsedPoints();
+        int rows = userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
+                .set(UserPointsDo::getBalancePoints, balance - price)
+                .set(UserPointsDo::getUsedPoints, used + price)
+                .eq(UserPointsDo::getUserId, userId)
+                .eq(UserPointsDo::getBalancePoints, balance));
+        if (rows == 0) {
+            throw new ServiceException("积分变动，请稍后重试");
+        }
+    }
+
+    /**
+     * 扣减数据库库存并累加已售数量，库存归零时同步置为已售罄
+     */
+    private void deductStock(PrizeDo prize, Date now) {
+        int stock = prize.getStock() == null ? 0 : prize.getStock();
+        if (stock <= 0) {
+            throw new ServiceException("奖品已售罄");
+        }
+        int soldCount = prize.getSoldCount() == null ? 0 : prize.getSoldCount();
+        LambdaUpdateWrapper<PrizeDo> wrapper = new LambdaUpdateWrapper<PrizeDo>()
+                .set(PrizeDo::getStock, stock - 1)
+                .set(PrizeDo::getSoldCount, soldCount + 1)
+                .set(PrizeDo::getUpdateTime, now)
+                .eq(PrizeDo::getId, prize.getId())
+                .eq(PrizeDo::getStock, stock)
+                .eq(PrizeDo::getDeleted, 0L);
+        if (stock == 1) {
+            wrapper.set(PrizeDo::getStatus, PrizeStatusEnum.SOLD_OUT.getCode());
+        }
+        if (prizeMapper.update(wrapper) == 0) {
+            throw new ServiceException("奖品已售罄");
+        }
+    }
+
+    private void createOrder(PrizeDo prize, Long userId, Date now) {
+        PrizeOrderDo order = new PrizeOrderDo();
+        order.setOrderNo("PO" + IdUtil.fastSimpleUUID());
+        order.setPrizeId(prize.getId());
+        order.setUserId(userId);
+        order.setPoints(prize.getPrice() == null ? 0 : prize.getPrice());
+        order.setStatus(OrderStatusEnum.PURCHASED.getCode());
+        order.setCreateTime(now);
+        order.setUpdateTime(now);
+        prizeOrderMapper.insert(order);
     }
 
     @Override
@@ -188,6 +328,8 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         if (updated == 0) {
             return Result.error("订单不存在或已取消");
         }
+        // 5. 清理库存缓存，下次抢购按数据库最新库存回源
+        stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + order.getPrizeId());
         return Result.success("取消成功");
     }
 

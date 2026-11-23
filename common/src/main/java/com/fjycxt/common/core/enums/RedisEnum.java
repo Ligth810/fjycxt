@@ -4,7 +4,8 @@ public enum RedisEnum {
 
     LOCATION("location"),
     REGION_TREE_ALL("region:tree:all"),
-    SECKILL_REQUEST("prize:seckill:req:");
+    SECKILL_REQUEST("prize:seckill:req:"),
+    SECKILL_STOCK("prize:seckill:stock:");
 
     private String key;
     RedisEnum(String key){this.key=key;}
