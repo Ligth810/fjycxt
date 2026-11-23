@@ -137,6 +137,9 @@ public class PrizeServiceImpl implements PrizeService {
     @Override
     public Result<PrizeListVo> getPrizeDetail(Long id) {
         PrizeDo prize = prizeMapper.selectById(id);
+        if (prize == null || !Long.valueOf(0L).equals(prize.getDeleted())) {
+            return Result.error("奖品不存在或已下架");
+        }
         Date now = new Date();
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
@@ -151,6 +154,9 @@ public class PrizeServiceImpl implements PrizeService {
     public Result<PrizeListVo> getNextStartPrize() {
         Date now = new Date();
         PrizeDo prize = prizeMapper.selectNextStartPrize(now);
+        if (prize == null) {
+            return Result.error("暂无待开抢的奖品");
+        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         UserPointsDo pointsDo = userPointsMapper.selectById(userId);

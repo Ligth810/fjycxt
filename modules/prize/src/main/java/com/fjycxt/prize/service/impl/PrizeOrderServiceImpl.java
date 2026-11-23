@@ -282,43 +282,8 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
             }
             return Result.error("订单不存在或已取消");
         }
-        PrizeDo prize = prizeMapper.selectById(order.getPrizeId());
-        if (prize == null) {
-            return Result.error("奖品不存在或已下架");
-        }
-
         Date now = new Date();
-        // 1. 退还限购名额
-        quotaMapper.update(null, new LambdaUpdateWrapper<PrizeUserQuotaDo>()
-                .setSql("quantity = quantity - 1")
-                .set(PrizeUserQuotaDo::getUpdateTime, now)
-                .eq(PrizeUserQuotaDo::getPrizeId, order.getPrizeId())
-                .eq(PrizeUserQuotaDo::getUserId, userId)
-                .gt(PrizeUserQuotaDo::getQuantity, 0));
-
-        // 2. 回补库存；已售罄且未到结束时间则重新上架，否则保持已结束
-        int stockRows = prizeMapper.update(new LambdaUpdateWrapper<PrizeDo>()
-                .setSql("status = CASE WHEN status = 2 AND end_time > {0} THEN 1 WHEN status = 2 THEN 3 ELSE status END", now)
-                .setSql("sold_count = CASE WHEN sold_count > 0 THEN sold_count - 1 ELSE 0 END")
-                .setSql("stock = stock + 1")
-                .set(PrizeDo::getUpdateTime, now)
-                .eq(PrizeDo::getId, order.getPrizeId())
-                .eq(PrizeDo::getDeleted, 0L)
-                .in(PrizeDo::getStatus, PrizeStatusEnum.ON_SALE.getCode(), PrizeStatusEnum.SOLD_OUT.getCode(), PrizeStatusEnum.ENDED.getCode()));
-        if (stockRows == 0) {
-            return Result.error("奖品状态异常，无法取消订单");
-        }
-
-        // 3. 退还积分
-        int points = order.getPoints() == null ? 0 : order.getPoints();
-        if (points > 0) {
-            userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
-                    .setSql("balance_points = balance_points + {0}", points)
-                    .setSql("used_points = CASE WHEN used_points > {0} THEN used_points - {0} ELSE 0 END", points)
-                    .eq(UserPointsDo::getUserId, userId));
-        }
-
-        // 4. 订单置为已取消，作为最终闸门
+        // 1. 先用 CAS 把订单置为已取消作为闸门，防止并发请求双重退款
         int updated = prizeOrderMapper.update(new LambdaUpdateWrapper<PrizeOrderDo>()
                 .eq(PrizeOrderDo::getId, order.getId())
                 .eq(PrizeOrderDo::getUserId, userId)
@@ -327,6 +292,60 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 .set(PrizeOrderDo::getUpdateTime, now));
         if (updated == 0) {
             return Result.error("订单不存在或已取消");
+        }
+
+        // 2. 退还限购名额：先查后改，用当前数量做条件避免并发覆盖
+        PrizeUserQuotaDo quota = quotaMapper.selectQuota(order.getPrizeId(), userId);
+        if (quota != null && quota.getQuantity() != null && quota.getQuantity() > 0) {
+            int quotaRows = quotaMapper.update(new LambdaUpdateWrapper<PrizeUserQuotaDo>()
+                    .set(PrizeUserQuotaDo::getQuantity, quota.getQuantity() - 1)
+                    .set(PrizeUserQuotaDo::getUpdateTime, now)
+                    .eq(PrizeUserQuotaDo::getPrizeId, order.getPrizeId())
+                    .eq(PrizeUserQuotaDo::getUserId, userId)
+                    .eq(PrizeUserQuotaDo::getQuantity, quota.getQuantity()));
+            if (quotaRows == 0) {
+                throw new ServiceException("抢购人数过多，请稍后重试");
+            }
+        }
+
+        // 3. 回补库存；已售罄且未到结束时间则重新上架，否则保持已结束
+        PrizeDo prize = prizeMapper.selectById(order.getPrizeId());
+        if (prize == null || !Long.valueOf(0L).equals(prize.getDeleted())) {
+            throw new ServiceException("奖品状态异常，无法取消订单");
+        }
+        Long newStatus = prize.getStatus();
+        if (PrizeStatusEnum.SOLD_OUT.getCode().equals(prize.getStatus())) {
+            boolean beforeEnd = prize.getEndTime() == null || now.before(prize.getEndTime());
+            newStatus = beforeEnd ? PrizeStatusEnum.ON_SALE.getCode() : PrizeStatusEnum.ENDED.getCode();
+        }
+        int soldCount = prize.getSoldCount() == null ? 0 : prize.getSoldCount();
+        int stock = prize.getStock() == null ? 0 : prize.getStock();
+        int stockRows = prizeMapper.update(new LambdaUpdateWrapper<PrizeDo>()
+                .set(PrizeDo::getStatus, newStatus)
+                .set(PrizeDo::getSoldCount, Math.max(soldCount - 1, 0))
+                .set(PrizeDo::getStock, stock + 1)
+                .set(PrizeDo::getUpdateTime, now)
+                .eq(PrizeDo::getId, order.getPrizeId())
+                .eq(PrizeDo::getDeleted, 0L)
+                .in(PrizeDo::getStatus, PrizeStatusEnum.ON_SALE.getCode(), PrizeStatusEnum.SOLD_OUT.getCode(), PrizeStatusEnum.ENDED.getCode()));
+        if (stockRows == 0) {
+            throw new ServiceException("奖品状态异常，无法取消订单");
+        }
+
+        // 4. 退还积分：先查后改，用当前余额做条件避免并发覆盖
+        int points = order.getPoints() == null ? 0 : order.getPoints();
+        if (points > 0) {
+            UserPointsDo pointsDo = userPointsMapper.selectById(userId);
+            int balance = pointsDo == null || pointsDo.getBalancePoints() == null ? 0 : pointsDo.getBalancePoints();
+            int used = pointsDo == null || pointsDo.getUsedPoints() == null ? 0 : pointsDo.getUsedPoints();
+            int pointRows = userPointsMapper.update(new LambdaUpdateWrapper<UserPointsDo>()
+                    .set(UserPointsDo::getBalancePoints, balance + points)
+                    .set(UserPointsDo::getUsedPoints, Math.max(used - points, 0))
+                    .eq(UserPointsDo::getUserId, userId)
+                    .eq(UserPointsDo::getBalancePoints, balance));
+            if (pointRows == 0) {
+                throw new ServiceException("积分变动，请稍后重试");
+            }
         }
         // 5. 清理库存缓存，下次抢购按数据库最新库存回源
         stringRedisTemplate.delete(RedisEnum.SECKILL_STOCK.getKey() + order.getPrizeId());
