@@ -209,24 +209,24 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
         String username= (String) claims.get("username");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userTypeAdmin= userTypeMapper.selectById(typeDm);
+        String region;
         String logStr;
         if (dto.getCounty().equals("全部")){
-            String region= dto.getProvince()+"-"+dto.getCity();
+            region= dto.getProvince()+"-"+dto.getCity();
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
-            predictCountService.insertPredictCount(region);
         } else if (dto.getTown().equals("全部")){
-            String region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty();
+            region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty();
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
-            predictCountService.insertPredictCount(region);
         } else {
-            String region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown();
+            region= dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown();
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
-            predictCountService.insertPredictCount(region);
         }
+        predictCountService.insertPredictCount(region);
         logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
         PointUtil.tryAddPoint(id);
+        PointUtil.addPointLog(id, region);
     }
 }

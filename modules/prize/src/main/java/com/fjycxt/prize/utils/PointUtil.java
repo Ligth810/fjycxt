@@ -1,15 +1,19 @@
 package com.fjycxt.prize.utils;
 
 import com.fjycxt.common.core.utils.SpringUtils;
+import com.fjycxt.prize.mapper.PointsLogMapper;
 import com.fjycxt.prize.mapper.UserPointsMapper;
+import com.fjycxt.prize.pojo.entity.PointsLogDo;
 import com.fjycxt.prize.pojo.entity.UserPointsDo;
 import com.fjycxt.prize.pojo.enums.PointRuleEnum;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Date;
 
 public class PointUtil {
 
     private static final UserPointsMapper userPointsMapper = SpringUtils.getBean(UserPointsMapper.class);
+    private static final PointsLogMapper pointsLogMapper = SpringUtils.getBean(PointsLogMapper.class);
 
     private static final ZoneId BIZ_ZONE = ZoneId.of("Asia/Shanghai");
 
@@ -51,5 +55,14 @@ public class PointUtil {
             row.setLastClaimTime(today);
             userPointsMapper.updateById(row);
         }
+    }
+
+    public static void addPointLog(Long userId, String logStr) {
+        PointsLogDo pointsLogDo = new PointsLogDo();
+        pointsLogDo.setUserId(userId);
+        pointsLogDo.setPredictRegion(logStr);
+        pointsLogDo.setPoints(PointRuleEnum.AMOUNT.getNumber());
+        pointsLogDo.setPredictTime(new Date());
+        pointsLogMapper.insert(pointsLogDo);
     }
 }
