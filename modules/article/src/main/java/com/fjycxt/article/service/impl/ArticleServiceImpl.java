@@ -432,60 +432,13 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public GetArticleAndCommentVo getArticleAndComment(Long articleId) {
         ArticleDo article = articleMapper.selectById(articleId);
-        UserDo articleUser = userMapper.selectById(article.getUserId());
         GetArticleVo articleVo = new GetArticleVo();
         BeanUtils.copyProperties(article,articleVo);
-        String upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-        if (upvoteCount==null) {
-            synchronized (this) {
-                upvoteCount = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-                if (upvoteCount !=null){
-                    articleVo.setUpvoteCount(Long.parseLong(upvoteCount));
-                }
-                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
-                articleVo.setUpvoteCount(article.getUpvoteCount());
-            }
-        } else {
-            articleVo.setUpvoteCount(Long.parseLong(upvoteCount));
-        }
-        String collectCount = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-        if (collectCount==null) {
-            synchronized (this) {
-                collectCount = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-                if (collectCount !=null){
-                    articleVo.setCollectCount(Long.parseLong(collectCount));
-                }
-                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
-                articleVo.setCollectCount(article.getCollectCount());
-            }
-        } else {
-            articleVo.setCollectCount(Long.parseLong(collectCount));
-        }
-        String commentCount = stringRedisTemplate.opsForValue().get("comment:"+articleId);
-        if (commentCount==null) {
-            synchronized (this) {
-                commentCount = stringRedisTemplate.opsForValue().get("comment:"+articleId);
-                if (commentCount !=null){
-                    articleVo.setCommentCount(Long.parseLong(commentCount));
-                }
-                stringRedisTemplate.opsForValue().set("comment:"+articleId, String.valueOf(article.getCommentCount()),60, TimeUnit.SECONDS);
-                articleVo.setCommentCount(article.getCommentCount());
-            }
-        } else {
-            articleVo.setCommentCount(Long.parseLong(commentCount));
-        }
-        if (articleUser.getName()!=null) {
-            articleVo.setName(articleUser.getName());
-        }else {
-            articleVo.setName("未知");
-        }
         if (article.getUploadTime() != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             articleVo.setUploadTime(sdf.format(article.getUploadTime()));
         }
-
         List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
-
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long currentUserId = (Long) claims.get("id");
         ArticleLikeDo articleLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
@@ -499,7 +452,6 @@ public class ArticleServiceImpl implements ArticleService {
             articleLikeToXQVo.setIsUpvote(0L);
             articleLikeToXQVo.setIsCollect(0L);
         }
-
         return new GetArticleAndCommentVo(articleVo,commentList,articleLikeToXQVo);
     }
 }
