@@ -438,6 +438,12 @@ public class ArticleServiceImpl implements ArticleService {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             articleVo.setUploadTime(sdf.format(article.getUploadTime()));
         }
+        UserDo articleUser = userMapper.selectById(article.getUserId());
+        if (articleUser.getName()!=null) {
+            articleVo.setName(articleUser.getName());
+        }else {
+            articleVo.setName("未知");
+        }
         List<GetCommentListByArticleIdVo> commentList = commentMapper.selectCommentListByArticleId(articleId);
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long currentUserId = (Long) claims.get("id");
