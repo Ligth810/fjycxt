@@ -72,7 +72,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             return Result.error("您已点赞该文章");
         }
         Long newCount = stringRedisTemplate.opsForValue().increment("upvote:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:upvote", JSON.toJSONString(msg));
         return Result.success("点赞成功");
     }
@@ -104,7 +104,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
         Long newCount = stringRedisTemplate.opsForValue().decrement("upvote:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelUpvote", JSON.toJSONString(msg));
         return Result.success("取消点赞成功");
     }
@@ -141,7 +141,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             return Result.error("您已收藏该文章");
         }
         Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:collect", JSON.toJSONString(msg));
         return Result.success("收藏成功");
     }
@@ -173,7 +173,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
         Long newCount = stringRedisTemplate.opsForValue().decrement("collect:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, userId, newCount);
+        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(msg));
         return Result.success("取消收藏成功");
     }

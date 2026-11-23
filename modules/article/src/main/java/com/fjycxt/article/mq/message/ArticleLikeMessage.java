@@ -14,7 +14,5 @@ public class ArticleLikeMessage implements Serializable {
 
     private Long articleId;
 
-    private Long userId;
-
     private Long newCount;
 }
