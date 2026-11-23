@@ -25,18 +25,6 @@ public enum PrizeStatusEnum {
 
     private final String desc;
 
-    public static String descOf(Long code) {
-        if (code == null) {
-            return "";
-        }
-        for (PrizeStatusEnum item : values()) {
-            if (item.code.equals(code)) {
-                return item.desc;
-            }
-        }
-        return "";
-    }
-
     /**
      * 按当前时间与库存计算有效状态，保证定时任务尚未落库时读接口也不会出错。
      */

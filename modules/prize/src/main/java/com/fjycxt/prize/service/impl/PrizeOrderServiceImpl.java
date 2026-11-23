@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 @Transactional(rollbackFor = Exception.class)
@@ -58,11 +59,24 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
 
     @Override
     public Result<String> seckill(SeckillDto dto) {
+        String upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
+        PrizeDo prize = new PrizeDo();
+        if (upckillOrderCountStr == null){
+            ReentrantLock lock = new ReentrantLock();
+            lock.lock();
+            try {
+                upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
+                if (upckillOrderCountStr == null){
+                    prize = prizeMapper.selectById(dto.getPrizeId());
+                    stringRedisTemplate.opsForValue().set("seckill:"+dto.getPrizeId(), String.valueOf(prize.getStock()),60, TimeUnit.SECONDS);
+                }
+            } finally {
+                lock.unlock();
+            }
+        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
-        Date now = new Date();
-
-        // 可选幂等：防止连点产生两笔订单
+        // 幂等：防止连点产生两笔订单
         if (StrUtil.isNotBlank(dto.getRequestId())) {
             String key = RedisEnum.SECKILL_REQUEST.getKey() + userId + ":" + dto.getRequestId();
             Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", 3, TimeUnit.SECONDS);
@@ -70,15 +84,11 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 return Result.error("请勿重复提交");
             }
         }
-
-        PrizeDo prize = prizeMapper.selectById(dto.getPrizeId());
-        PrizeStatusEnum status = PrizeStatusEnum.compute(prize, now);
-        if (PrizeStatusEnum.SOLD_OUT.equals(status)) {
+        upckillOrderCountStr = stringRedisTemplate.opsForValue().get("seckill:"+dto.getPrizeId());
+        if (upckillOrderCountStr != null && Integer.parseInt(upckillOrderCountStr) == 0) {
             return Result.error("奖品已售罄");
         }
-        if (PrizeStatusEnum.ENDED.equals(status)) {
-            return Result.error("抢购已结束");
-        }
+        Date now = new Date();
         // 限购计数行不存在时初始化，并发场景下重复插入由唯一索引兜底
         if (quotaMapper.selectQuota(prize.getId(), userId) == null) {
             PrizeUserQuotaDo newQuota = new PrizeUserQuotaDo();
@@ -108,7 +118,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 return Result.error("积分不足");
             }
         }
-
+        stringRedisTemplate.opsForValue().decrement("seckill:"+dto.getPrizeId());
         // 扣减库存并累加已售数量，库存减到 0 时同步置为已售罄
         rocketMQTemplate.convertAndSend("fjycxt-prize-topic:prizeReduce", JSON.toJSONString(prize.getId()));
         // 插入订单
