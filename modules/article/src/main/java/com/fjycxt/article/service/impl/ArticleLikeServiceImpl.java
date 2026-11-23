@@ -40,17 +40,23 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     @Resource
     private RocketMQTemplate rocketMQTemplate;
 
+    private final ReentrantLock upvoteLock = new ReentrantLock();
+
+    private final ReentrantLock collectLock = new ReentrantLock();
+
     @Override
     public Result<String> upvoteArticle(Long articleId) {
         String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
         if (upvoteCountStr == null){
-            ReentrantLock lock = new ReentrantLock();
-            lock.lock();
+            upvoteLock.lock();
             try {
-                ArticleDo article = articleMapper.selectById(articleId);
-                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
+                upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+                if (upvoteCountStr == null){
+                    ArticleDo article = articleMapper.selectById(articleId);
+                    stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),1, TimeUnit.HOURS);
+                }
             } finally {
-                lock.unlock();
+                upvoteLock.unlock();
             }
         }
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -81,13 +87,15 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     public Result<String> cancelUpvoteArticle(Long articleId) {
         String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
         if (upvoteCountStr == null){
-            ReentrantLock lock = new ReentrantLock();
-            lock.lock();
+            upvoteLock.lock();
             try {
-                ArticleDo article = articleMapper.selectById(articleId);
-                stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),60, TimeUnit.SECONDS);
+                upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
+                if (upvoteCountStr == null){
+                    ArticleDo article = articleMapper.selectById(articleId);
+                    stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),1, TimeUnit.HOURS);
+                }
             } finally {
-                lock.unlock();
+                upvoteLock.unlock();
             }
         }
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -113,13 +121,15 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     public Result<String> collectArticle(Long articleId) {
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
         if (collectCountStr == null){
-            ReentrantLock lock = new ReentrantLock();
-            lock.lock();
+            collectLock.lock();
             try {
-                ArticleDo article = articleMapper.selectById(articleId);
-                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+                collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+                if (collectCountStr == null){
+                    ArticleDo article = articleMapper.selectById(articleId);
+                    stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),1, TimeUnit.HOURS);
+                }
             } finally {
-                lock.unlock();
+                collectLock.unlock();
             }
         }
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -150,13 +160,15 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     public Result<String> cancelCollectArticle(Long articleId) {
         String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
         if (collectCountStr == null){
-            ReentrantLock lock = new ReentrantLock();
-            lock.lock();
+            collectLock.lock();
             try {
-                ArticleDo article = articleMapper.selectById(articleId);
-                stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),60, TimeUnit.SECONDS);
+                collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
+                if (collectCountStr == null){
+                    ArticleDo article = articleMapper.selectById(articleId);
+                    stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),1, TimeUnit.HOURS);
+                }
             } finally {
-                lock.unlock();
+                collectLock.unlock();
             }
         }
         Map<String, Object> claims = ThreadLocalUtil.get();
