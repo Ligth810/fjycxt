@@ -140,10 +140,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
         String key = RedisEnum.SECKILL_STOCK.getKey() + prize.getId();
         long ttl = stockCacheTtl(prize, now);
         for (int i = 0; i < 2; i++) {
-            Long remain = stringRedisTemplate.execute(RESERVE_STOCK_SCRIPT, Collections.singletonList(key));
-            if (remain == null) {
-                break;
-            }
+            long remain = stringRedisTemplate.execute(RESERVE_STOCK_SCRIPT, Collections.singletonList(key));
             if (remain == -2L) {
                 throw new ServiceException("奖品已售罄");
             }
@@ -151,8 +148,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
                 return;
             }
             // 返回 -1 说明缓存不存在或已过期，回源初始化后由下一轮脚本原子扣减
-            stringRedisTemplate.opsForValue()
-                    .setIfAbsent(key, String.valueOf(stock), ttl, TimeUnit.SECONDS);
+            stringRedisTemplate.opsForValue().setIfAbsent(key, String.valueOf(stock), ttl, TimeUnit.SECONDS);
         }
         throw new ServiceException("系统繁忙，请稍后重试");
     }
@@ -166,8 +162,7 @@ public class PrizeOrderServiceImpl implements PrizeOrderService {
     }
 
     private void restoreStock(Long prizeId) {
-        stringRedisTemplate.execute(RESTORE_STOCK_SCRIPT,
-                Collections.singletonList(RedisEnum.SECKILL_STOCK.getKey() + prizeId));
+        stringRedisTemplate.execute(RESTORE_STOCK_SCRIPT, Collections.singletonList(RedisEnum.SECKILL_STOCK.getKey() + prizeId));
     }
 
     /**
