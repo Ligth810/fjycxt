@@ -6,6 +6,7 @@ import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.prize.mapper.UserPointsMapper;
 import com.fjycxt.prize.pojo.dto.GetUserPointsPageDto;
 import com.fjycxt.prize.pojo.entity.UserPointsDo;
+import com.fjycxt.prize.pojo.vo.PointsLogVo;
 import com.fjycxt.prize.pojo.vo.UserPointsVo;
 import com.fjycxt.prize.service.UserPointsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
 
 @RestController
 @RequestMapping("userPoints")
@@ -37,5 +39,17 @@ public class UserPointsController {
         PageDto pageDto=new PageDto();
         BeanUtils.copyProperties(dto,pageDto);
         return Result.success(userPointsMapper.getUserPointsPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),dto));
+    }
+
+    @PostMapping("getPointsLog")
+    @Operation(summary = "查询用户积分获取明细")
+    public Result<List<PointsLogVo>> getPointsLog() {
+        return Result.success(userPointsService.getPointsLog());
+    }
+
+    @PostMapping("getPointsLogToday")
+    @Operation(summary = "用户积分获取明细（当天）")
+    public Result<List<PointsLogVo>> getPointsLogToday() {
+        return Result.success(userPointsService.getPointsLogToday());
     }
 }

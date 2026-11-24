@@ -2,4 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.fjycxt.prize.mapper.PointsLogMapper">
 
+    <!-- 积分获取明细，date 不为空时查询当天数据 -->
+    <select id="getPointsLog" resultType="com.fjycxt.prize.pojo.vo.PointsLogVo">
+        select predict_region,predict_time,points from points_log
+        where user_id = #{userId}
+        <if test="date != null">
+            and DATE(predict_time) = DATE(#{date})
+        </if>
+        order by predict_time desc
+    </select>
+
 </mapper>
