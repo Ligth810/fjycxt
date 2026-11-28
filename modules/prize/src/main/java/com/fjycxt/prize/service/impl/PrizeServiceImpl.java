@@ -20,7 +20,6 @@ import com.fjycxt.prize.pojo.enums.PrizeStatusEnum;
 import com.fjycxt.prize.pojo.enums.PublishTypeEnum;
 import com.fjycxt.prize.pojo.vo.PrizeAdminVo;
 import com.fjycxt.prize.pojo.vo.PrizeListVo;
-import com.fjycxt.prize.pojo.vo.PrizePageVo;
 import com.fjycxt.prize.pojo.vo.pointRuleVo;
 import com.fjycxt.prize.service.PrizeService;
 import jakarta.annotation.Resource;
@@ -104,7 +103,7 @@ public class PrizeServiceImpl implements PrizeService {
     }
 
     @Override
-    public Result<PrizePageVo> getPrizePage(GetPrizePageDto dto) {
+    public Result<Page<PrizeListVo>> getPrizePage(GetPrizePageDto dto) {
         Date now = new Date();
         Page<PrizeDo> page = prizeMapper.selectPrizePage(new Page<>(dto.getPageNum(), dto.getPageSize()), dto);
         Map<String, Object> claims = ThreadLocalUtil.get();
@@ -125,13 +124,9 @@ public class PrizeServiceImpl implements PrizeService {
         List<PrizeListVo> records = page.getRecords().stream()
                 .map(prize -> toListVo(prize, now, boughtMap.getOrDefault(prize.getId(), 0), userPoints))
                 .collect(Collectors.toList());
-        PrizePageVo vo = new PrizePageVo();
-        vo.setRecords(records);
-        vo.setTotal(page.getTotal());
-        vo.setCurrent(page.getCurrent());
-        vo.setSize(page.getSize());
-        vo.setServerTimeMs(now.getTime());
-        return Result.success(vo);
+        Page<PrizeListVo> result = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        result.setRecords(records);
+        return Result.success(result);
     }
 
     @Override

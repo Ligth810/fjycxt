@@ -50,7 +50,7 @@ public class PrizeController {
 
     @PostMapping("getPrizePage")
     @Operation(summary = "C端奖品列表")
-    public Result<PrizePageVo> getPrizePage(@RequestBody GetPrizePageDto dto) {
+    public Result<Page<PrizeListVo>> getPrizePage(@RequestBody GetPrizePageDto dto) {
         return prizeService.getPrizePage(dto);
     }
 

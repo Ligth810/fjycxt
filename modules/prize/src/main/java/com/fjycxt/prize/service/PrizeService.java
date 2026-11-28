@@ -8,7 +8,6 @@ import com.fjycxt.prize.pojo.dto.GetPrizePageDto;
 import com.fjycxt.prize.pojo.dto.ReschedulePrizeDto;
 import com.fjycxt.prize.pojo.vo.PrizeAdminVo;
 import com.fjycxt.prize.pojo.vo.PrizeListVo;
-import com.fjycxt.prize.pojo.vo.PrizePageVo;
 import com.fjycxt.prize.pojo.vo.pointRuleVo;
 
 public interface PrizeService {
@@ -35,9 +34,9 @@ public interface PrizeService {
      * @author 黄家力
      * @date 2026/11/22 16:24
      * @param dto
-     * @return Result<PrizePageVo>
+     * @return Result<Page<PrizeListVo>>
      */
-    Result<PrizePageVo> getPrizePage(GetPrizePageDto dto);
+    Result<Page<PrizeListVo>> getPrizePage(GetPrizePageDto dto);
 
     /**
      * @description 查询奖品详情
