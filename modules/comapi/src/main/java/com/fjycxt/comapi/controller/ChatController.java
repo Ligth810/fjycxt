@@ -68,14 +68,15 @@ public class ChatController {
     public Flux<ChatCompletionResponse> chatAdvanced(String prompt) {
         ChatCompletionRequest request = ChatCompletionRequest.builder()
                 .model(config.getModel())
-                .addSystemMessage("你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。" +
-                        "【分析要求】\n" +
-                        "1. 请结合当前（2026年）中国房地产政策和经济形势\n" +
-                        "2. 参考历史价格波动规律，评估预测趋势是否合理\n" +
-                        "3. 判断预测涨幅是否符合市场预期\n" +
-                        "4. 给出风险提示和投资建议\n" +
-                        "5. 请根据分析结果，给出本次房价预测的准确率（单位：%）\n" +
-                        "6. 请用自然语言，分点清晰地阐述你的分析观点")
+                .addSystemMessage("""
+                        你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。\
+                        【分析要求】
+                        1. 请结合当前（2026年）中国房地产政策和经济形势
+                        2. 参考历史价格波动规律，评估预测趋势是否合理
+                        3. 判断预测涨幅是否符合市场预期
+                        4. 给出风险提示和投资建议
+                        5. 请根据分析结果，给出本次房价预测的准确率（单位：%）
+                        6. 请用自然语言，分点清晰地阐述你的分析观点""")
                 .addUserMessage(prompt.trim())
                 .maxTokens(config.getMaxTokens())
                 .temperature(config.getTemperature())
