@@ -7,9 +7,14 @@ import io.github.pigmesh.ai.deepseek.core.DeepSeekClient;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionRequest;
 import io.github.pigmesh.ai.deepseek.core.chat.ChatCompletionResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
@@ -39,6 +44,23 @@ public class ChatController {
     @Operation(summary = "生成Markdown格式文本")
     public String generateMarkdown(String request) {
         return aiService.generateMarkdown(request);
+    }
+
+    @GetMapping(value = "/ChatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "流式生成对话响应")
+    @Parameters({
+            @Parameter(name = "prompt", description = "对话内容", required = true)
+    })
+    public Flux<ServerSentEvent<String>> generateStream(@Valid @NotBlank(message = "内容不能为空") String prompt) {
+        return aiService.generateStream(prompt)
+                .map(content -> ServerSentEvent.<String>builder()
+                        .data(content)
+                        .event("message")
+                        .build())
+                .concatWith(Flux.just(ServerSentEvent.<String>builder()
+                        .event("complete")
+                        .data("[DONE]")
+                        .build()));
     }
 
     @PostMapping(value = "/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

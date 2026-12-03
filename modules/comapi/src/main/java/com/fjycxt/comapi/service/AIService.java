@@ -1,6 +1,7 @@
 package com.fjycxt.comapi.service;
 
 import com.fjycxt.comapi.pojo.vo.deepseek.DeepSeekResponse;
+import reactor.core.publisher.Flux;
 
 public interface AIService {
 
@@ -21,4 +22,13 @@ public interface AIService {
      * @return  String
      */
     String generateMarkdown(String prompt);
+
+    /**
+     * @description 流式生成响应
+     * @author 黄家力
+     * @date 2026/9/6
+     * @param prompt 提示词
+     * @return Flux<String> 流式响应
+     */
+    Flux<String> generateStream(String prompt);
 }
