@@ -16,7 +16,7 @@ public interface UserPointsMapper extends BaseMapper<UserPointsDo> {
      * @author 黄家力
      * @date 2026/11/21 01:07
      * @param dto
-     * @return Page<UserPointsDo>
+     * @return Page<UserPointsPageVo>
      */
-    Page<UserPointsPageVo> getUserPointsPage(Page<UserPointsDo> page, @Param("dto") GetUserPointsPageDto dto);
+    Page<UserPointsPageVo> getUserPointsPage(Page<UserPointsPageVo> page, @Param("dto") GetUserPointsPageDto dto);
 }
