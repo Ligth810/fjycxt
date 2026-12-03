@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.prize.pojo.dto.GetUserPointsPageDto;
 import com.fjycxt.prize.pojo.entity.UserPointsDo;
+import com.fjycxt.prize.pojo.vo.UserPointsPageVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -17,5 +18,5 @@ public interface UserPointsMapper extends BaseMapper<UserPointsDo> {
      * @param dto
      * @return Page<UserPointsDo>
      */
-    Page<UserPointsDo> getUserPointsPage(Page<UserPointsDo> page, @Param("dto") GetUserPointsPageDto dto);
+    Page<UserPointsPageVo> getUserPointsPage(Page<UserPointsDo> page, @Param("dto") GetUserPointsPageDto dto);
 }

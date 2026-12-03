@@ -5,8 +5,8 @@ import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.prize.mapper.UserPointsMapper;
 import com.fjycxt.prize.pojo.dto.GetUserPointsPageDto;
-import com.fjycxt.prize.pojo.entity.UserPointsDo;
 import com.fjycxt.prize.pojo.vo.PointsLogVo;
+import com.fjycxt.prize.pojo.vo.UserPointsPageVo;
 import com.fjycxt.prize.pojo.vo.UserPointsVo;
 import com.fjycxt.prize.service.UserPointsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,7 +35,7 @@ public class UserPointsController {
 
     @PostMapping("getUserPointsPage")
     @Operation(summary = "查询用户积分列表")
-    public Result<Page<UserPointsDo>> getUserPointsPage(@RequestBody GetUserPointsPageDto dto) {
+    public Result<Page<UserPointsPageVo>> getUserPointsPage(@RequestBody GetUserPointsPageDto dto) {
         PageDto pageDto=new PageDto();
         BeanUtils.copyProperties(dto,pageDto);
         return Result.success(userPointsMapper.getUserPointsPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),dto));
