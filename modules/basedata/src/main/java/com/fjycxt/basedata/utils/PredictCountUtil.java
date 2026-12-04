@@ -1,13 +1,13 @@
 package com.fjycxt.basedata.utils;
 
-import com.fjycxt.basedata.service.PredictCountService;
+import com.fjycxt.basedata.service.PredictCountForUtilService;
 import com.fjycxt.common.core.utils.SpringUtils;
 
 public class PredictCountUtil {
 
-    private static final PredictCountService predictCountService = SpringUtils.getBean(PredictCountService.class);
+    private static final PredictCountForUtilService predictCountForUtilService = SpringUtils.getBean(PredictCountForUtilService.class);
 
     public static void insertPredictCount(String regionStr) {
-        predictCountService.insertPredictCount(regionStr);
+        predictCountForUtilService.insertPredictCount(regionStr);
     }
 }

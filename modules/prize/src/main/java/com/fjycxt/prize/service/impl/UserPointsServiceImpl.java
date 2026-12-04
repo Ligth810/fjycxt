@@ -9,7 +9,6 @@ import com.fjycxt.prize.pojo.enums.PointRuleEnum;
 import com.fjycxt.prize.pojo.vo.PointsLogVo;
 import com.fjycxt.prize.pojo.vo.UserPointsVo;
 import com.fjycxt.prize.service.UserPointsService;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,7 +68,7 @@ public class UserPointsServiceImpl implements UserPointsService {
         return pointsLogMapper.getPointsLog(userId, today);
     }
 
-    @Async
+    @Override
     public void addPointLog(Long userId, String logStr) {
         PointsLogDo pointsLogDo = new PointsLogDo();
         pointsLogDo.setUserId(userId);
@@ -79,7 +78,7 @@ public class UserPointsServiceImpl implements UserPointsService {
         pointsLogMapper.insert(pointsLogDo);
     }
 
-    @Async
+    @Override
     public void tryAddPoint(Long userId) {
         LocalDate today = LocalDate.now(BIZ_ZONE);
 

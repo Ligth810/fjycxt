@@ -10,7 +10,6 @@ import com.fjycxt.comapi.service.LogService;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
@@ -32,7 +31,7 @@ public class LogServiceImpl implements LogService, LogUtilService {
         return logMapper.getLogPageList(page, dto, username, Long.valueOf(userTypeDm));
     }
 
-    @Async
+    @Override
     public void insertLog(Long id, String username, String event, Long userTypeDm, String userTypeName, String type, String rate) {
         // 创建日志对象
         LogDo logDo = new LogDo();
