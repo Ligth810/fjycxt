@@ -1,9 +1,4 @@
 server:
-  ssl:
-    key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）
-    key-store-password: fjycxt # 证书生成时的密码
-    key-store-type: jks # 证书存储格式（与生成时的-storetype一致）
-    enabled: false # 是否启用SSL
   address: 172.20.10.5 # 监听的主机地址，默认是localhost，使用0.0.0.0表示所有IP地址都监听
   port: 8083
 
