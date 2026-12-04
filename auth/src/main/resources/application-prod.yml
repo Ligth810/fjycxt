@@ -1,4 +1,6 @@
 server:
+  ssl:
+    enabled: true # 是否启用SSL
   port: 8083
 
 spring:

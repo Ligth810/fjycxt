@@ -21,7 +21,7 @@ public class PrizeStatusSyncJob {
     @Resource
     private PrizeMapper prizeMapper;
 
-    @Scheduled(fixedDelay = 1000)
+    @Scheduled(fixedDelay = 10000)
     public void syncStatus() {
         Date now = new Date();
         try {

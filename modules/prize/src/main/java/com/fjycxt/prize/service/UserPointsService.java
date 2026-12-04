@@ -30,4 +30,20 @@ public interface UserPointsService {
      */
     List<PointsLogVo> getPointsLogToday();
 
+    /**
+     * @description 插入积分日志
+     * @author 黄家力
+     * @date 2026/12/4 15:37
+     * @param userId 用户ID
+     * @param logStr 积分日志
+     */
+    void addPointLog(Long userId, String logStr);
+
+    /**
+     * @description 尝试增加积分
+     * @author 黄家力
+     * @date 2026/12/4 15:42
+     * @param userId 用户ID
+     */
+    void tryAddPoint(Long userId);
 }

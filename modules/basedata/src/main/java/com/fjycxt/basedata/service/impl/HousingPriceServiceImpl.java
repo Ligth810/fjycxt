@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.basedata.pojo.entity.BaseRegionDo;
 import com.fjycxt.basedata.pojo.entity.HousingPriceDo;
 import com.fjycxt.common.core.enums.LogRateEnum;
@@ -27,7 +28,6 @@ import com.fjycxt.basedata.pojo.vo.housingPrice.GetJgqjzbVo;
 import com.fjycxt.basedata.pojo.vo.housingPrice.GetMostHeightFjAreaVo;
 import com.fjycxt.basedata.pojo.vo.housingPrice.TencentDWFWVo;
 import com.fjycxt.basedata.service.HousingPriceService;
-import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
@@ -49,9 +49,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Transactional
 public class HousingPriceServiceImpl implements HousingPriceService {
-
-    @Resource
-    private LogUtils logUtils;
 
     @Resource
     private HousingPriceMapper housingPriceMapper;
@@ -100,7 +97,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         fj.setRegionId(baseRegionDo.getId());
         BeanUtils.copyProperties(dto, fj);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+username  + "添加"+"["+dto.getProvince()+"-"+dto.getCity()+"-"+dto.getCounty()+"-"+dto.getTown()+"-"+dto.getYear()+"年"+dto.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         housingPriceMapper.insert(fj);
         return Result.success("添加成功");
     }
@@ -117,7 +114,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         HousingPriceDo fjdo = new HousingPriceDo();
         BeanUtils.copyProperties(fj, fjdo);
         fjdo.setDeleted(1L);
@@ -137,7 +134,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             return Result.error("您的权限不足，无法删除");
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"彻底删除"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         housingPriceMapper.deleteById(id);
         return Result.success("删除成功");
     }
@@ -159,7 +156,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             baseRegionMapper.updateById(baseRegionDo);
         }
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"恢复房价"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         HousingPriceDo fjdo = new HousingPriceDo();
         BeanUtils.copyProperties(fj, fjdo);
         fjdo.setDeleted(0L);
@@ -182,7 +179,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         housingPriceMapper.update(new LambdaUpdateWrapper<HousingPriceDo>().in(HousingPriceDo::getId, ids).set(HousingPriceDo::getDeleted, 1L));
         // 记录日志
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "删除" + "[" + ids + "]" + "房价";
-        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("删除成功，共删除 " + ids.size() + " 条房价数据");
     }
 
@@ -201,7 +198,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         housingPriceMapper.deleteBatchIds(ids);
         // 记录日志
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "彻底删除" + "[" + ids + "]" + "房价";
-        logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("删除成功，共彻底删除 " + ids.size() + " 条房价数据");
     }
 
@@ -227,7 +224,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
             baseRegionMapper.update(new LambdaUpdateWrapper<BaseRegionDo>().in(BaseRegionDo::getId, regionIds).eq(BaseRegionDo::getDeleted, 1L).set(BaseRegionDo::getDeleted, 0L));
             // 记录日志
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + "恢复房价" + "[" + ids + "]" + "房价";
-            logUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+            LogUtils.insertLog(adminId, adminUsername, logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         });
         return Result.success("恢复成功，共恢复 " + ids.size() + " 条房价数据");
     }
@@ -248,7 +245,7 @@ public class HousingPriceServiceImpl implements HousingPriceService {
         HousingPriceDo fjdo = new HousingPriceDo();
         BeanUtils.copyProperties(fj, fjdo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+"修改"+ "["+fj.getProvince()+"-"+fj.getCity()+"-"+fj.getCounty()+"-"+fj.getTown()+"-"+fj.getYear()+"年"+fj.getMonth()+"月"+"]"+"房价";
-        logUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate());
         housingPriceMapper.updateById(fjdo);
         return Result.success("修改成功");
     }

@@ -23,9 +23,6 @@ public class PasswordLoginUtil {
     @Resource
     private UserTypeMapper userTypeMapper;
 
-    @Resource
-    private LogUtils logUtils;
-
     /**
      * 处理登录失败
      */
@@ -86,7 +83,7 @@ public class PasswordLoginUtil {
             String formattedTime = sdf.format(now);
             String logStr = "[" + formattedTime + "]" + username + "因密码错误次数过多被锁定";
             UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
-            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.ERROR.getRate());
+            LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.ERROR.getRate());
         } catch (Exception e) {
             e.printStackTrace();
         }

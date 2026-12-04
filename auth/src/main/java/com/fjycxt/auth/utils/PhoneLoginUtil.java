@@ -23,9 +23,6 @@ public class PhoneLoginUtil {
     @Resource
     private UserTypeMapper userTypeMapper;
 
-    @Resource
-    private LogUtils logUtils;
-
     /**
      * 处理手机号登录失败
      */
@@ -83,7 +80,7 @@ public class PhoneLoginUtil {
             String formattedTime = sdf.format(now);
             String logStr = "[" + formattedTime + "]" + user.getUsername() + "因验证码错误次数过多被锁定";
             UserTypeDo userType = userTypeMapper.selectById(user.getUserTypeDm());
-            logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.ERROR.getRate());
+            LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userType.getTypeName(), "login", LogRateEnum.ERROR.getRate());
         } catch (Exception e) {
             e.printStackTrace();
         }

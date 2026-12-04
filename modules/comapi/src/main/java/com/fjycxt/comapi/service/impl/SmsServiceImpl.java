@@ -34,9 +34,6 @@ public class SmsServiceImpl implements SmsService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
-    @Resource
-    private LogUtils logUtils;
-
     @Override
     public Result<String> bindPhone(BindPhoneDto dto) {
 
@@ -80,7 +77,7 @@ public class SmsServiceImpl implements SmsService {
         userMapper.updateById(currentUser);
 
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + currentUser.getUsername() + "绑定了手机号";
-        logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system", LogRateEnum.INFO.getRate());
+        LogUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system", LogRateEnum.INFO.getRate());
         return Result.success("手机号绑定成功");
     }
 
@@ -124,7 +121,7 @@ public class SmsServiceImpl implements SmsService {
 
         // 7. 记录操作日志
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + currentUser.getUsername() + "解绑了手机号";
-        logUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(currentUser.getId(), currentUser.getUsername(), logStr, currentUser.getUserTypeDm(), currentUser.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("手机号解绑成功");
     }
 
@@ -156,7 +153,7 @@ public class SmsServiceImpl implements SmsService {
         userMapper.updateById(user);
         stringRedisTemplate.delete(key);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + user.getUserTypeName() + user.getUsername() + "通过手机号重置密码";
-        logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), user.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("重置密码成功");
     }
 }

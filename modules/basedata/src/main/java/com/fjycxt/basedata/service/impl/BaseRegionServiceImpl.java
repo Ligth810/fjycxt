@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.basedata.mapper.BaseRegionMapper;
 import com.fjycxt.basedata.mapper.HousingPriceMapper;
 import com.fjycxt.basedata.pojo.entity.BaseRegionDo;
@@ -15,7 +16,6 @@ import com.fjycxt.common.core.enums.RedisEnum;
 import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.core.utils.BeanCopyUtils;
 import com.fjycxt.common.core.utils.DateUtils;
-import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.basedata.pojo.dto.baseRegion.AddRegionDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionInfoDto;
@@ -43,9 +43,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
 
     @Resource
     private UserMapper userMapper;
-
-    @Resource
-    private LogUtils logUtils;
 
     @Resource
     private BaseRegionMapper baseRegionMapper;
@@ -114,7 +111,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         BeanCopyUtils.copy(dto, baseRegionDo);
         baseRegionMapper.insert(baseRegionDo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "添加了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("添加成功");
     }
 
@@ -127,7 +124,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         baseRegionDo.setUrl(dto.getUrl());
         baseRegionMapper.updateById(baseRegionDo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "修改了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("修改成功");
     }
 
@@ -145,7 +142,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         });
         baseRegionMapper.updateById(baseRegionDo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("删除成功");
     }
 
@@ -163,7 +160,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         });
         baseRegionMapper.updateById(baseRegionDo);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "恢复了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("恢复成功");
     }
 
@@ -176,7 +173,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         baseRegionMapper.deleteById(baseRegionDo);
         housingPriceMapper.delete(new LambdaQueryWrapper<HousingPriceDo>().eq(HousingPriceDo::getRegionId, id));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+ "超级管理员"+ admin.getUsername() + "彻底删除了区域" + baseRegionDo.getProvince() + baseRegionDo.getCity() + baseRegionDo.getCounty() + baseRegionDo.getTown();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         return Result.success("永久删除成功");
     }
 
@@ -197,7 +194,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "删除了区域" + regionNames;
-        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         // 清空 Redis 缓存
         stringRedisTemplate.delete(RedisEnum.REGION_TREE_ALL.getKey());
         return Result.success("删除成功，共删除 " + regionList.size() + " 个区域");
@@ -220,7 +217,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "恢复了区域" + regionNames;
-        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         // 清空 Redis 缓存
         stringRedisTemplate.delete(RedisEnum.REGION_TREE_ALL.getKey());
         return Result.success("恢复成功，共恢复 " + regionList.size() + " 个区域");
@@ -243,7 +240,7 @@ public class BaseRegionServiceImpl implements BaseRegionService {
                 .map(r -> r.getProvince() + r.getCity() + r.getCounty() + r.getTown())
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "超级管理员" + admin.getUsername() + "彻底删除了区域" + regionNames;
-        logUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId, admin.getUsername(), logStr, admin.getUserTypeDm(), admin.getUserTypeName(), "system", LogRateEnum.WARN.getRate());
         return Result.success("永久删除成功，共彻底删除 " + regionList.size() + " 个区域");
     }
 

@@ -10,8 +10,8 @@ import com.fjycxt.api.pojo.entity.ArticleDo;
 import com.fjycxt.api.pojo.entity.CommentDo;
 import com.fjycxt.api.pojo.entity.SearchDo;
 import com.fjycxt.api.utils.LogUtils;
+import com.fjycxt.common.core.enums.ResetPasswordEnum;
 import com.fjycxt.common.core.utils.DateUtils;
-import com.fjycxt.common.core.config.ResetPasswordConfig;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.SearchEnum;
@@ -49,9 +49,6 @@ public class UserServiceImpl implements UserService {
     private ArticleMapper articleMapper;
 
     @Resource
-    private LogUtils logUtils;
-
-    @Resource
     private UserMapper userMapper;
 
     @Resource
@@ -62,9 +59,6 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
-
-    @Resource
-    private ResetPasswordConfig resetPasswordConfig;
 
     @Resource(name = "taskExecutor")
     private Executor taskExecutor;
@@ -126,7 +120,7 @@ public class UserServiceImpl implements UserService {
         user.setUpdateTime(now);
         user.setUserTypeDm(userTypeDm);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + dto.getUsername() + "完成用户注册";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system", LogRateEnum.INFO.getRate());
         userMapper.insert(user);
         return Result.success("注册成功");
     }
@@ -179,7 +173,7 @@ public class UserServiceImpl implements UserService {
         }
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
-            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+            LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
             articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, id));
             userMapper.deleteById(id);
@@ -198,7 +192,7 @@ public class UserServiceImpl implements UserService {
         }
         articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 0L));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(0L);
         userMapper.updateById(user);
         return Result.success("恢复用户成功");
@@ -215,7 +209,7 @@ public class UserServiceImpl implements UserService {
         }
         articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 1L));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(1L);
         userMapper.updateById(user);
         return Result.success("删除用户成功");
@@ -238,7 +232,7 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "彻底删除用户" + usernameList + "[" + ids + "]";
         // 日志记录仍按单个用户写入（保持原逻辑，逐条）
-        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        users.forEach(user -> LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
         // 批量删除关联评论
         commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getUserId, ids));
         // 批量删除关联文章
@@ -267,7 +261,7 @@ public class UserServiceImpl implements UserService {
                 .map(UserDo::getUsername)
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "恢复用户" + usernameList + "[" + ids + "]";
-        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        users.forEach(user -> LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
         return Result.success("恢复用户成功，共恢复 " + users.size() + " 个用户");
     }
 
@@ -298,7 +292,7 @@ public class UserServiceImpl implements UserService {
                 .map(UserDo::getUsername)
                 .collect(Collectors.joining("、"));
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName() + claims.get("username") + "删除用户" + usernameList + "[" + ids + "]";
-        users.forEach(user -> logUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
+        users.forEach(user -> LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
         return Result.success("删除用户成功，共删除 " + users.size() + " 个用户");
     }
 
@@ -330,7 +324,7 @@ public class UserServiceImpl implements UserService {
         user.setPassword(BCrypt.hashpw(dto.getNewPassword(), BCrypt.gensalt()));
         user.setUpdateTime(now);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" +"用户"+claims.get("username") + "修改密码";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userType.getTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         // 密码修改成功后，使当前token失效
         stringRedisTemplate.delete(token);
@@ -362,7 +356,7 @@ public class UserServiceImpl implements UserService {
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+adminUserName + "设置用户" + user.getUsername() + "为系统管理员";
-        logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         return Result.success("设置成功");
     }
@@ -383,7 +377,7 @@ public class UserServiceImpl implements UserService {
         user.setUserTypeDm(userTypeDm);
         user.setUserTypeName(userType.getTypeName());
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "撤销" + user.getUsername() + "的系统管理员身份";
-        logUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(adminId,adminUserName,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         return Result.success("撤销成功");
     }
@@ -426,7 +420,7 @@ public class UserServiceImpl implements UserService {
             // 记录操作日志
             String logStr = String.format("[%s]管理员 %s 重置了用户 %s 的登录失败次数（用户名和手机号）",
                     DateUtils.formatDateTime(new Date()), adminUsername, username);
-            logUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
+            LogUtils.insertLog(id, adminUsername, logStr, userType.getTypeDm(), userType.getTypeName(), "system", LogRateEnum.WARN.getRate());
             return Result.success("已成功重置用户 " + username + " 的登录失败次数");
         } catch (Exception e) {
             return Result.error("重置用户登录失败次数失败");
@@ -469,7 +463,7 @@ public class UserServiceImpl implements UserService {
             user.setUserTypeDm(userTypeDm);
             user.setUserTypeName(userTypeUser.getTypeName());
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]管理员 " + adminUsername + "添加用户 " + dto.getUsername();
-            logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.INFO.getRate());
+            LogUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.INFO.getRate());
             userMapper.insert(user);
             return Result.success("添加用户成功");
         }
@@ -489,8 +483,7 @@ public class UserServiceImpl implements UserService {
         if (typeDmAdmin<2){
             return Result.error("您没有权限");
         }
-        String password = resetPasswordConfig.getContext();
-//        String password = ResetPasswordEnum.PASSWORD.getMsg();
+        String password = ResetPasswordEnum.PASSWORD.getMsg();
         LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(UserDo::getUsername, username);
         UserDo user = userMapper.selectOne(lambdaQueryWrapper);
@@ -501,7 +494,7 @@ public class UserServiceImpl implements UserService {
         user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));
         user.setUpdateTime(now);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]管理员 " + adminUsername + "重置了用户 " + username + " 的密码";
-        logUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(id,adminUsername,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         return Result.success("重置用户密码成功");
     }
@@ -517,7 +510,7 @@ public class UserServiceImpl implements UserService {
         }
         user.setDisable(1L);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+admin.getUserTypeName() + admin.getUsername() + "禁用了用户 " + user.getUsername();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         return Result.success("禁用用户成功");
     }
@@ -533,7 +526,7 @@ public class UserServiceImpl implements UserService {
         }
         user.setDisable(0L);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]"+admin.getUserTypeName() + admin.getUsername() + "取消禁用了用户 " + user.getUsername();
-        logUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+        LogUtils.insertLog(AdminId,admin.getUsername(),logStr, admin.getUserTypeDm(), admin.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
         userMapper.updateById(user);
         return Result.success("取消禁用用户成功");
     }
@@ -572,7 +565,7 @@ public class UserServiceImpl implements UserService {
         stringRedisTemplate.delete("captcha:" + captchaKey);
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
-            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+            LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
             articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
             userMapper.deleteById(user.getId());
@@ -606,7 +599,7 @@ public class UserServiceImpl implements UserService {
         stringRedisTemplate.delete(key);
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
-            logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
+            LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
             commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
             articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
             userMapper.deleteById(user.getId());

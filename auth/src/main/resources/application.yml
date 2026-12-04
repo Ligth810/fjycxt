@@ -1,9 +1,4 @@
 server:
-  ssl:
-    key-store: classpath:fjycxt.jks # 证书路径（classpath表示resources目录下）
-    key-store-password: fjycxt # 证书生成时的密码
-    key-store-type: jks # 证书存储格式（与生成时的-storetype一致）
-    enabled: true # 是否启用SSL
   shutdown: graceful # 优雅关闭
   tomcat:
     # tomcat的URI编码
@@ -131,9 +126,6 @@ deepseek:
   chat-endpoint: /chat/completions
   max-tokens: 50000
   temperature: 0.7
-
-password:
-  context: "##password2026"
 
 location:
   key: JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4

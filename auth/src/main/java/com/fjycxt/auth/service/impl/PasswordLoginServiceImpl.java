@@ -36,9 +36,6 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
     private PasswordLoginUtil passwordLoginUtil;
 
     @Resource
-    private LogUtils logUtils;
-
-    @Resource
     private UserMapper userMapper;
 
     @Resource
@@ -108,7 +105,7 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
         user.setLastLoginTime(now);
         userMapper.updateById(user);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + dto.getUsername() + "登录系统";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
         return Result.success(user.getName()+"，欢迎登录房价预测系统",jwtToken);
     }
 
@@ -158,7 +155,7 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
         user.setLastLoginTime(now);
         userMapper.updateById(user);
         String logStr = "[" + DateUtils.formatDateTime(now) + "]" + username + "登录系统";
-        logUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
+        LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(),  userType.getTypeName(), "login", LogRateEnum.INFO.getRate());
         return Result.success(user.getName()+"，欢迎登录房价预测系统",jwtToken);
     }
 

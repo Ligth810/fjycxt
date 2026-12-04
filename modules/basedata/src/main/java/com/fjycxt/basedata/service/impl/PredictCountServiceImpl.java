@@ -17,7 +17,6 @@ public class PredictCountServiceImpl implements PredictCountService {
     private PredictCountMapper predictCountMapper;
 
     @Async
-    @Override
     public void insertPredictCount(String regionStr) {
         PredictCountDo predictCountDo = predictCountMapper.selectOne(new LambdaQueryWrapper<PredictCountDo>().eq(PredictCountDo::getRegionStr, regionStr));
         if (predictCountDo == null) {

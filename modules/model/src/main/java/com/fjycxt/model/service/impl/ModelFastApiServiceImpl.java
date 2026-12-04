@@ -1,6 +1,7 @@
 package com.fjycxt.model.service.impl;
 
-import com.fjycxt.basedata.service.PredictCountService;
+import com.fjycxt.api.utils.LogUtils;
+import com.fjycxt.basedata.utils.PredictCountUtil;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.model.pojo.dto.CrawlerDto;
@@ -12,7 +13,6 @@ import com.fjycxt.model.pojo.vo.ModelDetailsVo;
 import com.fjycxt.model.pojo.vo.ModelMetricsVo;
 import com.fjycxt.model.pojo.vo.PredictVo;
 import com.fjycxt.model.service.ModelFastApiService;
-import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.prize.utils.PointUtil;
 import com.fjycxt.user.mapper.UserTypeMapper;
@@ -31,13 +31,7 @@ import java.util.*;
 public class ModelFastApiServiceImpl implements ModelFastApiService {
 
     @Resource
-    private LogUtils logUtils;
-
-    @Resource
     private UserTypeMapper userTypeMapper;
-
-    @Resource
-    private PredictCountService predictCountService;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -224,8 +218,8 @@ public class ModelFastApiServiceImpl implements ModelFastApiService {
             logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+ username +
                     "预测了"+"["+region+"]"+"未来"+ dto.getMonths()+"个月的"+"房价走势";
         }
-        predictCountService.insertPredictCount(region);
-        logUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
+        PredictCountUtil.insertPredictCount(region);
+        LogUtils.insertLog(id,username,logStr, userTypeAdmin.getTypeDm(), userTypeAdmin.getTypeName(), "predict", LogRateEnum.INFO.getRate());
         PointUtil.tryAddPoint(id);
         PointUtil.addPointLog(id, region);
     }
