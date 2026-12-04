@@ -5,6 +5,7 @@ import cn.hutool.captcha.LineCaptcha;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.auth.service.PasswordLoginService;
+import com.fjycxt.auth.utils.PasswordLoginUtil;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.utils.DateUtils;
@@ -14,7 +15,6 @@ import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.entity.UserDo;
 import com.fjycxt.user.pojo.entity.UserTypeDo;
 import com.fjycxt.user.pojo.dto.PasswordLoginDto;
-import com.fjycxt.auth.utils.PasswordLoginUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mindrot.jbcrypt.BCrypt;
@@ -31,9 +31,6 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 public class PasswordLoginServiceImpl implements PasswordLoginService {
-
-    @Resource
-    private PasswordLoginUtil passwordLoginUtil;
 
     @Resource
     private UserMapper userMapper;
@@ -83,11 +80,11 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
         }
         // 4. 验证密码
         if (!BCrypt.checkpw(dto.getPassword(), user.getPassword())) {
-            return passwordLoginUtil.handleFailedLogin(dto.getUsername(), user);
+            return PasswordLoginUtil.handleFailedLogin(dto.getUsername(), user);
         }
 
         // 5. 密码正确，清除错误计数
-        passwordLoginUtil.clearLoginFailureCount(dto.getUsername());
+        PasswordLoginUtil.clearLoginFailureCount(dto.getUsername());
 
         // 6. 原有的登录成功逻辑
         Map<String, Object> claims = new ConcurrentHashMap<>();
@@ -133,11 +130,11 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
         }
         // 4. 验证密码
         if (!BCrypt.checkpw(password, user.getPassword())) {
-            return passwordLoginUtil.handleFailedLogin(username, user);
+            return PasswordLoginUtil.handleFailedLogin(username, user);
         }
 
         // 5. 密码正确，清除错误计数
-        passwordLoginUtil.clearLoginFailureCount(username);
+        PasswordLoginUtil.clearLoginFailureCount(username);
 
         // 6. 原有的登录成功逻辑
         Map<String, Object> claims = new ConcurrentHashMap<>();

@@ -47,9 +47,6 @@ public class SmsLoginServiceImpl implements SmsLoginService {
     @Resource
     private AliyunSmsHelper aliyunSmsHelper;
 
-    @Resource
-    private PhoneLoginUtil phoneLoginUtil;
-
     @Override
     public Result<String> sendCode(String phone) {
         // 1. 检查是否频繁发送（1分钟内）
@@ -121,7 +118,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
         }
         if (!dto.getCode().equals(storedCode)) {
             // 验证码错误，处理失败计数
-            return phoneLoginUtil.handlePhoneLoginFailed(dto.getPhone(), user);
+            return PhoneLoginUtil.handlePhoneLoginFailed(dto.getPhone(), user);
         }
         // 验证成功后删除验证码
         stringRedisTemplate.delete(key);
@@ -131,7 +128,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
         stringRedisTemplate.delete(frequencyKey);
 
         // 验证码正确，清除错误计数
-        phoneLoginUtil.clearPhoneLoginFailureCount(dto.getPhone());
+        PhoneLoginUtil.clearPhoneLoginFailureCount(dto.getPhone());
 
         // 登录成功逻辑
         Map<String, Object> claims = new HashMap<>();

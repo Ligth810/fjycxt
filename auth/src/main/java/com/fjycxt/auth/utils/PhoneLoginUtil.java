@@ -3,30 +3,25 @@ package com.fjycxt.auth.utils;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.api.utils.LogUtils;
+import com.fjycxt.common.core.utils.SpringUtils;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.entity.UserDo;
 import com.fjycxt.user.pojo.entity.UserTypeDo;
-import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.stereotype.Component;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
-@Component
 public class PhoneLoginUtil {
 
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Resource
-    private UserTypeMapper userTypeMapper;
+    private static final StringRedisTemplate stringRedisTemplate = SpringUtils.getBean(StringRedisTemplate.class);
+    private static final UserTypeMapper userTypeMapper = SpringUtils.getBean(UserTypeMapper.class);
 
     /**
      * 处理手机号登录失败
      */
-    public Result<String> handlePhoneLoginFailed(String phone, UserDo user) {
+    public static Result<String> handlePhoneLoginFailed(String phone, UserDo user) {
         String failKey = "login:fail:phone:" + phone;
         ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
 
@@ -62,7 +57,7 @@ public class PhoneLoginUtil {
     /**
      * 清除手机号登录失败计数
      */
-    public void clearPhoneLoginFailureCount(String phone) {
+    public static void clearPhoneLoginFailureCount(String phone) {
         String failKey = "login:fail:phone:" + phone;
         stringRedisTemplate.delete(failKey);
         // 同时清除锁定状态（如果存在）
@@ -73,7 +68,7 @@ public class PhoneLoginUtil {
     /**
      * 记录手机号登录锁定日志
      */
-    private void recordPhoneLockLog(UserDo user) {
+    private static void recordPhoneLockLog(UserDo user) {
         try {
             Date now = new Date();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");

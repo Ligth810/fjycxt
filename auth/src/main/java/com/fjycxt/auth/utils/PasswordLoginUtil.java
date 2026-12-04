@@ -3,30 +3,25 @@ package com.fjycxt.auth.utils;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.api.utils.LogUtils;
+import com.fjycxt.common.core.utils.SpringUtils;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.entity.UserDo;
 import com.fjycxt.user.pojo.entity.UserTypeDo;
-import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
-import org.springframework.stereotype.Component;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
-@Component
 public class PasswordLoginUtil {
 
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Resource
-    private UserTypeMapper userTypeMapper;
+    private static final StringRedisTemplate stringRedisTemplate = SpringUtils.getBean(StringRedisTemplate.class);
+    private static final UserTypeMapper userTypeMapper = SpringUtils.getBean(UserTypeMapper.class);
 
     /**
      * 处理登录失败
      */
-    public Result<String> handleFailedLogin(String username, UserDo user) {
+    public static Result<String> handleFailedLogin(String username, UserDo user) {
         String failKey = "login:fail:" + username;
         ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
 
@@ -64,7 +59,7 @@ public class PasswordLoginUtil {
     /**
      * 清除登录失败计数
      */
-    public void clearLoginFailureCount(String username) {
+    public static void clearLoginFailureCount(String username) {
         String failKey = "login:fail:" + username;
         stringRedisTemplate.delete(failKey);
 
@@ -76,7 +71,7 @@ public class PasswordLoginUtil {
     /**
      * 记录账号锁定日志
      */
-    public void recordLockLog(String username, UserDo user) {
+    public static void recordLockLog(String username, UserDo user) {
         try {
             Date now = new Date();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
