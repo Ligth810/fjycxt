@@ -36,7 +36,6 @@ import com.fjycxt.user.pojo.entity.UserTypeDo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
@@ -71,9 +70,6 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Resource
     private ArticleLikeMapper articleLikeMapper;
-
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
 
     @Resource(name = "taskExecutor")
     private Executor taskExecutor;

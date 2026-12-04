@@ -5,7 +5,6 @@ import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.api.mapper.ArticleMapper;
 import com.fjycxt.api.mapper.CommentMapper;
-import com.fjycxt.article.mq.message.ArticleLikeMessage;
 import com.fjycxt.api.pojo.entity.ArticleDo;
 import com.fjycxt.api.pojo.entity.CommentDo;
 import com.fjycxt.api.pojo.dto.comment.AddCommentDto;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @Transactional
@@ -33,9 +31,6 @@ public class CommentServiceImpl implements CommentService {
     @Resource
     private RocketMQTemplate rocketMQTemplate;
 
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
-
     @Override
     public Result<String> addComment(AddCommentDto dto) {
         ArticleDo article = articleMapper.selectById(dto.getArticleId());
@@ -49,15 +44,7 @@ public class CommentServiceImpl implements CommentService {
         comment.setUserId(userId);
         comment.setUploadTime(new Date());
         commentMapper.insert(comment);
-        String commentCount = stringRedisTemplate.opsForValue().get("comment:"+dto.getArticleId());
-        if (commentCount == null){
-            synchronized (this) {
-                stringRedisTemplate.opsForValue().set("comment:"+dto.getArticleId(), String.valueOf(article.getCommentCount()),60, TimeUnit.SECONDS);
-            }
-        }
-        Long newCount = stringRedisTemplate.opsForValue().increment("comment:"+dto.getArticleId());
-        ArticleLikeMessage msg = new ArticleLikeMessage(dto.getArticleId(), newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:comment", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:comment", JSON.toJSONString(dto.getArticleId()));
         return Result.success("评论成功");
     }
 
@@ -71,15 +58,7 @@ public class CommentServiceImpl implements CommentService {
             return Result.error("您没有权限删除该评论");
         }
         commentMapper.deleteById(id);
-        String commentCount = stringRedisTemplate.opsForValue().get("comment:"+article.getId());
-        if (commentCount == null){
-            synchronized (this) {
-                stringRedisTemplate.opsForValue().set("comment:"+article.getId(), String.valueOf(article.getCommentCount()),60, TimeUnit.SECONDS);
-            }
-        }
-        Long newCount = stringRedisTemplate.opsForValue().decrement("comment:"+article.getId());
-        ArticleLikeMessage msg = new ArticleLikeMessage(article.getId(), newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelComment", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelComment", JSON.toJSONString(article.getId()));
         return Result.success("删除成功");
     }
 }

@@ -7,21 +7,16 @@ import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.api.mapper.ArticleLikeMapper;
 import com.fjycxt.api.mapper.ArticleMapper;
-import com.fjycxt.article.mq.message.ArticleLikeMessage;
-import com.fjycxt.api.pojo.entity.ArticleDo;
 import com.fjycxt.api.pojo.entity.ArticleLikeDo;
 import com.fjycxt.api.pojo.dto.ArticleLike.GetLikeArticlePageListDto;
 import com.fjycxt.api.pojo.vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.article.service.ArticleLikeService;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -35,30 +30,10 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
     private ArticleMapper articleMapper;
 
     @Resource
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Resource
     private RocketMQTemplate rocketMQTemplate;
-
-    private final ReentrantLock upvoteLock = new ReentrantLock();
-
-    private final ReentrantLock collectLock = new ReentrantLock();
 
     @Override
     public Result<String> upvoteArticle(Long articleId) {
-        String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-        if (upvoteCountStr == null){
-            upvoteLock.lock();
-            try {
-                upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-                if (upvoteCountStr == null){
-                    ArticleDo article = articleMapper.selectById(articleId);
-                    stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),1, TimeUnit.HOURS);
-                }
-            } finally {
-                upvoteLock.unlock();
-            }
-        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
@@ -77,27 +52,12 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else {
             return Result.error("您已点赞该文章");
         }
-        Long newCount = stringRedisTemplate.opsForValue().increment("upvote:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:upvote", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:upvote", JSON.toJSONString(articleId));
         return Result.success("点赞成功");
     }
 
     @Override
     public Result<String> cancelUpvoteArticle(Long articleId) {
-        String upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-        if (upvoteCountStr == null){
-            upvoteLock.lock();
-            try {
-                upvoteCountStr = stringRedisTemplate.opsForValue().get("upvote:"+articleId);
-                if (upvoteCountStr == null){
-                    ArticleDo article = articleMapper.selectById(articleId);
-                    stringRedisTemplate.opsForValue().set("upvote:"+articleId, String.valueOf(article.getUpvoteCount()),1, TimeUnit.HOURS);
-                }
-            } finally {
-                upvoteLock.unlock();
-            }
-        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
@@ -111,27 +71,12 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else if (myLikeDo.getUpvote() == 1L && myLikeDo.getCollect() == 0L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
-        Long newCount = stringRedisTemplate.opsForValue().decrement("upvote:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelUpvote", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelUpvote", JSON.toJSONString(articleId));
         return Result.success("取消点赞成功");
     }
 
     @Override
     public Result<String> collectArticle(Long articleId) {
-        String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-        if (collectCountStr == null){
-            collectLock.lock();
-            try {
-                collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-                if (collectCountStr == null){
-                    ArticleDo article = articleMapper.selectById(articleId);
-                    stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),1, TimeUnit.HOURS);
-                }
-            } finally {
-                collectLock.unlock();
-            }
-        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
@@ -150,27 +95,12 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else {
             return Result.error("您已收藏该文章");
         }
-        Long newCount = stringRedisTemplate.opsForValue().increment("collect:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:collect", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:collect", JSON.toJSONString(articleId));
         return Result.success("收藏成功");
     }
 
     @Override
     public Result<String> cancelCollectArticle(Long articleId) {
-        String collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-        if (collectCountStr == null){
-            collectLock.lock();
-            try {
-                collectCountStr = stringRedisTemplate.opsForValue().get("collect:"+articleId);
-                if (collectCountStr == null){
-                    ArticleDo article = articleMapper.selectById(articleId);
-                    stringRedisTemplate.opsForValue().set("collect:"+articleId, String.valueOf(article.getCollectCount()),1, TimeUnit.HOURS);
-                }
-            } finally {
-                collectLock.unlock();
-            }
-        }
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long userId = (Long) claims.get("id");
         ArticleLikeDo myLikeDo = articleLikeMapper.selectOne(new LambdaQueryWrapper<ArticleLikeDo>()
@@ -184,9 +114,7 @@ public class ArticleLikeServiceImpl implements ArticleLikeService {
         } else if (myLikeDo.getUpvote() == 0L && myLikeDo.getCollect() == 1L){
             articleLikeMapper.deleteById(myLikeDo.getId());
         }
-        Long newCount = stringRedisTemplate.opsForValue().decrement("collect:"+articleId);
-        ArticleLikeMessage msg = new ArticleLikeMessage(articleId, newCount);
-        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(msg));
+        rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelCollect", JSON.toJSONString(articleId));
         return Result.success("取消收藏成功");
     }
 
