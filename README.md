@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-本项目是一个集成机器学习预测模型与大语言模型智能分析的城市房价管理系统。系统采用前后端分离架构，本仓库提供后端服务；后端基于 Spring Boot 3.5.16 和 Java 21 构建，采用 Maven 多模块组织，集成 XGBoost 与 ARIMA 混合模型进行房价趋势预测，并通过 DeepSeek 大模型提供智能分析解读。系统引入 RocketMQ 消息队列实现点赞、评论和收藏操作的异步解耦，支持 HTTPS 安全传输、省/市/县/镇四级行政区划的房价数据管理、多维度统计分析、用户权限分级管理以及社区文章互动等功能。
+本项目是一个集成机器学习预测模型与大语言模型智能分析的城市房价管理系统。系统采用前后端分离架构，本仓库提供后端服务；后端基于 Spring Boot 3.5.16 和 Java 21 构建，采用 Maven 多模块组织，集成 XGBoost 与 ARIMA 混合模型进行房价趋势预测，并通过 DeepSeek 大模型提供智能分析解读。系统引入 RocketMQ 消息队列实现点赞、评论和收藏操作的异步解耦，内置积分与奖品兑换体系（预测行为产出积分、秒杀兑换奖品、订单发货管理），支持 HTTPS 安全传输、省/市/县/镇四级行政区划的房价数据管理、多维度统计分析、用户权限分级管理以及社区文章互动等功能。
 
 ## 核心功能
 
@@ -54,28 +54,36 @@
 - 文章点赞（异步，RocketMQ 驱动）
 - 文章收藏（异步，RocketMQ 驱动）
 
-### 7. 搜索历史
+### 7. 积分与奖品兑换
+- 积分规则配置查询，完成房价预测自动发放积分并记录积分日志
+- 用户积分查询（总积分 / 余额 / 已使用 / 当天已获得）与积分明细分页
+- 奖品管理（仅超管）：发布、上下架、定时开抢、立即开始 / 提前结束
+- 奖品秒杀兑换：库存扣减、个人限购、订单生成
+- 我的订单与取消订单（CAS 条件更新防超退，回退积分与库存）
+- 奖品发放管理（超管）：按订单状态与创建时间筛选，标记发货，状态联动自动查询
+
+### 8. 搜索历史
 - 用户搜索关键词自动记录
 - 搜索历史分页查询
 
-### 8. 消息队列异步处理（RocketMQ）
+### 9. 消息队列异步处理（RocketMQ）
 - 点赞、收藏、评论操作异步解耦
 - 支持消息发送失败重试与消息轨迹追踪
 - 集群消费模式，提升高并发场景下的响应速度
 
-### 9. 操作日志记录
+### 10. 操作日志记录
 - 用户操作行为日志记录（如预测操作等）
 - 日志分页查询与管理
 - 热门区域统计分析
 
-### 10. 行政区划管理
+### 11. 行政区划管理
 - 省/市/县/镇四级数据的增删改查
 - 行政区划树形结构展示
 - 行政区划回收站管理（恢复/彻底删除）
 - 行政区划数据导出
 - 各层级数量统计
 
-### 11. 第三方服务集成
+### 12. 第三方服务集成
 - **阿里云 OSS 对象存储**：文件上传、用户头像存储
 - **阿里云短信服务**：短信验证码发送、手机号绑定/解绑/登录/重置密码
 - **QQ 邮箱 SMTP 服务**：邮件验证码发送、邮箱密码重置
@@ -142,7 +150,8 @@ fjycxt/
 │   ├── basedata/               # 行政区划与房价数据业务
 │   ├── article/                # 文章、评论、点赞/收藏、搜索历史和 RocketMQ 消费者
 │   ├── comapi/                 # 邮件、短信、OSS 文件、操作日志和 DeepSeek 接口
-│   └── model/                  # FastAPI 预测、爬虫、模型指标接口
+│   ├── model/                  # FastAPI 预测、爬虫、模型指标接口
+│   └── prize/                  # 积分规则、积分日志、奖品、秒杀兑换与订单管理
 ├── auth/
 │   ├── src/main/java/com/fjycxt/FjycxtApplication.java
 │   ├── src/main/java/com/fjycxt/auth/   # 密码登录与短信登录
@@ -166,6 +175,11 @@ fjycxt/
 | comment | 评论表 | `id, article_id, content, user_id, upload_time` |
 | search | 搜索历史表 | `id, user_id, keyword, menu` |
 | event_log | 操作日志表 | `id, user_id, username, user_type_dm, user_type_name, time, event, type, rate` |
+| user_points | 用户积分表 | `id, user_id, total_points, today_points, used_points, balance_points` |
+| points_log | 积分日志表 | `id, user_id, points, description, create_time` |
+| prize | 奖品表 | `id, name, points, stock, limit_per_user, publish_state, start_time, end_time, deleted` |
+| prize_user_quota | 用户限购表 | `id, prize_id, user_id, quota` |
+| prize_order | 奖品订单表 | `id, prize_id, user_id, order_status, create_time, deleted` |
 
 > 仓库当前未包含建库 SQL 或初始化数据脚本，首次运行前需要根据上述实体准备数据库结构和基础数据。
 
@@ -299,6 +313,15 @@ mvn -pl auth spring-boot:run -Pprod
 | 文件上传     | /upload/upload                    | POST     | 上传文件到阿里云 OSS     |
 | IP 定位      | /fj/ipdw                          | GET      | 腾讯地图 IP 定位         |
 | 行政区划树   | /baseRegion/tree                  | GET      | 四级行政区划树形结构     |
+| 积分查询     | /userPoints/getUserPoints         | POST     | 查询当前用户积分         |
+| 积分明细     | /userPoints/getPointsLog          | POST     | 积分获取明细分页         |
+| 奖品列表     | /prize/getPrizePage               | POST     | 可兑换奖品分页           |
+| 积分规则     | /prize/getPointRule               | POST     | 查询积分发放规则         |
+| 奖品秒杀     | /prize/seckill                    | POST     | 积分兑换奖品（秒杀）     |
+| 我的订单     | /prize/getMyOrders                | POST     | 查询我的兑换订单         |
+| 取消订单     | /prize/cancelOrder                | POST     | 取消兑换并回退积分库存   |
+| 管理员订单   | /prize/getAdminOrderPage          | POST     | 发放管理订单分页         |
+| 标记发货     | /prize/distributeOrder            | POST     | 待发放订单标记已发放     |
 
 ## 安全机制
 
