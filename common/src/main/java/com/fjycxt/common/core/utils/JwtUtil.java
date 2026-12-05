@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class JwtUtil {
 
-    private static final String KEY = "${JWT_KEY}";
+    private static final String KEY = "zR8+aR5.lA3<wB5_jF7)zZ1;dL3~rG5^wW7/kH5!eT8|bG9+";
 
     //接收业务数据,生成token并返回
     public static String genToken(Map<String, Object> claims) {
