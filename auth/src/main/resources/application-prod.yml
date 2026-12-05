@@ -5,8 +5,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://172.20.10.7:3306/bishe?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
+    username: ${DATABASE_USERNAME_UBUNTU}
+    password: ${DATABASE_PASSWORD_UBUNTU}
     hikari:
       pool-name: HikariCP
       maximum-pool-size: 20       # 最大连接数
