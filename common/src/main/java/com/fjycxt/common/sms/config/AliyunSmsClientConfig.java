@@ -2,18 +2,17 @@ package com.fjycxt.common.sms.config;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
 @Slf4j
+@Configuration
+@EnableConfigurationProperties(AliyunAccessKeyProperties.class)
 public class AliyunSmsClientConfig {
 
-    @Resource
-    private AliyunAccessKeyProperties aliyunAccessKeyProperties;
-
     @Bean
-    public com.aliyun.dypnsapi20170525.Client smsClient() {
+    public com.aliyun.dypnsapi20170525.Client smsClient(AliyunAccessKeyProperties aliyunAccessKeyProperties) {
         try {
             com.aliyun.credentials.Client credential = new com.aliyun.credentials.Client();
             com.aliyun.teaopenapi.models.Config config = new com.aliyun.teaopenapi.models.Config().setCredential(credential);

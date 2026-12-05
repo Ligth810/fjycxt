@@ -110,6 +110,7 @@ logging:
 aliyun:
   accessKeyId: ${ALIYUN_ACCESS_KEY_ID}
   accessKeySecret: ${ALIYUN_ACCESS_KEY_SECRET}
+  bucketName: ${BUCKET_NAME}
 
 #魔塔社区api
 #deepseek:
