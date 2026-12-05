@@ -9,7 +9,7 @@ import com.fjycxt.comapi.pojo.dto.sms.PhoneLoginDto;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.SmsEnum;
-import com.fjycxt.common.sms.config.AliyunSmsHelper;
+import com.fjycxt.common.sms.helper.AliyunSmsHelper;
 import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.common.core.utils.JwtUtil;
 import com.fjycxt.user.mapper.UserMapper;

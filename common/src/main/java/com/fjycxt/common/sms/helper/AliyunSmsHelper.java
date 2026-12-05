@@ -1,4 +1,4 @@
-package com.fjycxt.common.sms.config;
+package com.fjycxt.common.sms.helper;
 
 import com.aliyun.dypnsapi20170525.models.SendSmsVerifyCodeResponse;
 import com.fjycxt.common.core.utils.JsonUtils;
