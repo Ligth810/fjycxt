@@ -1,6 +1,7 @@
 package com.fjycxt.common.sms.config;
 
 import com.aliyun.dypnsapi20170525.Client;
+import com.aliyun.teaopenapi.models.Config;
 import com.fjycxt.common.sms.config.properties.AliyunAccessKeyProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -16,7 +17,7 @@ public class AliyunSmsClientConfig {
     public Client smsClient(AliyunAccessKeyProperties aliyunAccessKeyProperties) {
         try {
             com.aliyun.credentials.Client credential = new com.aliyun.credentials.Client();
-            com.aliyun.teaopenapi.models.Config config = new com.aliyun.teaopenapi.models.Config().setCredential(credential);
+            Config config = new Config().setCredential(credential);
             // Endpoint 请参考 https://api.aliyun.com/product/Dypnsapi
             config.endpoint = "dypnsapi.aliyuncs.com";
             config.accessKeyId = aliyunAccessKeyProperties.getAccessKeyId(); // 必填

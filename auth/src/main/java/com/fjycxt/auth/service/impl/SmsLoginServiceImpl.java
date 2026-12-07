@@ -44,9 +44,6 @@ public class SmsLoginServiceImpl implements SmsLoginService {
     @Resource(name = "taskExecutor")
     private Executor taskExecutor;
 
-    @Resource
-    private AliyunSmsHelper aliyunSmsHelper;
-
     @Override
     public Result<String> sendCode(String phone) {
         // 1. 检查是否频繁发送（1分钟内）
@@ -71,7 +68,7 @@ public class SmsLoginServiceImpl implements SmsLoginService {
             String templateParam = String.format("{\"code\":\"%s\",\"min\":\"3\"}", verificationCode);
 
             // 调用短信接口
-            aliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
+            AliyunSmsHelper.sendMessage(signName, templateCode, phone, templateParam);
 
             // 5. 发送成功，存储验证码（有效期3分钟）
             stringRedisTemplate.opsForValue().set(codeKey, verificationCode, 3, TimeUnit.MINUTES);
