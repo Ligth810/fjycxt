@@ -9,7 +9,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 @Data
-@Schema(description = "绑定手机号dto")
+@Schema(description = "解绑手机号dto")
 public class UnbindPhoneDto implements Serializable {
 
     private static final long serialVersionUID = -1L;

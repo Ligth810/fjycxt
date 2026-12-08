@@ -11,7 +11,6 @@ import java.util.List;
 
 public interface UserService {
 
-
     /**
      * @description 获取用户列表
      * @author 黄家力
@@ -188,7 +187,7 @@ public interface UserService {
      * @param id
      * @return Result<String>
      */
-    Result<String> disableUser(String id);
+    Result<String> disableUser(Long id);
 
     /**
      * @description 取消禁用用户
@@ -197,7 +196,7 @@ public interface UserService {
      * @param id
      * @return Result<String>
      */
-    Result<String> cancelDisableUser(String id);
+    Result<String> cancelDisableUser(Long id);
 
     /**
      * @description 根据用户名获取用户信息

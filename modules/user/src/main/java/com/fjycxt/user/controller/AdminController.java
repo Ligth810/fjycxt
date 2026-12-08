@@ -116,7 +116,7 @@ public class AdminController {
     @Parameters({
             @Parameter(name = "id", description = "用户id")
     })
-    public Result<String> disableUser(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+    public Result<String> disableUser(@RequestParam @NotBlank(message = "用户id不能为空") Long id) {
         return userService.disableUser(id);
     }
 
@@ -125,7 +125,7 @@ public class AdminController {
     @Parameters({
             @Parameter(name = "id", description = "用户id")
     })
-    public Result<String> cancelDisableUser(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+    public Result<String> cancelDisableUser(@RequestParam @NotBlank(message = "用户id不能为空") Long id) {
         return userService.cancelDisableUser(id);
     }
 }

@@ -500,7 +500,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> disableUser(String id) {
+    public Result<String> disableUser(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
@@ -516,7 +516,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> cancelDisableUser(String id) {
+    public Result<String> cancelDisableUser(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Long AdminId= (Long) claims.get("id");
         UserDo admin = userMapper.selectById(AdminId);
