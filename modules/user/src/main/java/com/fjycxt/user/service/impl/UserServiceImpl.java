@@ -304,14 +304,11 @@ public class UserServiceImpl implements UserService {
         }
         // 从token中解析用户名
         Map<String,Object> claims = ThreadLocalUtil.get();
-        String username = (String) claims.get("username");
+        Long id = (Long) claims.get("id");
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserTypeDo userType= userTypeMapper.selectById(typeDm);
         // 查询用户
-        LambdaQueryWrapper<UserDo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(UserDo::getUsername, username);
-        UserDo user = userMapper.selectOne(lambdaQueryWrapper);
-
+        UserDo user = userMapper.selectById(id);
         if (user == null) {
             return Result.error("用户不存在");
         }
