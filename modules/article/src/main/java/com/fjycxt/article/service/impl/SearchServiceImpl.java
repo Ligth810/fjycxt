@@ -1,6 +1,6 @@
 package com.fjycxt.article.service.impl;
 
-import com.fjycxt.api.pojo.dto.search.SearchDto;
+import com.fjycxt.api.dto.search.SearchDto;
 import com.fjycxt.api.service.SearchApiService;
 import com.fjycxt.article.entity.SearchDo;
 import com.fjycxt.article.mapper.SearchMapper;

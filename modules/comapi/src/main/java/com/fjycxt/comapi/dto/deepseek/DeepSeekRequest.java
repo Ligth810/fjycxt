@@ -1,4 +1,4 @@
-package com.fjycxt.comapi.pojo.dto.deepseek;
+package com.fjycxt.comapi.dto.deepseek;
 
 import lombok.Builder;
 import lombok.Data;

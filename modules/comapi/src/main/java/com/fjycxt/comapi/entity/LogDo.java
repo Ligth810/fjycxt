@@ -1,4 +1,4 @@
-package com.fjycxt.api.utils;
+package com.fjycxt.comapi.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

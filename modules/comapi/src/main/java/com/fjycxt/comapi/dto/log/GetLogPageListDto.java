@@ -1,4 +1,4 @@
-package com.fjycxt.api.pojo.dto.log;
+package com.fjycxt.comapi.dto.log;
 
 import com.fjycxt.common.mybatisplus.page.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;

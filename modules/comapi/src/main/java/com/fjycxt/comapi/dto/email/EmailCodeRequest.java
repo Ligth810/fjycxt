@@ -1,4 +1,4 @@
-package com.fjycxt.comapi.pojo.dto.email;
+package com.fjycxt.comapi.dto.email;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;

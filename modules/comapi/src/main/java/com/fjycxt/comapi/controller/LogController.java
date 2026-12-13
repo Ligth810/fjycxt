@@ -2,8 +2,8 @@ package com.fjycxt.comapi.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.api.pojo.dto.log.GetLogPageListDto;
-import com.fjycxt.api.pojo.vo.log.GetLogPageListVo;
+import com.fjycxt.comapi.dto.log.GetLogPageListDto;
+import com.fjycxt.comapi.vo.log.GetLogPageListVo;
 import com.fjycxt.comapi.service.LogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

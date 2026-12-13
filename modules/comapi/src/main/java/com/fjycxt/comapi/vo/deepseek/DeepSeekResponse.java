@@ -1,4 +1,4 @@
-package com.fjycxt.comapi.pojo.vo.deepseek;
+package com.fjycxt.comapi.vo.deepseek;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

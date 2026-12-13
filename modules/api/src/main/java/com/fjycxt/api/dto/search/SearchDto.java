@@ -1,4 +1,4 @@
-package com.fjycxt.api.pojo.dto.search;
+package com.fjycxt.api.dto.search;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

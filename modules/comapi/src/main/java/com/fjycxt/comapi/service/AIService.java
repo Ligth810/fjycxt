@@ -1,6 +1,6 @@
 package com.fjycxt.comapi.service;
 
-import com.fjycxt.comapi.pojo.vo.deepseek.DeepSeekResponse;
+import com.fjycxt.comapi.vo.deepseek.DeepSeekResponse;
 import reactor.core.publisher.Flux;
 
 public interface AIService {

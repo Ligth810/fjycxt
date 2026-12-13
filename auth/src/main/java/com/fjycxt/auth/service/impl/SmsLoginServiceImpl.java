@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.auth.service.SmsLoginService;
 import com.fjycxt.auth.utils.PhoneLoginUtil;
-import com.fjycxt.comapi.pojo.dto.sms.PhoneLoginDto;
+import com.fjycxt.comapi.dto.sms.PhoneLoginDto;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.SmsEnum;

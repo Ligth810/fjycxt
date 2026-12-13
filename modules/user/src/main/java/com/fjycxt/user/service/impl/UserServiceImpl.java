@@ -3,7 +3,7 @@ package com.fjycxt.user.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.dto.search.SearchDto;
+import com.fjycxt.api.dto.search.SearchDto;
 import com.fjycxt.api.service.ArticleApiService;
 import com.fjycxt.api.service.CommentApiService;
 import com.fjycxt.api.service.SearchApiService;

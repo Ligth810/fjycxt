@@ -1,6 +1,6 @@
 package com.fjycxt.api.service;
 
-import com.fjycxt.api.pojo.dto.search.SearchDto;
+import com.fjycxt.api.dto.search.SearchDto;
 import java.util.List;
 
 public interface SearchApiService {

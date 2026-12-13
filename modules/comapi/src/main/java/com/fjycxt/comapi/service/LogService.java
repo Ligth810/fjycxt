@@ -1,8 +1,8 @@
 package com.fjycxt.comapi.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.dto.log.GetLogPageListDto;
-import com.fjycxt.api.pojo.vo.log.GetLogPageListVo;
+import com.fjycxt.comapi.dto.log.GetLogPageListDto;
+import com.fjycxt.comapi.vo.log.GetLogPageListVo;
 
 public interface LogService {
 

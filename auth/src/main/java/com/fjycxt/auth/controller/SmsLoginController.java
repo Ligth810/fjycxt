@@ -2,8 +2,8 @@ package com.fjycxt.auth.controller;
 
 import com.fjycxt.auth.service.SmsLoginService;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.comapi.pojo.dto.sms.PhoneLoginDto;
-import com.fjycxt.comapi.pojo.dto.sms.SendCodeDto;
+import com.fjycxt.comapi.dto.sms.PhoneLoginDto;
+import com.fjycxt.comapi.dto.sms.SendCodeDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
