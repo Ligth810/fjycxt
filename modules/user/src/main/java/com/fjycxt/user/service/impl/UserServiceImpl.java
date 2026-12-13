@@ -3,12 +3,10 @@ package com.fjycxt.user.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.mapper.ArticleMapper;
-import com.fjycxt.api.mapper.CommentMapper;
-import com.fjycxt.api.mapper.SearchMapper;
-import com.fjycxt.api.pojo.entity.ArticleDo;
-import com.fjycxt.api.pojo.entity.CommentDo;
-import com.fjycxt.api.pojo.entity.SearchDo;
+import com.fjycxt.api.pojo.dto.search.SearchDto;
+import com.fjycxt.api.service.ArticleApiService;
+import com.fjycxt.api.service.CommentApiService;
+import com.fjycxt.api.service.SearchApiService;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.enums.ResetPasswordEnum;
 import com.fjycxt.common.core.utils.DateUtils;
@@ -43,16 +41,16 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     @Resource
-    private CommentMapper commentMapper;
+    private SearchApiService searchApiService;
 
     @Resource
-    private ArticleMapper articleMapper;
+    private CommentApiService commentApiService;
+
+    @Resource
+    private ArticleApiService articleApiService;
 
     @Resource
     private UserMapper userMapper;
-
-    @Resource
-    private SearchMapper searchMapper;
 
     @Resource
     private UserTypeMapper userTypeMapper;
@@ -76,13 +74,13 @@ public class UserServiceImpl implements UserService {
             return page;
         }
         if (keyword != null && !keyword.isEmpty()) {
-            List<String> keywords = searchMapper.getMySearchKeywords(userId, SearchEnum.USER.getMsg());
+            List<String> keywords = searchApiService.getMySearchKeywords(userId, SearchEnum.USER.getMsg());
             if (!keywords.contains(keyword)) {
-                SearchDo searchDo = new SearchDo();
-                searchDo.setUserId(userId);
-                searchDo.setKeyword(keyword);
-                searchDo.setMenu(SearchEnum.USER.getMsg());
-                searchMapper.insert(searchDo);
+                SearchDto searchDto = new SearchDto();
+                searchDto.setUserId(userId);
+                searchDto.setKeyword(keyword);
+                searchDto.setMenu(SearchEnum.USER.getMsg());
+                searchApiService.saveSearchKeyword(searchDto);
             }
         }
         // 获取分页数据
@@ -163,7 +161,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> deleteUserByAdmin(String id) {
+    public Result<String> deleteUserByAdmin(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
@@ -174,15 +172,15 @@ public class UserServiceImpl implements UserService {
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "彻底删除用户" + user.getUsername()+"["+id+"]";
             LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
-            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, id));
-            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, id));
+            commentApiService.deleteUserComment(id);
+            articleApiService.cdDeleteUserArticle(id);
             userMapper.deleteById(id);
         });
         return Result.success("删除用户成功");
     }
 
     @Override
-    public Result<String> recoverUserByAdmin(String id) {
+    public Result<String> recoverUserByAdmin(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
@@ -190,7 +188,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm != 3) {
             return Result.error("您没有权限");
         }
-        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 0L));
+        articleApiService.recoverUserArticle(id);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "恢复用户" + user.getUsername()+"["+id+"]";
         LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(0L);
@@ -199,7 +197,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> deleteUser(String id) {
+    public Result<String> deleteUser(Long id) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
         UserDo user = userMapper.selectById(id);
@@ -207,7 +205,7 @@ public class UserServiceImpl implements UserService {
         if (typeDm <=user.getUserTypeDm()) {
             return Result.error("您没有权限");
         }
-        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, id).set(ArticleDo::getDeleted, 1L));
+        articleApiService.deleteUserArticle(id);
         String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + userTypeAdmin.getTypeName()+claims.get("username") + "删除用户" + user.getUsername()+"["+id+"]";
         LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(),"system", LogRateEnum.WARN.getRate());
         user.setDeleted(1L);
@@ -216,7 +214,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<String> deleteUsersByAdmin(List<String> ids) {
+    public Result<String> deleteUsersByAdmin(List<Long> ids) {
         // 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
@@ -234,16 +232,16 @@ public class UserServiceImpl implements UserService {
         // 日志记录仍按单个用户写入（保持原逻辑，逐条）
         users.forEach(user -> LogUtils.insertLog(user.getId(), user.getUsername(), logStr, user.getUserTypeDm(), userTypeAdmin.getTypeName(), "system", LogRateEnum.WARN.getRate()));
         // 批量删除关联评论
-        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getUserId, ids));
+        commentApiService.deleteUsersComment(ids);
         // 批量删除关联文章
-        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().in(ArticleDo::getUserId, ids));
+        articleApiService.cdDeleteUsersArticle(ids);
         // 批量删除用户
         userMapper.deleteBatchIds(ids);
         return Result.success("删除用户成功，共删除 " + users.size() + " 个用户");
     }
 
     @Override
-    public Result<String> recoverUsersByAdmin(List<String> ids) {
+    public Result<String> recoverUsersByAdmin(List<Long> ids) {
         // 权限校验
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
@@ -253,7 +251,7 @@ public class UserServiceImpl implements UserService {
         }
         // 批量查询用户
         List<UserDo> users = userMapper.selectBatchIds(ids);
-        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, ids).set(ArticleDo::getDeleted, 0L));
+        articleApiService.recoverUsersArticle(ids);
         // 批量恢复（deleted = 0）
         userMapper.update(new LambdaUpdateWrapper<UserDo>().in(UserDo::getId, ids).set(UserDo::getDeleted, 0L));
         // 记录日志
@@ -267,7 +265,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Result<String> deleteUsers(List<String> ids) {
+    public Result<String> deleteUsers(List<Long> ids) {
         // 权限校验（管理员只能删比自己级别低的用户）
         Map<String, Object> claims = ThreadLocalUtil.get();
         Integer typeDm = (Integer) claims.get("userTypeDm");
@@ -284,7 +282,7 @@ public class UserServiceImpl implements UserService {
                     .collect(Collectors.joining("、"));
             return Result.error("您没有权限删除用户：[" + noPermissionNames + "]");
         }
-        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, ids).set(ArticleDo::getDeleted, 1L));
+        articleApiService.deleteUsersArticle(ids);
         // 批量逻辑删除（deleted = 1）
         userMapper.update(new LambdaUpdateWrapper<UserDo>().in(UserDo::getId, ids).set(UserDo::getDeleted, 1L));
         // 记录日志
@@ -563,8 +561,8 @@ public class UserServiceImpl implements UserService {
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
             LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
-            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
-            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
+            commentApiService.deleteUserComment(user.getId());
+            articleApiService.cdDeleteUserArticle(user.getId());
             userMapper.deleteById(user.getId());
         });
         return Result.success("注销账户成功");
@@ -597,8 +595,8 @@ public class UserServiceImpl implements UserService {
         taskExecutor.execute(() -> {
             String logStr = "[" + DateUtils.formatDateTime(new Date()) + "]" + "用户"+username + "注销账号";
             LogUtils.insertLog(user.getId(),user.getUsername(),logStr, user.getUserTypeDm(), user.getUserTypeName(),"system", LogRateEnum.WARN.getRate());
-            commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, user.getId()));
-            articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, user.getId()));
+            commentApiService.deleteUserComment(user.getId());
+            articleApiService.cdDeleteUserArticle(user.getId());
             userMapper.deleteById(user.getId());
         });
         return Result.success("注销账户成功");

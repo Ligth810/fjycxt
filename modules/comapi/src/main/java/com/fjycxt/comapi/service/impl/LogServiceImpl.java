@@ -1,9 +1,9 @@
 package com.fjycxt.comapi.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.mapper.LogMapper;
+import com.fjycxt.api.utils.LogMapper;
 import com.fjycxt.api.pojo.dto.log.GetLogPageListDto;
-import com.fjycxt.api.pojo.entity.LogDo;
+import com.fjycxt.api.utils.LogDo;
 import com.fjycxt.api.pojo.vo.log.GetLogPageListVo;
 import com.fjycxt.api.service.LogUtilService;
 import com.fjycxt.comapi.service.LogService;

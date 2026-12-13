@@ -1,6 +1,6 @@
 package com.fjycxt.article.service;
 
-import com.fjycxt.api.pojo.dto.comment.AddCommentDto;
+import com.fjycxt.article.dto.comment.AddCommentDto;
 import com.fjycxt.common.core.domain.Result;
 
 public interface CommentService {

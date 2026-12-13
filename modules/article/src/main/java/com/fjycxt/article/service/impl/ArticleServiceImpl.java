@@ -3,32 +3,33 @@ package com.fjycxt.article.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.entity.ArticleDo;
-import com.fjycxt.api.pojo.entity.ArticleLikeDo;
-import com.fjycxt.api.pojo.entity.CommentDo;
-import com.fjycxt.api.pojo.entity.SearchDo;
+import com.fjycxt.api.service.ArticleApiService;
+import com.fjycxt.article.entity.ArticleDo;
+import com.fjycxt.article.entity.ArticleLikeDo;
+import com.fjycxt.article.entity.CommentDo;
+import com.fjycxt.article.entity.SearchDo;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.SearchEnum;
 import com.fjycxt.common.core.utils.AliOssUtil;
 import com.fjycxt.common.core.utils.DateUtils;
-import com.fjycxt.api.pojo.dto.article.AddArticleDto;
-import com.fjycxt.api.pojo.dto.article.GetArticleTotalPageListDto;
-import com.fjycxt.api.pojo.dto.article.GetArticleUserPageListDto;
-import com.fjycxt.api.pojo.dto.article.UpdateArticleDto;
+import com.fjycxt.article.dto.article.AddArticleDto;
+import com.fjycxt.article.dto.article.GetArticleTotalPageListDto;
+import com.fjycxt.article.dto.article.GetArticleUserPageListDto;
+import com.fjycxt.article.dto.article.UpdateArticleDto;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.api.pojo.vo.ArticleLike.ArticleLikeToXQVo;
-import com.fjycxt.api.pojo.vo.article.GetArticleAndCommentVo;
-import com.fjycxt.api.pojo.vo.article.GetArticleTotalPageListVO;
-import com.fjycxt.api.pojo.vo.article.GetArticleUserPageListVO;
-import com.fjycxt.api.pojo.vo.article.GetArticleVo;
-import com.fjycxt.api.pojo.vo.comment.GetCommentListByArticleIdVo;
+import com.fjycxt.article.vo.ArticleLike.ArticleLikeToXQVo;
+import com.fjycxt.article.vo.article.GetArticleAndCommentVo;
+import com.fjycxt.article.vo.article.GetArticleTotalPageListVO;
+import com.fjycxt.article.vo.article.GetArticleUserPageListVO;
+import com.fjycxt.article.vo.article.GetArticleVo;
+import com.fjycxt.article.vo.comment.GetCommentListByArticleIdVo;
 import com.fjycxt.article.service.ArticleService;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
-import com.fjycxt.api.mapper.ArticleLikeMapper;
-import com.fjycxt.api.mapper.ArticleMapper;
-import com.fjycxt.api.mapper.CommentMapper;
-import com.fjycxt.api.mapper.SearchMapper;
+import com.fjycxt.article.mapper.ArticleLikeMapper;
+import com.fjycxt.article.mapper.ArticleMapper;
+import com.fjycxt.article.mapper.CommentMapper;
+import com.fjycxt.article.mapper.SearchMapper;
 import com.fjycxt.user.mapper.UserMapper;
 import com.fjycxt.user.mapper.UserTypeMapper;
 import com.fjycxt.user.pojo.entity.UserDo;
@@ -47,7 +48,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @Transactional
-public class ArticleServiceImpl implements ArticleService {
+public class ArticleServiceImpl implements ArticleService, ArticleApiService {
 
     @Resource
     private CommentMapper commentMapper;
@@ -450,4 +451,35 @@ public class ArticleServiceImpl implements ArticleService {
         }
         return new GetArticleAndCommentVo(articleVo,commentList,articleLikeToXQVo);
     }
+
+    @Override
+    public void cdDeleteUserArticle(Long userId) {
+        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().eq(ArticleDo::getUserId, userId));
+    }
+
+    @Override
+    public void recoverUserArticle(Long userId) {
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, userId).set(ArticleDo::getDeleted, 0L));
+    }
+
+    @Override
+    public void deleteUserArticle(Long userId) {
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().eq(ArticleDo::getUserId, userId).set(ArticleDo::getDeleted, 1L));
+    }
+
+    @Override
+    public void cdDeleteUsersArticle(List<Long> userIds) {
+        articleMapper.delete(new LambdaQueryWrapper<ArticleDo>().in(ArticleDo::getUserId, userIds));
+    }
+
+    @Override
+    public void recoverUsersArticle(List<Long> userIds) {
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, userIds).set(ArticleDo::getDeleted, 0L));
+    }
+
+    @Override
+    public void deleteUsersArticle(List<Long> userIds) {
+        articleMapper.update(new LambdaUpdateWrapper<ArticleDo>().in(ArticleDo::getUserId, userIds).set(ArticleDo::getDeleted, 1L));
+    }
+
 }

@@ -29,7 +29,7 @@ public class AdminController {
     @Parameters({
             @Parameter(name = "id", description = "用户id")
     })
-    public Result<String> deleteUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+    public Result<String> deleteUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") Long id) {
         return userService.deleteUserByAdmin(id);
     }
 
@@ -38,7 +38,7 @@ public class AdminController {
     @Parameters({
             @Parameter(name = "id", description = "用户id")
     })
-    public Result<String> recoverUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+    public Result<String> recoverUserByAdmin(@RequestParam @NotBlank(message = "用户id不能为空") Long id) {
         return userService.recoverUserByAdmin(id);
     }
 
@@ -47,25 +47,25 @@ public class AdminController {
     @Parameters({
             @Parameter(name = "id", description = "用户id")
     })
-    public Result<String> deleteUser(@RequestParam @NotBlank(message = "用户id不能为空") String id) {
+    public Result<String> deleteUser(@RequestParam @NotBlank(message = "用户id不能为空") Long id) {
         return userService.deleteUser(id);
     }
 
     @PostMapping("/deleteUsersByAdmin")
     @Operation(summary = "超级管理员批量删除用户")
-    public Result<String> deleteUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+    public Result<String> deleteUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<Long> ids) {
         return userService.deleteUsersByAdmin(ids);
     }
 
     @PostMapping("/recoverUsersByAdmin")
     @Operation(summary = "超级管理员批量恢复用户")
-    public Result<String> recoverUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+    public Result<String> recoverUsersByAdmin(@RequestBody @NotEmpty(message = "用户id不能为空") List<Long> ids) {
         return userService.recoverUsersByAdmin(ids);
     }
 
     @PostMapping("/deleteUsers")
     @Operation(summary = "管理员批量删除用户")
-    public Result<String> deleteUsers(@RequestBody @NotEmpty(message = "用户id不能为空") List<String> ids) {
+    public Result<String> deleteUsers(@RequestBody @NotEmpty(message = "用户id不能为空") List<Long> ids) {
         return userService.deleteUsers(ids);
     }
 

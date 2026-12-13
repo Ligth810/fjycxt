@@ -2,8 +2,8 @@ package com.fjycxt.article.mq.consumer;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.fjycxt.api.mapper.ArticleMapper;
-import com.fjycxt.api.pojo.entity.ArticleDo;
+import com.fjycxt.article.mapper.ArticleMapper;
+import com.fjycxt.article.entity.ArticleDo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;

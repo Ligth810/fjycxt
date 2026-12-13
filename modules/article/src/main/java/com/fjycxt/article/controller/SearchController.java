@@ -1,9 +1,9 @@
 package com.fjycxt.article.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fjycxt.api.pojo.vo.search.GetUserSearchVo;
-import com.fjycxt.api.mapper.SearchMapper;
-import com.fjycxt.api.pojo.entity.SearchDo;
+import com.fjycxt.article.vo.search.GetUserSearchVo;
+import com.fjycxt.article.mapper.SearchMapper;
+import com.fjycxt.article.entity.SearchDo;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import io.swagger.v3.oas.annotations.Operation;

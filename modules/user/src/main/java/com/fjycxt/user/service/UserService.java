@@ -71,7 +71,7 @@ public interface UserService {
      * @param id
      * @return Result<String>
      */
-    Result<String> deleteUserByAdmin(String id);
+    Result<String> deleteUserByAdmin(Long id);
 
     /**
      * @description 超级管理员恢复用户
@@ -80,7 +80,7 @@ public interface UserService {
      * @param  id
      * @return Result<String>
      */
-    Result<String> recoverUserByAdmin(String id);
+    Result<String> recoverUserByAdmin(Long id);
 
     /**
      * @description 管理员删除用户
@@ -89,7 +89,7 @@ public interface UserService {
      * @param  id
      * @return  Result<String>
      */
-    Result<String> deleteUser(String id);
+    Result<String> deleteUser(Long id);
 
     /**
      * @description 超级管理员批量删除用户
@@ -98,7 +98,7 @@ public interface UserService {
      * @param ids 用户id集合
      * @return Result<String>
      */
-    Result<String> deleteUsersByAdmin(List<String> ids);
+    Result<String> deleteUsersByAdmin(List<Long> ids);
 
     /**
      * @description 超级管理员批量恢复用户
@@ -107,7 +107,7 @@ public interface UserService {
      * @param ids 用户id集合
      * @return Result<String>
      */
-    Result<String> recoverUsersByAdmin(List<String> ids);
+    Result<String> recoverUsersByAdmin(List<Long> ids);
 
     /**
      * @description 管理员批量删除用户
@@ -116,7 +116,7 @@ public interface UserService {
      * @param ids 用户id集合
      * @return Result<String>
      */
-    Result<String> deleteUsers(List<String> ids);
+    Result<String> deleteUsers(List<Long> ids);
 
     /**
      * @description 修改密码

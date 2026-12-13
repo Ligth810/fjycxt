@@ -1,13 +1,15 @@
 package com.fjycxt.article.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fjycxt.api.service.CommentApiService;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
-import com.fjycxt.api.mapper.ArticleMapper;
-import com.fjycxt.api.mapper.CommentMapper;
-import com.fjycxt.api.pojo.entity.ArticleDo;
-import com.fjycxt.api.pojo.entity.CommentDo;
-import com.fjycxt.api.pojo.dto.comment.AddCommentDto;
+import com.fjycxt.article.mapper.ArticleMapper;
+import com.fjycxt.article.mapper.CommentMapper;
+import com.fjycxt.article.entity.ArticleDo;
+import com.fjycxt.article.entity.CommentDo;
+import com.fjycxt.article.dto.comment.AddCommentDto;
 import com.fjycxt.article.service.CommentService;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
@@ -15,11 +17,12 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 @Service
 @Transactional
-public class CommentServiceImpl implements CommentService {
+public class CommentServiceImpl implements CommentService, CommentApiService {
 
     @Resource
     private ArticleMapper articleMapper;
@@ -59,5 +62,15 @@ public class CommentServiceImpl implements CommentService {
         commentMapper.deleteById(id);
         rocketMQTemplate.convertAndSend("fjycxt-like-topic:cancelComment", JSON.toJSONString(article.getId()));
         return Result.success("删除成功");
+    }
+
+    @Override
+    public void deleteUserComment(Long userId) {
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().eq(CommentDo::getUserId, userId));
+    }
+
+    @Override
+    public void deleteUsersComment(List<Long> ids) {
+        commentMapper.delete(new LambdaQueryWrapper<CommentDo>().in(CommentDo::getUserId, ids));
     }
 }

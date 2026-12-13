@@ -2,8 +2,8 @@ package com.fjycxt.article.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.api.pojo.dto.ArticleLike.GetLikeArticlePageListDto;
-import com.fjycxt.api.pojo.vo.ArticleLike.GetLikeArticlePageListVO;
+import com.fjycxt.article.dto.ArticleLike.GetLikeArticlePageListDto;
+import com.fjycxt.article.vo.ArticleLike.GetLikeArticlePageListVO;
 
 public interface ArticleLikeService {
 

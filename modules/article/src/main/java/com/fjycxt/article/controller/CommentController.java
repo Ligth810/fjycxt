@@ -1,6 +1,6 @@
 package com.fjycxt.article.controller;
 
-import com.fjycxt.api.pojo.dto.comment.AddCommentDto;
+import com.fjycxt.article.dto.comment.AddCommentDto;
 import com.fjycxt.article.service.CommentService;
 import com.fjycxt.common.core.domain.Result;
 import io.swagger.v3.oas.annotations.Operation;

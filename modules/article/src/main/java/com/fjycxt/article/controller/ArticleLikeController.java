@@ -1,8 +1,8 @@
 package com.fjycxt.article.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fjycxt.api.pojo.dto.ArticleLike.GetLikeArticlePageListDto;
-import com.fjycxt.api.pojo.vo.ArticleLike.GetLikeArticlePageListVO;
+import com.fjycxt.article.dto.ArticleLike.GetLikeArticlePageListDto;
+import com.fjycxt.article.vo.ArticleLike.GetLikeArticlePageListVO;
 import com.fjycxt.article.service.ArticleLikeService;
 import com.fjycxt.common.core.domain.Result;
 import io.swagger.v3.oas.annotations.Operation;
