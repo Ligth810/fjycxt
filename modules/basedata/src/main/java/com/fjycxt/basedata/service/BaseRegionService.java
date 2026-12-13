@@ -1,14 +1,10 @@
 package com.fjycxt.basedata.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.AddRegionDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionInfoDto;
-import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.UpdateRegionByIdDto;
 import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionInfoVo;
-import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.basedata.pojo.vo.baseRegion.RegionTreeVo;
 import java.util.List;
 
@@ -31,15 +27,6 @@ public interface BaseRegionService {
      * @return List<String>
      */
     List<String> getRecycleDropdownData(String province, String city, String county);
-
-    /**
-     * @description 查询区域分页列表
-     * @author 黄家力
-     * @date 2026/9/12 15:14
-     * @param dto
-     * @return Page<GetRegionPageVo>
-     */
-    Page<GetRegionPageVo> getRegionPageList(PageDto pageDto, GetRegionPageDto dto);
 
     /**
      * @description 添加区域

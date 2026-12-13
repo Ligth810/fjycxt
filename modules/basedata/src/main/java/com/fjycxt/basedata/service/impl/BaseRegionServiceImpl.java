@@ -4,7 +4,6 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fjycxt.api.utils.LogUtils;
 import com.fjycxt.basedata.mapper.BaseRegionMapper;
 import com.fjycxt.basedata.mapper.HousingPriceMapper;
@@ -13,16 +12,13 @@ import com.fjycxt.basedata.pojo.entity.HousingPriceDo;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.core.enums.LogRateEnum;
 import com.fjycxt.common.core.enums.RedisEnum;
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.common.core.utils.BeanCopyUtils;
 import com.fjycxt.common.core.utils.DateUtils;
 import com.fjycxt.common.core.utils.ThreadLocalUtil;
 import com.fjycxt.basedata.pojo.dto.baseRegion.AddRegionDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionInfoDto;
-import com.fjycxt.basedata.pojo.dto.baseRegion.GetRegionPageDto;
 import com.fjycxt.basedata.pojo.dto.baseRegion.UpdateRegionByIdDto;
 import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionInfoVo;
-import com.fjycxt.basedata.pojo.vo.baseRegion.GetRegionPageVo;
 import com.fjycxt.basedata.pojo.vo.baseRegion.RegionTreeVo;
 import com.fjycxt.basedata.pojo.vo.housingPrice.GetLastYearMonthByRegionIdVo;
 import com.fjycxt.basedata.pojo.vo.housingPrice.GetLatestYearMonthByRegionIdVo;
@@ -81,17 +77,6 @@ public class BaseRegionServiceImpl implements BaseRegionService {
         } else {
             throw new IllegalArgumentException("请按照省、市、县的顺序选择");
         }
-    }
-
-    @Override
-    public Page<GetRegionPageVo> getRegionPageList(PageDto pageDto, GetRegionPageDto dto) {
-        if(pageDto == null){
-            List<GetRegionPageVo> list= baseRegionMapper.getRegionPageList(dto);
-            Page<GetRegionPageVo> page = new Page<>();
-            page.setRecords(list);
-            return page;
-        }
-        return baseRegionMapper.getRegionPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto);
     }
 
     @Override

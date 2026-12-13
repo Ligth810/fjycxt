@@ -338,8 +338,7 @@ public class ArticleServiceImpl implements ArticleService {
                 searchMapper.insert(searchDo);
             }
         }
-        Page<GetArticleTotalPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return articleMapper.getArticleTotalPageList(page,dto);
+        return articleMapper.getArticleTotalPageList(dto.build(),dto);
     }
 
     @Override
@@ -366,8 +365,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Page<GetArticleUserPageListVO> getRecycleArticleUserPageList(GetArticleUserPageListDto dto) {
         Map<String, Object> claims = ThreadLocalUtil.get();
         String username= (String) claims.get("username");
-        Page<GetArticleUserPageListVO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        return articleMapper.getRecycleArticleUserPageList(page,dto,username);
+        return articleMapper.getRecycleArticleUserPageList(dto.build(),dto,username);
     }
 
     @Override

@@ -1,16 +1,15 @@
 package com.fjycxt.prize.pojo.dto;
 
-import com.fjycxt.common.mybatisplus.page.PageDto;
+import com.fjycxt.common.mybatisplus.page.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
 import java.io.Serializable;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "管理端商品分页查询DTO")
-public class GetAdminPrizePageDto extends PageDto implements Serializable {
+public class GetAdminPrizePageDto extends PageParam implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

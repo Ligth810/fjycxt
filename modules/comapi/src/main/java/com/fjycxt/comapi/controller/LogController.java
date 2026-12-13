@@ -2,7 +2,6 @@ package com.fjycxt.comapi.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fjycxt.common.core.domain.Result;
-import com.fjycxt.api.mapper.LogMapper;
 import com.fjycxt.api.pojo.dto.log.GetLogPageListDto;
 import com.fjycxt.api.pojo.vo.log.GetLogPageListVo;
 import com.fjycxt.comapi.service.LogService;
@@ -22,15 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class LogController {
 
     @Autowired
-    private LogMapper logMapper;
-
-    @Autowired
     private LogService logService;
 
     @PostMapping("/getLogPageList")
     @Operation(summary = "获取日志列表")
     public Result<IPage<GetLogPageListVo>> getLogPageList(@Validated @RequestBody GetLogPageListDto dto) {
-        IPage<GetLogPageListVo> page = logService.getLogPageList(dto);
-        return Result.success(page);
+        return Result.success(logService.getLogPageList(dto));
     }
 }

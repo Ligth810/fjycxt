@@ -10,7 +10,6 @@ import com.fjycxt.basedata.pojo.vo.baseRegion.MostPopularAreaVO;
 import com.fjycxt.common.core.domain.Result;
 import com.fjycxt.common.file.FileUtils;
 import com.fjycxt.common.core.utils.ServletUtils;
-import com.fjycxt.common.mybatisplus.page.PageDto;
 import com.fjycxt.basedata.mapper.BaseRegionMapper;
 import com.fjycxt.basedata.pojo.dto.baseRegion.*;
 import com.fjycxt.basedata.pojo.vo.baseRegion.*;
@@ -160,24 +159,19 @@ public class BaseRegionController {
     @PostMapping("/getRegionPageList")
     @Operation(summary = "获取区域列表")
     public Result<Page<GetRegionPageVo>> getRegionPageList(@Valid @RequestBody GetRegionPageDto dto) {
-        PageDto pageDto=new PageDto();
-        BeanUtils.copyProperties(dto,pageDto);
-        return Result.success(baseRegionService.getRegionPageList(pageDto, dto));
+        return Result.success(baseRegionMapper.getRegionPageList(dto.build(), dto));
     }
 
     @PostMapping("/getRecycleRegionPageList")
     @Operation(summary = "获取回收站区域列表")
     public Result<Page<GetRecycleRegionPageVo>> getRecycleRegionPageList(@Valid @RequestBody GetRecycleRegionPageDto dto) {
-        PageDto pageDto=new PageDto();
-        BeanUtils.copyProperties(dto,pageDto);
-        return Result.success(baseRegionMapper.getRecycleRegionPageList(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()), dto));
+        return Result.success(baseRegionMapper.getRecycleRegionPageList(dto.build(), dto));
     }
 
     @PostMapping("/exportRegionList")
     @Operation(summary = "导出区域列表")
     public void exportRegionList(@Valid @RequestBody GetRegionPageDto dto) {
-        Page<GetRegionPageVo> page = baseRegionService.getRegionPageList(null, dto);
-        List<GetRegionPageVo> data = page.getRecords();
+        List<GetRegionPageVo> data = baseRegionMapper.getRegionPageList(dto);
         try {
             final HttpServletResponse response = ServletUtils.getResponse();
             FileUtils.setAttachmentResponseHeader(response, dto.getProvince() + "-" + dto.getCity() + "-" + dto.getCounty() + "-" + dto.getTown() + "区域列表" + DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN) + ".csv");
