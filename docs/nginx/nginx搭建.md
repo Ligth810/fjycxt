@@ -7,7 +7,7 @@
 ```bash
 mkdir -p /usr/local/nginx/conf
 mkdir -p /usr/local/nginx/cert
-mkdir -p /usr/local/nginx/html
+mkdir -p /usr/local/nginx/html/fjycxt
 mkdir -p /usr/local/nginx/log
 ```
 
@@ -52,7 +52,7 @@ server {
     ssl_certificate_key /etc/nginx/cert/local.key;
 
     location / {
-        root   /usr/share/nginx/html;
+        root   /usr/share/nginx/html/fjycxt;
         index  index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
@@ -64,11 +64,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    error_page   500 502 503 504  /50x.html;
-    location = /50x.html {
-        root   /usr/share/nginx/html;
     }
 }
 ```
@@ -85,14 +80,6 @@ server {
 cp /你的前端项目路径/certs/local.crt /usr/local/nginx/cert/
 cp /你的前端项目路径/certs/local.key /usr/local/nginx/cert/
 
-chmod 644 /usr/local/nginx/cert/local.crt
-chmod 644 /usr/local/nginx/cert/local.key
-```
-
-确认：
-
-```bash
-ls -l /usr/local/nginx/cert/
 ```
 
 ---
@@ -100,18 +87,8 @@ ls -l /usr/local/nginx/cert/
 ## 五、放前端打包产物
 
 ```bash
-# 清空旧文件（可选）
-rm -rf /usr/local/nginx/html/*
-
 # 拷贝 dist 内容到 html 根目录（注意 dist/. 的写法）
-cp -a /你的前端项目路径/dist/. /usr/local/nginx/html/
-```
-
-确认 `index.html` 直接在根目录：
-
-```bash
-ls -l /usr/local/nginx/html
-# 应该看到 index.html、assets、favicon.ico
+cp -a /你的前端项目路径/dist/. /usr/local/nginx/html/fjycxt/
 ```
 
 ---
@@ -174,8 +151,8 @@ docker exec -it nginx ls /etc/nginx/cert
 ## 九、更新前端（以后每次重新打包后）
 
 ```bash
-rm -rf /usr/local/nginx/html/*
-cp -a /你的前端项目路径/dist/. /usr/local/nginx/html/
+rm -rf /usr/local/nginx/html/fjycxt/*
+cp -a /你的前端项目路径/dist/. /usr/local/nginx/html/fjycxt/
 ```
 
 不用重启容器，挂载是实时的，刷新页面即可。
@@ -193,7 +170,7 @@ tail -f /usr/local/nginx/log/error.log # 宿主机看错误日志
 
 ---
 
-## 关键点回顾（你之前踩过的坑）
+## 关键点回顾
 
 | 坑                | 原因                                         | 解决                                                         |
 | ----------------- | -------------------------------------------- | ------------------------------------------------------------ |
@@ -207,8 +184,6 @@ tail -f /usr/local/nginx/log/error.log # 宿主机看错误日志
 ---
 
 按这个流程走，从零到 HTTPS 跑通一遍就能复现。以后只需要重复第五步和第九步来更新前端。
-
-
 
 
 
@@ -232,7 +207,7 @@ server {
     server_name  localhost;
 
     location / {
-        root   /usr/share/nginx/html;
+        root   /usr/share/nginx/html/fjycxt;
         index  index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
@@ -244,11 +219,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    error_page   500 502 503 504  /50x.html;
-    location = /50x.html {
-        root   /usr/share/nginx/html;
     }
 }
 ```
@@ -283,14 +253,11 @@ nginx
 ## 三、验证
 
 ```bash
-docker exec -it nginx nginx -t
-docker ps | grep nginx
-```
-
-访问：
 
 ```
-http://172.20.10.7:9999/
+
+```
+访问 `http://172.20.10.7:9999/`
 ```
 
 ---
@@ -302,11 +269,9 @@ http://172.20.10.7:9999/
 如果你当初两个端口都映射了（`-p 9999:443 -p 9998:80`），那不用重建，只改 `default.conf`，然后：
 
 ```bash
-docker exec -it nginx nginx -s reload
+
 ```
-
 访问 `http://172.20.10.7:9998/` 就行。
-
 ---
 
 ## 总结
