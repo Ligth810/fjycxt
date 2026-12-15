@@ -1,13 +1,13 @@
 ### default.conf
 
 ```nginx
-//http
+# HTTP（未启用跳转的那段）
 server {
     listen       80;
     server_name  localhost;
 
     location / {
-        root   /usr/share/nginx/html;
+        root   /usr/share/nginx/html/fjycxt;
         index  index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
@@ -19,11 +19,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    error_page   500 502 503 504  /50x.html;
-    location = /50x.html {
-        root   /usr/share/nginx/html;
     }
 }
 ```
@@ -45,7 +40,7 @@ server {
     ssl_certificate_key /etc/nginx/cert/local.key;
 
     location / {
-        root   /usr/share/nginx/html;
+        root   /usr/share/nginx/html/fjycxt;
         index  index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
