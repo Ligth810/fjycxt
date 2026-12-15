@@ -13,7 +13,7 @@ server {
     }
 
     location /api/ {
-        proxy_pass https://172.20.10.7:8083/;
+        proxy_pass http://172.20.10.7:8083/;
         proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -46,7 +46,7 @@ server {
     }
 
     location /api/ {
-        proxy_pass https://172.20.10.7:8083/;
+        proxy_pass http://172.20.10.7:8083/;
         proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
