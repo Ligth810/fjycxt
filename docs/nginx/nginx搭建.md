@@ -25,6 +25,8 @@ docker run --rm nginx cat /etc/nginx/nginx.conf > /usr/local/nginx/conf/nginx.co
 ls -l /usr/local/nginx/conf/nginx.conf
 ```
 
+> 如果这条命令执行后 `nginx.conf` 变成了目录，说明挂载时 Docker 自动建了目录，需要先 `rm -rf /usr/local/nginx/conf/nginx.conf` 再重新生成。
+
 ---
 
 ## 三、准备 default.conf 站点配置
@@ -33,7 +35,7 @@ ls -l /usr/local/nginx/conf/nginx.conf
 vi /usr/local/nginx/conf/default.conf
 ```
 
-内容：
+内容（**HTTPS 方案**，下面两段一起写）：
 
 ```nginx
 # HTTP 跳 HTTPS
@@ -68,7 +70,9 @@ server {
 }
 ```
 
-> 如果只想用 HTTP，把上面整段换成之前那份 `listen 80` 的配置即可。
+> 如果只想用 HTTP，不要用这段，改用本文末尾「启用http」部分的配置。
+>
+> 注意：**不要**把 HTTP 静态服务和 HTTP 跳 HTTPS 两段 `listen 80` 同时写进同一个文件，会冲突，Nginx 只命中一个并给出 `conflicting server name` 警告。
 
 ---
 
@@ -79,7 +83,6 @@ server {
 ```bash
 cp /你的前端项目路径/certs/local.crt /usr/local/nginx/cert/
 cp /你的前端项目路径/certs/local.key /usr/local/nginx/cert/
-
 ```
 
 ---
@@ -104,13 +107,13 @@ docker pull nginx
 ## 七、启动容器
 
 ```bash
-docker rm -f nginx 2>/dev/null
+docker rm -f fjycxtNginx 2>/dev/null
 
-docker run -d --restart=always --privileged=true --name nginx \
+docker run -d --restart=always --name fjycxtNginx \
 -p 9999:443 -p 9998:80 \
 -v /usr/local/nginx/cert:/etc/nginx/cert \
--v /usr/local/nginx/conf/nginx.conf:/etc/nginx/nginx.conf \
--v /usr/local/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf \
+-v /usr/local/nginx/conf/nginx.conf:/etc/nginx/nginx.conf:ro \
+-v /usr/local/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro \
 -v /usr/local/nginx/html:/usr/share/nginx/html \
 -v /usr/local/nginx/log:/var/log/nginx \
 nginx
@@ -119,7 +122,9 @@ nginx
 说明：
 - `-p 9999:443`：HTTPS 访问端口
 - `-p 9998:80`：HTTP 访问端口，会自动跳转到 HTTPS（不需要可删掉）
-- `nginx.conf` 和 `default.conf` 分别挂载，覆盖容器默认配置
+- `-v /usr/local/nginx/html:/usr/share/nginx/html`：挂载整个 html 目录，容器内 `/usr/share/nginx/html/fjycxt` 对应宿主机 `/usr/local/nginx/html/fjycxt`，与 `root /usr/share/nginx/html/fjycxt;` 一致
+- `nginx.conf` 和 `default.conf` 分别挂载，`:ro` 只读，覆盖容器默认配置
+- 去掉了 `--privileged=true`，Nginx 不需要特权模式
 
 ---
 
@@ -127,16 +132,16 @@ nginx
 
 ```bash
 # 1. 容器在跑
-docker ps | grep nginx
+docker ps | grep fjycxtNginx
 
 # 2. 配置语法正确
-docker exec -it nginx nginx -t
+docker exec -it fjycxtNginx nginx -t
 
 # 3. 容器内能看到前端文件
-docker exec -it nginx ls /usr/share/nginx/html
+docker exec -it fjycxtNginx ls /usr/share/nginx/html/fjycxt
 
 # 4. 容器内能读到证书
-docker exec -it nginx ls /etc/nginx/cert
+docker exec -it fjycxtNginx ls /etc/nginx/cert
 ```
 
 访问：
@@ -162,10 +167,10 @@ cp -a /你的前端项目路径/dist/. /usr/local/nginx/html/fjycxt/
 ## 十、常用排查命令
 
 ```bash
-docker logs nginx                      # 看容器日志
-docker exec -it nginx cat /var/log/nginx/error.log   # 看 Nginx 错误日志
-docker exec -it nginx nginx -s reload  # 改完配置后重载
-tail -f /usr/local/nginx/log/error.log # 宿主机看错误日志
+docker logs fjycxtNginx                              # 看容器日志
+docker exec -it fjycxtNginx cat /var/log/nginx/error.log   # 看 Nginx 错误日志
+docker exec -it fjycxtNginx nginx -s reload          # 改完配置后重载
+tail -f /usr/local/nginx/log/error.log               # 宿主机看错误日志
 ```
 
 ---
@@ -177,9 +182,11 @@ tail -f /usr/local/nginx/log/error.log # 宿主机看错误日志
 | `not a directory` | 挂载源被 Docker 自动建成目录                 | 先手动创建 `nginx.conf` 文件                                 |
 | 403 Forbidden     | `index.html` 在 `dist/` 里，不在 html 根目录 | `cp -a dist/. html/`                                         |
 | 刷新 404          | 缺 `try_files`                               | `try_files $uri $uri/ /index.html;`                          |
-| 接口拿不到        | 反代写成 http，IP/端口不对                   | 用 `https://172.20.10.7:8083/` + `proxy_ssl_verify off;` |
+| 接口拿不到        | 反代写成 http，IP/端口不对                   | 用 `https://172.20.10.7:8083/` + `proxy_ssl_verify off;`     |
 | HTTPS 起不来      | 证书没放或路径不对                           | 证书放到 `/usr/local/nginx/cert/`，配置里路径对应            |
 | 镜像 tag 大写报错 | Docker 要求全小写                            | 用 `fjycxt` 这类全小写名                                     |
+| 80 端口冲突       | 两段 `listen 80` 同时写                      | 只保留一种：HTTP 静态 或 跳 HTTPS，二选一                    |
+| 多一层目录        | 挂载写成 `html/fjycxt:/usr/share/nginx/html/` | 挂载整个 `html` 目录：`-v /usr/local/nginx/html:/usr/share/nginx/html` |
 
 ---
 
@@ -235,12 +242,12 @@ server {
 因为你之前映射的是 `-p 9999:443`，现在 Nginx 监听的是 80，所以要改映射：
 
 ```bash
-docker rm -f nginx
+docker rm -f fjycxtNginx
 
-docker run -d --restart=always --privileged=true --name nginx -p 9999:80 \
+docker run -d --restart=always --name fjycxtNginx -p 9999:80 \
 -v /usr/local/nginx/cert:/etc/nginx/cert \
--v /usr/local/nginx/conf/nginx.conf:/etc/nginx/nginx.conf \
--v /usr/local/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf \
+-v /usr/local/nginx/conf/nginx.conf:/etc/nginx/nginx.conf:ro \
+-v /usr/local/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro \
 -v /usr/local/nginx/html:/usr/share/nginx/html \
 -v /usr/local/nginx/log:/var/log/nginx \
 nginx
@@ -253,12 +260,12 @@ nginx
 ## 三、验证
 
 ```bash
-
+docker ps | grep fjycxtNginx
+docker exec -it fjycxtNginx nginx -t
+docker exec -it fjycxtNginx ls /usr/share/nginx/html/fjycxt
 ```
 
-```
-访问 `http://172.20.10.7:9999/`
-```
+访问 `http://172.20.10.7:9999/`。
 
 ---
 
@@ -269,9 +276,12 @@ nginx
 如果你当初两个端口都映射了（`-p 9999:443 -p 9998:80`），那不用重建，只改 `default.conf`，然后：
 
 ```bash
-
+docker exec -it fjycxtNginx nginx -t
+docker exec -it fjycxtNginx nginx -s reload
 ```
+
 访问 `http://172.20.10.7:9998/` 就行。
+
 ---
 
 ## 总结
@@ -280,8 +290,7 @@ nginx
 | -------------- | -------------------------------- | ------------------------------ |
 | `default.conf` | 两个 server（80 跳转 + 443 ssl） | 一个 server（listen 80）       |
 | 容器映射       | `-p 9999:443`                    | `-p 9999:80`                   |
-| 访问           | `https://172.20.10.7:9999/`      | `http://172.20.10.7:9999/` |
+| 访问           | `https://172.20.10.7:9999/`      | `http://172.20.10.7:9999/`     |
 | 证书           | 需要                             | 可以留着，不影响               |
 
 改完 `default.conf`，重建容器，访问 `http://172.20.10.7:9999/` 就回到 HTTP 了。
-
